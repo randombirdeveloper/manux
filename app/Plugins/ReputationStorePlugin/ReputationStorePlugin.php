@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Plugins\ReputationStorePlugin;
 
 use App\Core\Container;
-use App\Domain\Repositories\BadgeRepositoryInterface;
-use App\Domain\Repositories\UserBadgeRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Database\Connection;
 use App\Plugins\ReputationStorePlugin\Controllers\ReputationStoreController;
 use App\Plugins\ReputationStorePlugin\Controllers\AdminReputationStoreController;

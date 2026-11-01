@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Extensions\Local\WelcomeBanner;
 
+use App\Core\Container;
 use App\View\ShortcodeEngine;
+use App\View\TemplateEngine;
 use App\View\Theme\ThemeHookEngine;
 use Framework\Contracts\Extension\AbstractExtensionProvider;
 use Framework\Contracts\Extension\RegistrationContext;
@@ -35,16 +37,17 @@ final class WelcomeBannerProvider extends AbstractExtensionProvider
     {
         $renderedTitle = $title ?? (function_exists('__') ? __('welcome_banner.title') : 'Welcome');
         $renderedMessage = $message ?? (function_exists('__') ? __('welcome_banner.message') : 'Welcome to the forum community');
+        $viewData = ['title' => $renderedTitle, 'message' => $renderedMessage];
 
-        $viewFile = __DIR__ . '/../resources/views/banner.php';
-        if (file_exists($viewFile)) {
-            $viewData = ['title' => $renderedTitle, 'message' => $renderedMessage];
-            extract($viewData);
-            ob_start();
-            include $viewFile;
-            return (string)ob_get_clean();
+        $viewFile = __DIR__ . '/../resources/views/banner.twig';
+        if (is_file($viewFile)) {
+            $container = Container::getInstance();
+            $engine = $container->has(TemplateEngine::class)
+                ? $container->get(TemplateEngine::class)
+                : new TemplateEngine();
+            return $engine->getTwig()->renderFile($viewFile, $viewData, [dirname($viewFile)]);
         }
 
-        return '<div class="welcome-banner"><h3>' . htmlspecialchars((string)$renderedTitle, ENT_QUOTES, 'UTF-8') . '</h3><p>' . htmlspecialchars((string)$renderedMessage, ENT_QUOTES, 'UTF-8') . '</p></div>';
+        return '';
     }
 }

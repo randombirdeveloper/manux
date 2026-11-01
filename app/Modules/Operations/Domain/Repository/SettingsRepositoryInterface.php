@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Operations\Domain\Repository;
 
 use App\Domain\Entities\SystemSetting;
+use App\Domain\Repositories\RepositoryInterface;
 
-interface SettingsRepositoryInterface
+interface SettingsRepositoryInterface extends RepositoryInterface
 {
     public function findByKey(string $keyName): ?SystemSetting;
 

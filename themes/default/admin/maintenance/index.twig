@@ -43,7 +43,7 @@
                 <span>{{ sanitize(__('admin.modules.maintenance.cache_flush_title')) }}</span>
             </h3>
             <form method="POST" action="{{ sanitize(route('admin.maintenance.cache')) }}">
-                <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
+                {{ csrf_field() }}
                 <button type="submit" class="admin-btn admin-btn--primary w-full">
                     <i class="fa-solid fa-rotate"></i>
                     <span>{{ sanitize(__('admin.modules.maintenance.clear_all')) }}</span>
@@ -57,7 +57,7 @@
                 <span>{{ sanitize(__('admin.modules.maintenance.db_tools')) }}</span>
             </h3>
             <form method="POST" action="{{ sanitize(route('admin.maintenance.optimize')) }}">
-                <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
+                {{ csrf_field() }}
                 <button type="submit" class="admin-btn admin-btn--primary w-full">
                     <i class="fa-solid fa-database"></i>
                     <span>{{ sanitize(__('admin.modules.maintenance.vacuum_db')) }}</span>
@@ -72,16 +72,16 @@
             </h3>
             <div class="space-y-2">
                 <form method="POST" action="{{ sanitize(route('admin.maintenance.prune')) }}">
-                    <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                    <input type="hidden" name="type" value="audit_logs">
+                    {{ csrf_field() }}
+                    {{ admin_field('hidden', 'type', {'value': 'audit_logs'}) }}
                     <button type="submit" class="admin-btn admin-btn--secondary w-full">
                         <i class="fa-solid fa-trash-can text-purple-400"></i>
                         <span>{{ sanitize(__('admin.modules.maintenance.prune_audit_logs')) }}</span>
                     </button>
                 </form>
                 <form method="POST" action="{{ sanitize(route('admin.maintenance.prune')) }}">
-                    <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                    <input type="hidden" name="type" value="failed_jobs">
+                    {{ csrf_field() }}
+                    {{ admin_field('hidden', 'type', {'value': 'failed_jobs'}) }}
                     <button type="submit" class="admin-btn admin-btn--secondary w-full">
                         <i class="fa-solid fa-list-check text-purple-400"></i>
                         <span>{{ sanitize(__('admin.modules.maintenance.prune_failed_jobs')) }}</span>
@@ -103,83 +103,29 @@
         </div>
 
         <form method="POST" action="{{ sanitize(route('admin.maintenance.toggle')) }}" class="space-y-5">
-            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
+            {{ csrf_field() }}
 
-            <div class="flex items-center gap-3 p-4 bg-dark-bg border border-dark-border rounded-xl">
-                <input type="checkbox" id="maintenance_mode" name="maintenance_mode" value="1" {{ mode ? 'checked' : '' }} class="table-checkbox w-5 h-5 rounded cursor-pointer">
-                <label for="maintenance_mode" class="text-sm font-bold text-white cursor-pointer select-none">
-                    {{ sanitize(__('admin.modules.maintenance.maintenance_enable')) }}
-                </label>
+            <div class="p-4 bg-dark-bg border border-dark-border rounded-xl">
+                {{ admin_field('toggle', 'maintenance_mode', {'id': 'maintenance_mode', 'label': __('admin.modules.maintenance.maintenance_enable'), 'checked': mode}) }}
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="maintenance_title">{{ sanitize(__('admin.modules.maintenance.maintenance_title_label')) }}</label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-heading"></i></span>
-                        <input type="text" id="maintenance_title" name="maintenance_title" value="{{ sanitize(title) }}" placeholder="{{ sanitize(__('admin.modules.maintenance.maintenance_title_placeholder')) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="maintenance_allowed_ips">{{ sanitize(__('admin.modules.maintenance.allowed_ips')) }}</label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
-                        <input type="text" id="maintenance_allowed_ips" name="maintenance_allowed_ips" value="{{ sanitize(allowedIps) }}" placeholder="{{ sanitize(__('admin.modules.maintenance.allowed_ips_placeholder')) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
+                {{ admin_field('text', 'maintenance_title', {'id': 'maintenance_title', 'label': __('admin.modules.maintenance.maintenance_title_label'), 'value': title, 'placeholder': __('admin.modules.maintenance.maintenance_title_placeholder'), 'icon': 'fa-heading'}) }}
+                {{ admin_field('text', 'maintenance_allowed_ips', {'id': 'maintenance_allowed_ips', 'label': __('admin.modules.maintenance.allowed_ips'), 'value': allowedIps, 'placeholder': __('admin.modules.maintenance.allowed_ips_placeholder'), 'icon': 'fa-network-wired'}) }}
             </div>
 
-            <div class="admin-field-group">
-                <label class="admin-field-label" for="maintenance_message">{{ sanitize(__('admin.modules.maintenance.maintenance_message')) }}</label>
-                <div class="admin-field-with-icon has-textarea">
-                    <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-align-left"></i></span>
-                    <textarea id="maintenance_message" name="maintenance_message" rows="3" placeholder="{{ sanitize(__('admin.modules.maintenance.maintenance_message_placeholder')) }}" class="admin-field admin-field--with-icon">{{ sanitize(message) }}</textarea>
-                </div>
-            </div>
+            {{ admin_field('textarea', 'maintenance_message', {'id': 'maintenance_message', 'label': __('admin.modules.maintenance.maintenance_message'), 'value': message, 'rows': 3, 'placeholder': __('admin.modules.maintenance.maintenance_message_placeholder'), 'icon': 'fa-align-left'}) }}
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="maintenance_start_at">{{ sanitize(__('admin.modules.maintenance.start_time')) }}</label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
-                        <input type="datetime-local" id="maintenance_start_at" name="maintenance_start_at" value="{{ sanitize(startAt) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="maintenance_estimated_end_at">{{ sanitize(__('admin.modules.maintenance.estimated_end_time')) }}</label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
-                        <input type="datetime-local" id="maintenance_estimated_end_at" name="maintenance_estimated_end_at" value="{{ sanitize(estimatedEndAt) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
+                {{ admin_field('datetime-local', 'maintenance_start_at', {'id': 'maintenance_start_at', 'label': __('admin.modules.maintenance.start_time'), 'value': startAt, 'icon': 'fa-calendar-days'}) }}
+                {{ admin_field('datetime-local', 'maintenance_estimated_end_at', {'id': 'maintenance_estimated_end_at', 'label': __('admin.modules.maintenance.estimated_end_time'), 'value': estimatedEndAt, 'icon': 'fa-calendar-days'}) }}
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div class="admin-field-group">
-                    <label class="admin-field-label">{{ sanitize(__('admin.modules.maintenance.overlay_opacity')) }} ({{ (overlayOpacity * 100) }}%)</label>
-                    <div class="admin-range-field">
-                        <div class="admin-range-field__value"><span>{{ (overlayOpacity * 100) }}%</span></div>
-                        <input type="range" name="maintenance_overlay_opacity" min="0.1" max="1.0" step="0.05" value="{{ overlayOpacity }}" class="designer-range-input cursor-pointer">
-                    </div>
-                </div>
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="maintenance_animation_speed">{{ sanitize(__('admin.modules.maintenance.animation_speed')) }}</label>
-                    <div class="admin-select-wrap">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
-                        <select id="maintenance_animation_speed" name="maintenance_animation_speed" class="admin-select admin-select--with-icon">
-                            <option value="slow" {{ animSpeed == 'slow' ? 'selected' : '' }}>{{ sanitize(__('admin.modules.maintenance.speed_slow')) }}</option>
-                            <option value="normal" {{ animSpeed == 'normal' ? 'selected' : '' }}>{{ sanitize(__('admin.modules.maintenance.speed_normal')) }}</option>
-                            <option value="fast" {{ animSpeed == 'fast' ? 'selected' : '' }}>{{ sanitize(__('admin.modules.maintenance.speed_fast')) }}</option>
-                            <option value="off" {{ animSpeed == 'off' ? 'selected' : '' }}>{{ sanitize(__('admin.modules.maintenance.speed_off')) }}</option>
-                        </select>
-                        <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3 pt-6">
-                    <input type="checkbox" id="maintenance_sakura_enabled" name="maintenance_sakura_enabled" value="1" {{ sakuraEnabled ? 'checked' : '' }} class="table-checkbox w-5 h-5 rounded cursor-pointer">
-                    <label for="maintenance_sakura_enabled" class="text-xs font-bold text-white cursor-pointer select-none">
-                        {{ sanitize(__('admin.modules.maintenance.sakura_effect')) }}
-                    </label>
+                {{ admin_field('range', 'maintenance_overlay_opacity', {'label': __('admin.modules.maintenance.overlay_opacity') ~ ' (' ~ (overlayOpacity * 100) ~ '%)', 'value': overlayOpacity, 'min': 0.1, 'max': 1.0, 'step': 0.05}) }}
+                {{ admin_field('select', 'maintenance_animation_speed', {'id': 'maintenance_animation_speed', 'label': __('admin.modules.maintenance.animation_speed'), 'value': animSpeed, 'custom': false, 'icon': 'fa-gauge-high', 'options': {'slow': __('admin.modules.maintenance.speed_slow'), 'normal': __('admin.modules.maintenance.speed_normal'), 'fast': __('admin.modules.maintenance.speed_fast'), 'off': __('admin.modules.maintenance.speed_off')}}) }}
+                <div class="flex items-center pt-6">
+                    {{ admin_field('checkbox', 'maintenance_sakura_enabled', {'id': 'maintenance_sakura_enabled', 'label': __('admin.modules.maintenance.sakura_effect'), 'checked': sakuraEnabled}) }}
                 </div>
             </div>
 
@@ -202,7 +148,7 @@
                 <p class="text-xs text-dark-muted mt-1">{{ sanitize(__('admin.modules.maintenance.active_posters_count')) }}: {{ count(posters) }}</p>
             </div>
             <form method="POST" action="{{ sanitize(resetUrl) }}" class="inline" data-confirm="{{ sanitize(__('admin.modules.maintenance.confirm_reset_posters')) }}" {{ confirmation_dataset(resetUrl, 'POST') }}>
-                <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
+                {{ csrf_field() }}
                 <button type="submit" class="admin-btn admin-btn--secondary">
                     <i class="fa-solid fa-arrow-rotate-left text-amber-400"></i>
                     <span>{{ sanitize(__('admin.modules.maintenance.reset_posters')) }}</span>
@@ -211,8 +157,10 @@
         </div>
 
         <form method="POST" action="{{ sanitize(route('admin.maintenance.poster.upload')) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3 p-4 bg-dark-bg border border-dark-border rounded-xl">
-            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-            <input type="file" name="file" accept="image/webp,image/png,image/jpeg" required class="text-xs text-dark-muted file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+            {{ csrf_field() }}
+            <div class="flex-1">
+                {{ admin_field('file', 'file', {'accept': 'image/webp,image/png,image/jpeg', 'required': true}) }}
+            </div>
             <button type="submit" class="admin-btn admin-btn--primary ml-auto">
                 <i class="fa-solid fa-upload"></i>
                 <span>{{ sanitize(__('admin.modules.maintenance.upload_poster')) }}</span>
@@ -224,9 +172,9 @@
                 <div class="relative group rounded-lg overflow-hidden border border-dark-border bg-dark-bg">
                     <img src="{{ sanitize(poster) }}" alt="" class="w-full h-24 object-cover">
                     <form method="POST" action="{{ sanitize(deleteUrl) }}" class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-1">
-                        <input type="hidden" name="_method" value="DELETE">
-                        <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                        <input type="hidden" name="poster" value="{{ sanitize(poster) }}">
+                        {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
+                        {{ csrf_field() }}
+                        {{ admin_field('hidden', 'poster', {'value': poster}) }}
                         <button type="submit" class="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg border-0 cursor-pointer text-xs transition-transform hover:scale-110" title="{{ sanitize(__('admin.common.delete')) }}">
                             <i class="fa-solid fa-trash"></i>
                         </button>

@@ -195,4 +195,56 @@ class ValidationRulesExhaustiveTest extends TestCase
         $this->assertFalse($rule->validate('website', 'not-a-url'));
         $this->assertNotEmpty($rule->message('website'));
     }
+
+    public function testValidatorAndFormRequestIntegration(): void
+    {
+        $validator = new \App\Validation\Validator();
+        $errors = $validator->validate([
+            'username' => 'john_doe',
+            'email' => 'john@example.com',
+            'age' => '25',
+            'website' => 'https://john.dev',
+        ], [
+            'username' => 'required|min:3|max:20',
+            'email' => 'required|email',
+            'age' => 'numeric|min:18',
+            'website' => 'url',
+        ]);
+        $this->assertEmpty($errors);
+
+        $failErrors = $validator->validate([
+            'username' => 'jo',
+            'email' => 'invalid-email',
+            'age' => '15',
+        ], [
+            'username' => 'required|min:3',
+            'email' => 'required|email',
+            'age' => 'numeric|min:18',
+        ]);
+        $this->assertCount(3, $failErrors);
+
+        $formRequest = new class () extends \App\Validation\FormRequest {
+            public function rules(): array
+            {
+                return [
+                    'email' => 'required|email',
+                    'password' => 'required|min:6|confirmed',
+                    'age' => 'numeric',
+                    'role' => 'in:admin,moderator,member',
+                ];
+            }
+        };
+        $payload = [
+            'email' => 'test@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+            'age' => '25',
+            'role' => 'member',
+        ];
+        $request = (new \App\Http\Psr7Request('POST', '/users', [], (string)json_encode($payload), '1.1', ['Content-Type' => 'application/json']))
+            ->withParsedBody($payload);
+
+        $this->assertTrue($formRequest->validateRequest($request));
+        $this->assertCount(4, $formRequest->getValidated());
+    }
 }

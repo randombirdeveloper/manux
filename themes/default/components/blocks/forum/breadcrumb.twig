@@ -1,7 +1,7 @@
 <nav class='breadcrumb-bar w-full' aria-label='{{ navAriaLabel }}'>
     <ol class='breadcrumb-list' itemscope itemtype='https://schema.org/BreadcrumbList'>
         {% for item in (items ?? []) %}
-            <li class='breadcrumb-item{{ item.activeClass }}{{ item.threadClass }}'{{ item.ariaCurrent }} itemprop='itemListElement' itemscope itemtype='https://schema.org/ListItem'>
+            <li class='breadcrumb-item{{ item.activeClass }}{{ item.threadClass }}'{% if item.isLast %} aria-current='page'{% endif %} itemprop='itemListElement' itemscope itemtype='https://schema.org/ListItem'>
                 {% if item.isLast %}
                     {% if item.showHomeIcon %}<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>{% endif %}
                     <span itemprop='name'>{{ item.label }}</span>

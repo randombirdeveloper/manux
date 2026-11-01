@@ -1,0 +1,71 @@
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span>{{ sanitize(pageTitle ?? __('builder.customizer')) }}</span>
+                </h1>
+                <p class="text-xs text-dark-muted mt-1">
+                    {{ sanitize(__('admin.modules.themes.customize')) }} ({{ sanitize(activeTheme) }})
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-brand-500"></i>
+                <span>{{ sanitize(__('admin.modules.themes.customize')) }}</span>
+            </h3>
+
+            <form action="{{ sanitize(formAction) }}" method="POST" class="space-y-4">
+                {{ csrf_field() }}
+
+                {{ admin_field('color', 'primary', {
+                    'label': __('admin.theme_widget.accent_palette'),
+                    'value': customizations['colors']['primary'] ?? '#0284c7'
+                }) }}
+
+                {{ admin_field('color', 'secondary', {
+                    'label': __('admin.modules.themes.name'),
+                    'value': customizations['colors']['secondary'] ?? '#6366f1'
+                }) }}
+
+                <div class="pt-2">
+                    <button type="submit" class="admin-btn admin-btn--primary">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>
+                        <span>{{ sanitize(__('builder.save_layout')) }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-brand-500"></i>
+                <span>{{ sanitize(__('admin.nav.themes')) }}</span>
+            </h3>
+
+            <div class="space-y-3">
+                {% for t in themes %}
+                    <div class="p-4 rounded-xl bg-dark-bg border border-dark-border flex items-center justify-between">
+                        <div>
+                            <span class="font-bold text-sm text-white block">{{ sanitize(t['name'] ?? '') }}</span>
+                            <span class="text-xs text-dark-muted">v{{ sanitize(t['version'] ?? '1.0.0') }}</span>
+                        </div>
+                        {% if t['is_active'] ?? false %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span>{{ sanitize(__('admin.common.active')) }}</span>
+                            </span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

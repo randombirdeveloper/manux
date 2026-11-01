@@ -63,6 +63,8 @@ final class LocalizedPathResolver
         return null;
     }
 
+    private static array $registrationPathsCache = [];
+
     public function resolveRegistrationPaths(RouteDefinition $route): array
     {
         if ($route->getScope() === RouteScope::API || $route->getPolicyType() === RouteDefinition::POLICY_STABLE_MACHINE) {
@@ -74,6 +76,12 @@ final class LocalizedPathResolver
         $childHref = (string)($route->getHref() ?? '');
         $fallbackPrefixSlug = (string)($route->getPrefixSlug() ?? '');
         $fallbackChildSlug = (string)($route->getSlug() ?? '');
+        $ver = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()->getVersion();
+        $cacheKey = $ver . '|' . $route->getPolicyType() . '|' . implode(',', $this->supportedLocales)
+            . '|' . $prefixHref . '|' . $childHref . '|' . $fallbackPrefixSlug . '|' . $fallbackChildSlug;
+        if (isset(self::$registrationPathsCache[$cacheKey])) {
+            return self::$registrationPathsCache[$cacheKey];
+        }
 
         $paths = [];
         $basePaths = [];
@@ -119,8 +127,10 @@ final class LocalizedPathResolver
             }
         }
 
-        return array_keys($paths);
+        return self::$registrationPathsCache[$cacheKey] = array_keys($paths);
     }
+
+    private array $basePathCache = [];
 
     public function resolveUrl(RouteDefinition $route, array $params = [], ?string $locale = null): string
     {
@@ -146,41 +156,51 @@ final class LocalizedPathResolver
             }
         }
 
-        $prefixHref = (string)($route->getPrefixHref() ?? '');
-        $childHref = (string)($route->getHref() ?? '');
-        $fallbackPrefixSlug = (string)($route->getPrefixSlug() ?? '');
-        $fallbackChildSlug = (string)($route->getSlug() ?? '');
+        $routeCacheKey = $route->getName() . ':' . $wordLocale . ':' . (string)($route->getPrefixHref() ?? '') . ':' . (string)($route->getHref() ?? '');
+        if (isset($this->basePathCache[$routeCacheKey])) {
+            $pathTemplate = $this->basePathCache[$routeCacheKey];
+        } else {
+            $prefixHref = (string)($route->getPrefixHref() ?? '');
+            $childHref = (string)($route->getHref() ?? '');
+            $fallbackPrefixSlug = (string)($route->getPrefixSlug() ?? '');
+            $fallbackChildSlug = (string)($route->getSlug() ?? '');
 
-        $prefix = $prefixHref !== '' ? __($prefixHref, [], $wordLocale) : '';
-        if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
-            $prefix = $fallbackPrefixSlug;
+            $prefix = $prefixHref !== '' ? __($prefixHref, [], $wordLocale) : '';
+            if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
+                $prefix = $fallbackPrefixSlug;
+            }
+
+            $child = $childHref !== '' ? __($childHref, [], $wordLocale) : '';
+            if ($child === $childHref || str_starts_with($child, 'routes.')) {
+                $child = $fallbackChildSlug;
+            }
+
+            $pathTemplate = '/' . trim(trim($prefix, '/') . '/' . trim($child, '/'), '/');
+            if ($pathTemplate === '//') {
+                $pathTemplate = '/';
+            }
+            if ($route->getName() !== '') {
+                $this->basePathCache[$routeCacheKey] = $pathTemplate;
+            }
         }
 
-        $child = $childHref !== '' ? __($childHref, [], $wordLocale) : '';
-        if ($child === $childHref || str_starts_with($child, 'routes.')) {
-            $child = $fallbackChildSlug;
-        }
+        if ($params !== []) {
+            foreach ($params as $key => $val) {
+                $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
+            }
 
-        $pathTemplate = '/' . trim(trim($prefix, '/') . '/' . trim($child, '/'), '/');
-        if ($pathTemplate === '//') {
-            $pathTemplate = '/';
-        }
+            $container = \App\Core\Container::getInstance();
+            $transformer = $this->parameterTransformer ?? ($container !== null && $container->has(RouteParameterTransformerInterface::class) ? $container->get(RouteParameterTransformerInterface::class) : null);
+            if ($transformer !== null) {
+                $pathTemplate = $transformer->transform($pathTemplate, $params);
+            }
 
-        foreach ($params as $key => $val) {
-            $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
-        }
-
-        $container = \App\Core\Container::getInstance();
-        $transformer = $this->parameterTransformer ?? ($container !== null && $container->has(RouteParameterTransformerInterface::class) ? $container->get(RouteParameterTransformerInterface::class) : null);
-        if ($transformer !== null) {
-            $pathTemplate = $transformer->transform($pathTemplate, $params);
-        }
-
-        if (str_contains($pathTemplate, '{slug}') && isset($params['id'])) {
-            $pathTemplate = str_replace('{slug}', rawurlencode((string)$params['id']), $pathTemplate);
-        }
-        if (str_contains($pathTemplate, '{id}') && isset($params['slug'])) {
-            $pathTemplate = str_replace('{id}', rawurlencode((string)$params['slug']), $pathTemplate);
+            if (str_contains($pathTemplate, '{slug}') && isset($params['id'])) {
+                $pathTemplate = str_replace('{slug}', rawurlencode((string)$params['id']), $pathTemplate);
+            }
+            if (str_contains($pathTemplate, '{id}') && isset($params['slug'])) {
+                $pathTemplate = str_replace('{id}', rawurlencode((string)$params['slug']), $pathTemplate);
+            }
         }
 
         $langQueryToAppend = null;

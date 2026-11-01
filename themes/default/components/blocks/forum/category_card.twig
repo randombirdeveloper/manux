@@ -1,10 +1,10 @@
-<div class='category-card card{{ compactModifier }}{{ animeModifier }}' data-item-id='{{ catId }}' data-category-id='{{ catId }}' data-href='{{ catUrl }}'{{ accentAttr }}>
+<div class='category-card card{{ compactModifier }}{{ animeModifier }}' data-item-id='{{ catId }}' data-category-id='{{ catId }}' data-href='{{ catUrl }}' role='link' tabindex='0'{% if customColor is defined and customColor is not empty %} data-category-color='{{ customColor }}'{% endif %}>
     <div class='category-card__inner'>
         {% if showIcons %}
-            <div class='{{ iconBoxClass }}'{{ colorAttr }}>
+            <div class='{{ iconBoxClass }}'{% if customColor is defined and customColor is not empty %} data-category-color='{{ customColor }}'{% endif %}>
                 {% if catImage is not empty %}
-                    <img src='{{ catImage }}' alt='{{ imageAlt }}' class='category-card__image category-card__cover' loading='lazy' width='64' height='80' />
-                    <span class='category-card__fallback-icon hidden' aria-hidden='true'>{% if iconIsFa %}<i class='{{ iconValue }}'></i>{% else %}<span>{{ iconValue }}</span>{% endif %}</span>
+                    <img src='{{ catImage }}' alt='{{ imageAlt }}' class='category-card__image category-card__cover' loading='lazy' width='64' height='80' data-cover-img='true' />
+                    <span class='category-card__fallback-icon' aria-hidden='true'>{% if iconIsFa %}<i class='{{ iconValue }}'></i>{% else %}<span>{{ iconValue }}</span>{% endif %}</span>
                 {% else %}
                     <span class='category-card__fallback-icon category-card__fallback-icon--visible' aria-hidden='true'>{% if iconIsFa %}<i class='{{ iconValue }}'></i>{% else %}<span>{{ iconValue }}</span>{% endif %}</span>
                 {% endif %}
@@ -26,9 +26,11 @@
                 <span class='category-card__meta-item category-card__meta-item--topics'>
                     <i class='fa-regular fa-comments text-[11px] mr-1'></i>{{ topicsWord }}
                 </span>
-                <span class='category-card__meta-item category-card__meta-item--posts'>
-                    <i class='fa-regular fa-message text-[11px] mr-1'></i>{{ postsWord }}
-                </span>
+                {% if postsWord is not empty %}
+                    <span class='category-card__meta-item category-card__meta-item--posts'>
+                        <i class='fa-regular fa-message text-[11px] mr-1'></i>{{ postsWord }}
+                    </span>
+                {% endif %}
             </div>
             {% if subPills is not empty %}
                 <div class='category-card__subcategories'>

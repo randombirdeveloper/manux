@@ -17,7 +17,7 @@ use App\Domain\Entities\Role;
 use App\Http\Controllers\Api\V1\AuthApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
-use Tests\Fixtures\MailerFake;
+use Tests\Support\ArrayMailer;
 
 class AuthFlowTest extends TestCase
 {
@@ -44,7 +44,7 @@ class AuthFlowTest extends TestCase
     public function testRegistrationLoginPasswordResetFlow(): void
     {
         $this->setUp();
-        $mailer = new MailerFake();
+        $mailer = new ArrayMailer();
         $controller = new AuthApiController(
             new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
             $this->translator,
@@ -76,8 +76,8 @@ class AuthFlowTest extends TestCase
         $this->assertTrue($forgotRes->getStatusCode() === 200, 'Forgot password should return 200 OK');
         $forgotBody = json_decode((string)$forgotRes->getBody(), true);
         $this->assertArrayNotHasKey('reset_token', $forgotBody['data']);
-        $this->assertCount(1, $mailer->messages);
-        preg_match('/token=([a-f0-9]+)/', $mailer->messages[0]['body'], $matches);
+        $this->assertCount(1, $mailer->sent);
+        preg_match('/token=([a-f0-9]+)/', $mailer->sent[0]['body'], $matches);
         $token = $matches[1] ?? null;
         $this->assertNotNull($token);
 
@@ -101,7 +101,7 @@ class AuthFlowTest extends TestCase
 
     public function testForgotPasswordDoesNotRevealWhetherAccountExists(): void
     {
-        $mailer = new MailerFake();
+        $mailer = new ArrayMailer();
         $controller = new AuthApiController(
             new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
             $this->translator,
@@ -119,7 +119,7 @@ class AuthFlowTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($this->translator->trans('messages.password_reset_sent'), $payload['data']['message']);
-        $this->assertSame([], $mailer->messages);
+        $this->assertSame([], $mailer->sent);
     }
 
     public function testEmailVerificationManager(): void

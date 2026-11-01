@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Auth;
 
-use App\Application\Contracts\OAuthIdentityRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\OAuthIdentityRepositoryInterface;
 use App\Application\Contracts\TransactionPortInterface;
 use App\Domain\Entities\OAuthIdentity;
 use App\Domain\Entities\Role;

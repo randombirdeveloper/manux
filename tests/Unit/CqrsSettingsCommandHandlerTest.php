@@ -7,7 +7,7 @@ namespace Tests\Unit;
 use App\Cqrs\Commands\Settings\UpdateSettingsCommand;
 use App\Cqrs\Commands\Settings\UpdateSettingsHandler;
 use App\Domain\Entities\SystemSetting;
-use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use App\Exceptions\ValidationException;
 use PHPUnit\Framework\TestCase;
 

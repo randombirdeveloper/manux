@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Events\Hook;
-use App\Plugins\PluginHookDispatcher;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -48,31 +47,29 @@ final class HookCircuitBreakerTest extends TestCase
         self::assertSame('initial_processed', $result);
     }
 
-    public function testPluginHookDispatcherIsolatesExceptions(): void
+    public function testRemoveHooksByOwnerRemovesOnlyOwnedActionsAndFilters(): void
     {
-        $dispatcher = new PluginHookDispatcher();
-        $actionDone = false;
+        $keptRan = false;
+        $removedRan = false;
 
-        $dispatcher->addAction('plugin.action', function (): void {
-            throw new RuntimeException('Plugin action failed');
-        }, 5);
+        Hook::addAction('test.owner', function () use (&$removedRan): void {
+            $removedRan = true;
+        }, 5, 'plugin_a');
 
-        $dispatcher->addAction('plugin.action', function () use (&$actionDone): void {
-            $actionDone = true;
-        }, 10);
+        Hook::addAction('test.owner', function () use (&$keptRan): void {
+            $keptRan = true;
+        }, 10, 'plugin_b');
 
-        $dispatcher->doAction('plugin.action');
-        self::assertTrue($actionDone);
+        Hook::addFilter('test.owner.filter', fn (string $v): string => $v . '_a', 5, 'plugin_a');
+        Hook::addFilter('test.owner.filter', fn (string $v): string => $v . '_b', 10, 'plugin_b');
 
-        $dispatcher->addFilter('plugin.filter', function (string $val): string {
-            throw new RuntimeException('Plugin filter failed');
-        }, 5);
+        Hook::removeHooksByOwner('plugin_a');
 
-        $dispatcher->addFilter('plugin.filter', function (string $val): string {
-            return $val . '_ok';
-        }, 10);
+        Hook::doAction('test.owner');
+        self::assertFalse($removedRan);
+        self::assertTrue($keptRan);
 
-        $filterResult = $dispatcher->applyFilters('plugin.filter', 'hello');
-        self::assertSame('hello_ok', $filterResult);
+        $result = Hook::applyFilters('test.owner.filter', 'val');
+        self::assertSame('val_b', $result);
     }
 }

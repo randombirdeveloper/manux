@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="{{ sanitize(currentLocale ?? 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ sanitize(pageTitle ?? __('openapi.swagger_title')) }}</title>
+    {{ styleLoader.renderStyles()|raw }}
+</head>
+<body class="bg-slate-900">
+    <div id="swagger-ui" data-spec-url="{{ sanitize(specUrl) }}"></div>
+    {{ styleLoader.renderScripts(true)|raw }}
+</body>
+</html>

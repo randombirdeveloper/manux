@@ -8,15 +8,14 @@ use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\ThreadRedirect;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\I18n\Translator;
 use App\Modules\Forum\Application\Service\ReadMarkingService;
 use App\Modules\Forum\Application\Service\ThreadDenormalizationService;
 use App\Modules\Forum\Application\Service\ThreadTypeAndFieldService;
 use App\Modules\Forum\Application\Service\ThreadViewBufferService;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
-use App\Modules\Forum\Domain\Repository\PostRepositoryInterface as ForumPostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface;
 use App\Modules\Moderation\Application\Service\InlineModerationService;
 use App\Services\ThreadListEnricher;
@@ -101,7 +100,8 @@ final class XenForoPhaseOneOptimizationTest extends TestCase
         $threadsRepo->method('find')->willReturnCallback(static fn (int $id) => $id === 10 ? $t1 : ($id === 11 ? $t2 : null));
 
         $buffer = new ThreadViewBufferService($threadsRepo);
-        $buffer->recordView(10);
+        $handler = new \App\Cqrs\Commands\RecordThreadViewHandler($threadsRepo, null, $buffer);
+        $handler->handle(new \App\Cqrs\Commands\RecordThreadViewCommand(10, $t1));
         $buffer->recordView(10, 2);
         $buffer->recordView(11);
 
@@ -112,8 +112,10 @@ final class XenForoPhaseOneOptimizationTest extends TestCase
         $this->assertSame(2, $updatedThreads);
         $this->assertSame(0, $buffer->getBufferedDelta(10));
 
-        $this->assertSame(8, $t1->views);
+        $this->assertSame(9, $t1->views);
         $this->assertSame(21, $t2->views);
+        $this->assertSame(\App\Modules\Discovery\Domain\Enums\FeedSortMode::FOR_YOU, \App\Modules\Discovery\Domain\Enums\FeedSortMode::fromOrDefault('invalid'));
+        $this->assertSame(\App\Modules\Discovery\Domain\Enums\FeedSourceType::ALL, \App\Modules\Discovery\Domain\Enums\FeedSourceType::fromOrDefault('invalid'));
     }
 
     public function testThreadDenormalizationAndPositionPagination(): void
@@ -190,7 +192,7 @@ final class XenForoPhaseOneOptimizationTest extends TestCase
             'last_post_at' => gmdate('Y-m-d H:i:s'),
         ]);
 
-        $postsRepo = $this->createMock(ForumPostRepositoryInterface::class);
+        $postsRepo = $this->createMock(PostRepositoryInterface::class);
         $postsRepo->expects($this->never())->method('getReplyCountsForThreads');
         $postsRepo->expects($this->never())->method('getLastPostsForThreads');
 

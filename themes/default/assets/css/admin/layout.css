@@ -291,14 +291,19 @@ body.is-admin-navigating-settling #main-content,
     transition: none;
 }
 
-#main-content.htmx-swapping {
-    opacity: 0.85;
-    transition: opacity 0.15s ease-out;
+#main-content.htmx-swapping,
+#main-content.page-content-leaving {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity var(--page-transition-out, 140ms) ease-out,
+                transform var(--page-transition-out, 140ms) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .admin-spa-progress-bar,
-    #main-content.htmx-swapping {
+    #main-content.htmx-swapping,
+    #main-content.page-content-leaving {
         transition: none !important;
+        transform: none !important;
     }
 }

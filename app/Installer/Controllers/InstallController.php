@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Installer\Controllers;
 
+use App\Domain\Enums\DatabaseDriver;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Installer\Services\DatabaseTester;
@@ -99,14 +100,10 @@ final class InstallController
         }
 
         if ($step === 2) {
-            $driver = strtolower(trim((string)($body['driver'] ?? 'mariadb')));
-            if (!in_array($driver, ['mariadb', 'mysql', 'sqlite'], true)) {
-                $driver = 'mariadb';
-            }
+            $driverEnum = DatabaseDriver::tryFromValue((string)($body['driver'] ?? DatabaseDriver::MARIADB->value)) ?? DatabaseDriver::MARIADB;
+            $driver = $driverEnum->value;
             $body['driver'] = $driver;
-            if ($driver === 'sqlite' && trim((string)($body['database'] ?? '')) === '') {
-                $body['database'] = 'storage/database.sqlite';
-            }
+            $body['database'] = $driverEnum->displayDatabase(trim((string)($body['database'] ?? '')));
 
             $testResult = $this->databaseTester->testConnection($body);
             if (!$testResult['success']) {
@@ -117,7 +114,7 @@ final class InstallController
                 'driver' => $driver,
                 'host' => $body['host'] ?? '127.0.0.1',
                 'port' => (int)($body['port'] ?? 3306),
-                'database' => $body['database'] ?? '',
+                'database' => $body['database'],
                 'username' => $body['username'] ?? '',
                 'password' => $body['password'] ?? '',
             ];
@@ -142,7 +139,7 @@ final class InstallController
         $email = trim((string)($body['admin_email'] ?? ''));
         $password = (string)($body['admin_password'] ?? '');
         $passwordConfirm = (string)($body['admin_password_confirm'] ?? '');
-        $siteName = trim((string)($body['site_name'] ?? 'Manux Forum'));
+        $siteName = trim((string)($body['site_name'] ?? 'Manux'));
         $siteUrl = rtrim((string)($body['site_url'] ?? 'http://127.0.0.1:8000'), '/');
 
         if ($username === '' || strlen($username) < 3) {

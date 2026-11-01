@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class AttachmentPluginServiceProvider implements FeatureProviderInterface
+final class AttachmentPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'attachments',
+                routeName: 'admin.attachments.settings',
+                labelKey: 'plugins.attachment.settings_title',
+                iconClass: 'fa-paperclip',
+                group: AdminNavGroup::CONTENT,
+                order: 75,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'attachment',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('attachment', FeatureType::PLUGIN, self::class, 100);
@@ -42,6 +63,9 @@ final class AttachmentPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         AttachmentPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
         \App\View\SlotRegistry::register('post.attachments', \App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent::class);
         \App\View\SlotRegistry::register('thread.attachments', \App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent::class);
     }
@@ -60,20 +84,10 @@ final class AttachmentPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('AttachmentPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('attachment', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'attachment',
+            \App\Core\Path::plugin('AttachmentPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Exceptions\HttpException;
+use App\Modules\Discovery\Domain\Enums\FeedSortMode;
+use App\Modules\Discovery\Domain\Enums\FeedSourceType;
 
 class FeedSessionManager
 {
-    private EntityManager $em;
+    private static array $sourceColSupportCache = [];
+    private EntityStoreInterface $em;
     private FeedScoringEngine $scoringEngine;
     private FeedPreferenceService $preferenceService;
     private FeedSessionItemGenerator $itemGenerator;
     private FeedCursorService $cursorService;
 
     public function __construct(
-        ?EntityManager $em = null,
+        ?EntityStoreInterface $em = null,
         ?FeedScoringEngine $scoringEngine = null,
         ?FeedPreferenceService $preferenceService = null,
         ?FeedSessionItemGenerator $itemGenerator = null,
         ?FeedCursorService $cursorService = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->scoringEngine = $scoringEngine ?? new FeedScoringEngine();
         $this->preferenceService = $preferenceService ?? new FeedPreferenceService($this->em);
         $this->itemGenerator = $itemGenerator ?? new FeedSessionItemGenerator();
@@ -36,8 +36,8 @@ class FeedSessionManager
         string $tenantId,
         int $userId,
         ?string $sessionId = null,
-        string $source = 'all',
-        string $sort = 'for_you'
+        string $source = FeedSourceType::ALL->value,
+        string $sort = FeedSortMode::FOR_YOU->value
     ): array {
         $now = date('Y-m-d H:i:s');
 
@@ -76,13 +76,16 @@ class FeedSessionManager
         $seed = random_int(1, 999999);
         $expiresAt = date('Y-m-d H:i:s', time() + 1800);
 
-        $hasSourceCol = false;
-        try {
-            $this->em->query('feed_sessions')->select('source')->limit(0)->get();
-            $hasSourceCol = true;
-        } catch (\Throwable) {
-            $hasSourceCol = false;
+        $pdoKey = spl_object_id($this->em);
+        if (!array_key_exists($pdoKey, self::$sourceColSupportCache)) {
+            try {
+                $this->em->query('feed_sessions')->select('source')->limit(0)->get();
+                self::$sourceColSupportCache[$pdoKey] = true;
+            } catch (\Throwable) {
+                self::$sourceColSupportCache[$pdoKey] = false;
+            }
         }
+        $hasSourceCol = self::$sourceColSupportCache[$pdoKey];
 
         $insertData = [
             'session_id' => $newSessionId,

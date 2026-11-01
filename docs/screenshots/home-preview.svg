@@ -43,7 +43,7 @@
   <!-- Logo -->
   <rect x="96" y="16" width="32" height="32" rx="8" fill="url(#crimson)"/>
   <text x="105" y="38" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="900">M</text>
-  <text x="136" y="37" fill="#ffffff" font-family="system-ui, sans-serif" font-size="15" font-weight="800" letter-spacing="0.5">MANGAFORUM</text>
+  <text x="136" y="37" fill="#ffffff" font-family="system-ui, sans-serif" font-size="15" font-weight="800" letter-spacing="0.5">MANUX</text>
 
   <!-- Arama Çubuğu -->
   <rect x="290" y="16" width="400" height="32" rx="8" fill="#1e293b" stroke="#334155"/>

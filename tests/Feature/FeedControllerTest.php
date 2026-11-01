@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Application\Feed\FeedQueryService;
+use App\Modules\Discovery\Application\Service\FeedQueryService;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;

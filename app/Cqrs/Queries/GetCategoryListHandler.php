@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
 class GetCategoryListHandler implements QueryHandlerInterface
 {

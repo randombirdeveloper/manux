@@ -30,19 +30,10 @@ final class SocialRelationsPluginServiceProvider implements FeatureProviderInter
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SocialRelationsPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('social_relations', $locale, $group, [], $file);
-                }
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'social_relations',
+            \App\Core\Path::plugin('SocialRelationsPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

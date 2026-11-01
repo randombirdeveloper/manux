@@ -13,7 +13,7 @@ use App\I18n\Translator;
 use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
 use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
-use App\Infrastructure\Persistence\PdoUserFollowRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFollowRepository;
 use App\Services\FollowerNotificationService;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +22,7 @@ final class FollowerNotificationTest extends TestCase
     private Connection $connection;
     private EntityManager $em;
     private FollowerNotificationService $service;
-    private PdoUserFollowRepository $followRepo;
+    private EntityManagerUserFollowRepository $followRepo;
     private EntityManagerNotificationRepository $notificationRepo;
     private EntityManagerThreadRepository $threadRepo;
     private EntityManagerUserRepository $userRepo;
@@ -34,7 +34,7 @@ final class FollowerNotificationTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->followRepo = new PdoUserFollowRepository($this->connection);
+        $this->followRepo = new EntityManagerUserFollowRepository($this->em);
         $this->notificationRepo = new EntityManagerNotificationRepository($this->em);
         $this->threadRepo = new EntityManagerThreadRepository($this->em);
         $this->userRepo = new EntityManagerUserRepository($this->em);

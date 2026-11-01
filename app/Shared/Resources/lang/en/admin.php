@@ -303,6 +303,8 @@ return  [
     'forgot_password_submit' => 'Send Reset Link',
     'forgot_password_subtitle' => 'Admin Account Password Reset',
     'forgot_password_title' => 'Password Reset',
+    'forbidden_desc' => 'You do not have permission to access this administrative resource.',
+    'forbidden_title' => '403 - Access Forbidden',
     'login_failed_title' => 'Login Failed',
     'login_processing' => 'Signing in...',
     'login_success' => 'Login successful, redirecting...',

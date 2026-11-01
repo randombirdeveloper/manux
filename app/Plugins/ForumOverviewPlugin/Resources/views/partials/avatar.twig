@@ -1,0 +1,5 @@
+{% if resolvedUrl is defined and resolvedUrl is not empty %}
+<img src='{{ resolvedUrl }}' alt='{{ escapedUsername }}' title='{{ escapedUsername }}' data-tooltip='{{ escapedUsername }}' data-username='{{ escapedUsername }}' class='overview-avatar {{ sizeClasses }}' loading='lazy' data-no-data-saver>
+{% else %}
+<span class='overview-avatar {{ sizeClasses }} {{ paletteClass }}' title='{{ escapedUsername }}' data-tooltip='{{ escapedUsername }}' data-username='{{ escapedUsername }}' aria-hidden='true'>{{ initials }}</span>
+{% endif %}

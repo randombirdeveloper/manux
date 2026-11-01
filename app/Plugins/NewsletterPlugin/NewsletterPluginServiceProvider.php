@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class NewsletterPluginServiceProvider implements FeatureProviderInterface
+final class NewsletterPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'newsletter',
+                routeName: 'admin.newsletter',
+                labelKey: 'plugins.newsletter.title',
+                iconClass: 'fa-envelopes-bulk',
+                group: AdminNavGroup::COMMUNICATION,
+                order: 60,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'newsletter',
+                parentKey: 'notifications_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('newsletter', FeatureType::PLUGIN, self::class, 100);
@@ -37,6 +58,9 @@ final class NewsletterPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         NewsletterPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -53,20 +77,10 @@ final class NewsletterPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('NewsletterPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('newsletter', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'newsletter',
+            \App\Core\Path::plugin('NewsletterPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

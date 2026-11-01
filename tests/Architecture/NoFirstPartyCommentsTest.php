@@ -68,7 +68,7 @@ final class NoFirstPartyCommentsTest extends TestCase
             foreach ($directory as $file) {
                 if ($file->isFile() && in_array(strtolower($file->getExtension()), ['js', 'css', 'html', 'sh'], true)) {
                     $pathname = $file->getPathname();
-                    if (str_contains($pathname, '/public/build/assets/vendor-')) {
+                    if (str_contains($pathname, '/public/build/assets/vendor-') || str_contains($pathname, '/public/assets/vendor/')) {
                         continue;
                     }
                     $files[] = $pathname;

@@ -40,11 +40,33 @@ final class BookmarksController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $items = $this->bookmarks->findWithThreadsByUser($userId, $perPage, $offset);
+        $rawItems = $this->bookmarks->findWithThreadsByUser($userId, $perPage, $offset);
         $total = $this->bookmarks->count(['user_id' => $userId]);
         $totalPages = max(1, (int)ceil($total / $perPage));
 
-        $title = $this->translator->trans('theme.bookmarks.title');
+        $items = [];
+        foreach ($rawItems as $item) {
+            $tId = is_object($item) ? (int)($item->id ?? 0) : (int)($item['id'] ?? 0);
+            $catId = is_object($item) ? (int)($item->category_id ?? 0) : (int)($item['category_id'] ?? 0);
+            $author = is_object($item) ? (string)($item->author_username ?? __('components.forum.author')) : (string)($item['author_username'] ?? __('components.forum.author'));
+            $cAt = is_object($item) ? (string)($item->created_at ?? '') : (string)($item['created_at'] ?? '');
+            $lAt = is_object($item) ? (string)($item->last_active_at ?? $cAt) : (string)($item['last_active_at'] ?? $cAt);
+            $items[] = [
+                'threadId' => $tId,
+                'threadTitle' => localized_value(is_object($item) ? ($item->title ?? '') : ($item['title'] ?? '')),
+                'threadUrl' => function_exists('thread_url') ? thread_url($item) : '',
+                'categoryName' => localized_value(is_object($item) ? ($item->category_name ?? '') : ($item['category_name'] ?? '')),
+                'categoryUrl' => $catId > 0 && function_exists('route') ? route('categories.show', ['id' => $catId]) : '#',
+                'authorName' => $author,
+                'replyCount' => max(0, is_object($item) ? (int)($item->reply_count ?? 0) : (int)($item['reply_count'] ?? 0)),
+                'views' => is_object($item) ? (int)($item->views ?? 0) : (int)($item['views'] ?? 0),
+                'isLocked' => is_object($item) ? !empty($item->is_locked) : !empty($item['is_locked']),
+                'isPinned' => is_object($item) ? !empty($item->is_pinned) : !empty($item['is_pinned']),
+                'createdAt' => function_exists('format_localized_date') ? format_localized_date($cAt) : substr($cAt, 0, 10),
+                'lastActiveAt' => function_exists('format_localized_date') ? format_localized_date($lAt) : substr($lAt, 0, 10),
+                'lastPostAuthor' => is_object($item) ? (string)($item->last_post_author ?? $author) : (string)($item['last_post_author'] ?? $author),
+            ];
+        }
 
         $html = $this->view->render('bookmarks/index', [
             'items' => $items,
@@ -52,8 +74,9 @@ final class BookmarksController
             'page' => $page,
             'perPage' => $perPage,
             'totalPages' => $totalPages,
-            'title' => $title,
+            'title' => $this->translator->trans('theme.bookmarks.title'),
             'activeTab' => 'bookmarks',
+            'csrfToken' => function_exists('csrf_token') ? csrf_token() : '',
         ], 'layouts/profile');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);

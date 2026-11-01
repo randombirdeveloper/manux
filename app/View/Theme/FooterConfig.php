@@ -179,6 +179,10 @@ class FooterConfig
         $label = sanitize($label);
         $icon = sanitize((string)($item['icon'] ?? 'fa-angle-right'));
 
-        return "<a href='{$url}' class='footer-nav-link'><i class='fa-solid {$icon} footer-nav-link__icon' aria-hidden='true'></i><span>{$label}</span></a>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.footer_link', [
+            'url' => $url,
+            'icon' => $icon,
+            'label' => $label,
+        ]));
     }
 }

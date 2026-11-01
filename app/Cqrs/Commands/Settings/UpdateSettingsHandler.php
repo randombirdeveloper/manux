@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Commands\Settings;
 
 use App\Cqrs\CommandHandlerInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
 

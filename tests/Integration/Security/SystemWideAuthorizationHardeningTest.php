@@ -14,7 +14,7 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationDatabase;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Http\Middlewares\AdminAuthMiddleware;
 use App\Http\Middlewares\CsrfMiddleware;

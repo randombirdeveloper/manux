@@ -5,7 +5,7 @@
 {% set author = author ?? null %}
 {% set card = card ?? null %}
 {% set isLoggedIn = (isLoggedIn ?? false) %}
-{% set referer = (server_get('HTTP_REFERER') ?? '') %}
+{% set referer = (referer ?? '') %}
 {% set backToMine = str_contains(referer, '/lists/mine') %}
 {% set backUrl = backToMine
     ? (true ? route('media.lists.mine') : '/lists/mine')
@@ -15,7 +15,7 @@
 {% set hasCustomBanner = (customBanner is not empty) %}
 {% set likeCount = card != null ? card.getLikeCount() : 0 %}
 {% set isLiked = card != null ? card.isLikedByViewer() : false %}
-{% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
+{% set loginUrl = (loginUrl ?? (true ? route('login') : '/login')) %}
 {% set authorId = author != null ? (author.id ?? 0) : 0 %}
 {% set authorUsername = author != null ? author.username : '' %}
 {% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : '' %}

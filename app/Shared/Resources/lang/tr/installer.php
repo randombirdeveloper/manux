@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Manux Forum Kurulum Sihirbazı',
+    'title' => 'Manux Kurulum Sihirbazı',
     'subtitle' => 'Veritabanınızı yapılandırın, yönetici hesabınızı oluşturun ve forumunuzu kullanıma hazırlayın.',
     'step_requirements' => 'Sistem Gereksinimleri',
     'step_database' => 'Veritabanı Yapılandırması',
@@ -32,13 +32,13 @@ return [
     'btn_install_now' => 'Kurulumu Başlat',
     'installing_schema' => 'Veritabanı şeması ve tablolar oluşturuluyor...',
     'installing_seed' => 'Sistem rolleri, ayarları ve yönetici hesabı oluşturuluyor...',
-    'installed_success' => 'Manux Forum başarıyla kuruldu ve yayına hazır!',
+    'installed_success' => 'Manux başarıyla kuruldu ve yayına hazır!',
     'installed_success_desc' => 'Forumunuz artık tamamen kuruldu ve üyeler için hazır.',
     'cron_instruction' => 'Arka plan işleri için hosting cPanel / sunucu cron görevinizi şu şekilde ekleyin:',
     'btn_go_to_admin' => 'Yönetim Paneline Git',
     'btn_go_to_home' => 'Forumu Görüntüle',
     'btn_migrate_community' => 'Eski Forumu Taşı',
-    'already_installed' => 'Manux Forum zaten kurulu.',
+    'already_installed' => 'Manux zaten kurulu.',
     'db_name_placeholder' => 'Örn: forum_db',
     'ready_to_install' => 'Kuruluma Hazır',
     'summary_database' => 'Veritabanı',

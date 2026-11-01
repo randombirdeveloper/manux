@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Database\Dialects\DialectFactory;
+use App\Database\Dialects\DialectInterface;
+use App\Database\Schema\Schema;
 use PDO;
 
 abstract class Migration
@@ -11,9 +14,14 @@ abstract class Migration
     abstract public function up(object $pdo): void;
     abstract public function down(object $pdo): void;
 
-    final protected function schema(object $pdo): \App\Database\Schema\Schema
+    final protected function schema(object $pdo): Schema
     {
-        return new \App\Database\Schema\Schema($pdo);
+        return new Schema($pdo);
+    }
+
+    final protected function dialect(object $pdo): DialectInterface
+    {
+        return DialectFactory::fromPdo($pdo);
     }
 
     final protected function createTable(object $pdo, string $table, callable $callback): void
@@ -33,9 +41,7 @@ abstract class Migration
 
     final protected function driver(object $pdo): string
     {
-        return method_exists($pdo, 'getAttribute')
-            ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)
-            : 'sqlite';
+        return $this->dialect($pdo)->getDriverName();
     }
 
     final protected function hasTable(object $pdo, string $table): bool
@@ -43,21 +49,7 @@ abstract class Migration
         assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);
         $this->assertIdentifier($table);
 
-        if ($this->driver($pdo) === 'sqlite') {
-            $statement = $pdo->prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = :table");
-            if ($statement !== false) {
-                $statement->execute(['table' => $table]);
-                return $statement->fetchColumn() !== false;
-            }
-            return false;
-        }
-
-        $statement = $pdo->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table');
-        if ($statement !== false) {
-            $statement->execute(['table' => $table]);
-            return $statement->fetchColumn() !== false;
-        }
-        return false;
+        return $this->dialect($pdo)->hasTable($pdo, $table);
     }
 
     final protected function hasColumn(object $pdo, string $table, string $column): bool
@@ -66,25 +58,7 @@ abstract class Migration
         $this->assertIdentifier($table);
         $this->assertIdentifier($column);
 
-        if ($this->driver($pdo) === 'sqlite') {
-            $statement = $pdo->query("PRAGMA table_info(\"{$table}\")");
-            $rows = $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
-
-            foreach ($rows as $row) {
-                if (($row['name'] ?? null) === $column) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        $statement = $pdo->prepare('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND COLUMN_NAME = :column');
-        if ($statement !== false) {
-            $statement->execute(['table' => $table, 'column' => $column]);
-            return $statement->fetchColumn() !== false;
-        }
-        return false;
+        return $this->dialect($pdo)->hasColumn($pdo, $table, $column);
     }
 
     final protected function hasIndex(object $pdo, string $table, string $index): bool
@@ -93,25 +67,7 @@ abstract class Migration
         $this->assertIdentifier($table);
         $this->assertIdentifier($index);
 
-        if ($this->driver($pdo) === 'sqlite') {
-            $statement = $pdo->query("PRAGMA index_list(\"{$table}\")");
-            $rows = $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
-
-            foreach ($rows as $row) {
-                if (($row['name'] ?? null) === $index) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        $statement = $pdo->prepare('SELECT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND INDEX_NAME = :index');
-        if ($statement !== false) {
-            $statement->execute(['table' => $table, 'index' => $index]);
-            return $statement->fetchColumn() !== false;
-        }
-        return false;
+        return $this->dialect($pdo)->hasIndex($pdo, $table, $index);
     }
 
     final protected function addColumn(object $pdo, string $table, string $column, string $definition): void
@@ -186,12 +142,7 @@ abstract class Migration
             return;
         }
 
-        if ($this->driver($pdo) === 'sqlite') {
-            $pdo->exec("CREATE INDEX `{$index}` ON `{$table}` (" . implode(', ', $escapedColumns) . ')');
-            return;
-        }
-
-        $pdo->exec("ALTER TABLE `{$table}` ADD FULLTEXT INDEX `{$index}` (" . implode(', ', $escapedColumns) . ')');
+        $this->dialect($pdo)->addFullTextIndex($pdo, $table, $index, $escapedColumns);
     }
 
     final protected function dropIndex(object $pdo, string $table, string $index): void
@@ -204,12 +155,7 @@ abstract class Migration
             return;
         }
 
-        if ($this->driver($pdo) === 'sqlite') {
-            $pdo->exec("DROP INDEX `{$index}`");
-            return;
-        }
-
-        $pdo->exec("DROP INDEX `{$index}` ON `{$table}`");
+        $this->dialect($pdo)->dropIndex($pdo, $table, $index);
     }
 
     private function assertIdentifier(string $identifier): void

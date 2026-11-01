@@ -175,14 +175,22 @@ class ImageProcessor
         imagecopyresampled($target, $source, 0, 0, 0, 0, $size, $size, imagesx($source), imagesy($source));
 
         ob_start();
-        if (function_exists('imagewebp')) {
-            imagewebp($target, null, 20);
-            $raw = ob_get_clean();
-            $mime = 'image/webp';
-        } else {
-            imagejpeg($target, null, 20);
-            $raw = ob_get_clean();
-            $mime = 'image/jpeg';
+        $raw = false;
+        $mime = 'image/png';
+        try {
+            if (function_exists('imagewebp')) {
+                imagewebp($target, null, 20);
+                $mime = 'image/webp';
+            } elseif (function_exists('imagejpeg')) {
+                imagejpeg($target, null, 20);
+                $mime = 'image/jpeg';
+            } else {
+                imagepng($target);
+                $mime = 'image/png';
+            }
+            $raw = ob_get_contents();
+        } finally {
+            ob_end_clean();
         }
 
         imagedestroy($source);
@@ -261,10 +269,10 @@ class ImageProcessor
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         return match ($extension) {
             'png' => imagepng($image, $filePath),
-            'gif' => imagegif($image, $filePath),
-            'webp' => imagewebp($image, $filePath, 85),
+            'gif' => function_exists('imagegif') ? imagegif($image, $filePath) : imagepng($image, $filePath),
+            'webp' => function_exists('imagewebp') ? imagewebp($image, $filePath, 85) : imagepng($image, $filePath),
             'avif' => function_exists('imageavif') && imageavif($image, $filePath, 75),
-            default => imagejpeg($image, $filePath, 88),
+            default => function_exists('imagejpeg') ? imagejpeg($image, $filePath, 88) : imagepng($image, $filePath),
         };
     }
 }

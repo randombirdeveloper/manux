@@ -1,15 +1,10 @@
-{% set siteName = (siteName ?? __('moderation.panel_title')) %}
-{% set siteDesc = (siteDesc ?? '') %}
-{% set activeRoute = (activeRoute ?? 'moderation.dashboard') %}
-{% set swalSuccess = flash.get('success') ?? null %}
-{% set swalError = flash.get('error') ?? null %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(session_get('locale') ?? locale ?? 'tr') }}" class="dark">
+<html lang="{{ sanitize(currentLocale) }}" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ sanitize(siteDesc) }}">
-    <meta name="csrf-token" content="{{ sanitize(csrf_token()) }}">
+    <meta name="csrf-token" content="{{ sanitize(csrfToken) }}">
     <meta data-swal-config
           data-swal-ok="{{ sanitize(__('admin.common.ok')) }}"
           data-swal-cancel="{{ sanitize(__('admin.common.cancel')) }}"
@@ -17,7 +12,7 @@
           data-swal-confirm-no="{{ sanitize(__('admin.common.confirm_no')) }}"
           data-swal-success="{{ sanitize(__('admin.common.success')) }}"
           data-swal-error="{{ sanitize(__('admin.common.error')) }}">
-    <title>{{ sanitize((pageTitle ?? __('moderation.panel_title'))  ~  ' | '  ~  siteName) }}</title>
+    <title>{{ sanitize(fullPageTitle) }}</title>
     {{ style_loader().setScope('admin').enqueueModeration().renderStyles() }}
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased">

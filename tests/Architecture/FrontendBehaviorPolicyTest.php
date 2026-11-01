@@ -48,23 +48,6 @@ final class FrontendBehaviorPolicyTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testAdminMutationFormsContainCsrfFields(): void
-    {
-        $violations = [];
-        foreach ($this->files(['themes/default/admin'], ['php']) as $file) {
-            $contents = (string)file_get_contents($file);
-            if (preg_match('/<form\b[^>]*method=["\'](?:POST|PUT|PATCH|DELETE)["\']/i', $contents) !== 1) {
-                continue;
-            }
-
-            if (preg_match('/csrf_field\s*\(|CsrfMiddleware::getField\s*\(|name=["\']_token["\']/', $contents) !== 1) {
-                $violations[] = $file;
-            }
-        }
-
-        self::assertSame([], $violations);
-    }
-
     public function testCategoryPreviewDoesNotBuildMarkupWithInnerHtml(): void
     {
         $contents = (string)file_get_contents(dirname(__DIR__, 2) . '/resources/assets/js/admin-categories.js');
@@ -158,7 +141,7 @@ final class FrontendBehaviorPolicyTest extends TestCase
             }
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
             foreach ($iterator as $file) {
-                if ($file->isFile() && in_array(strtolower($file->getExtension()), $extensions, true)) {
+                if ($file->isFile() && in_array(strtolower($file->getExtension()), $extensions, true) && !str_contains(str_replace('\\', '/', $file->getPathname()), '/public/assets/vendor/')) {
                     $files[] = $file->getPathname();
                 }
             }

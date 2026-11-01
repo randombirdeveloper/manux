@@ -14,9 +14,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'site_seo',
+                routeName: 'admin.plugins.site_seo',
+                labelKey: 'plugins.site_seo.admin_title',
+                iconClass: 'fa-chart-simple',
+                group: AdminNavGroup::SYSTEM,
+                order: 28,
+                permission: SystemCapability::MANAGE_PLUGINS->value,
+                extensionNamespace: 'site_seo',
+                parentKey: 'system_tools_group',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -43,6 +64,9 @@ final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, Mi
     public function boot(RuntimeContext $context): void
     {
         SiteSeoPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         $service = $context->has(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class)
             ? $context->get(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class)
@@ -70,20 +94,10 @@ final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, Mi
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SiteSeoPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('site_seo', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'site_seo',
+            \App\Core\Path::plugin('SiteSeoPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

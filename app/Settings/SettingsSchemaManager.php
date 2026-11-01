@@ -42,6 +42,14 @@ class SettingsSchemaManager
         }
 
         $this->repository = new class () implements SettingsRepositoryInterface {
+            public function find(int|string $id): ?object
+            {
+                return null;
+            }
+            public function findOneBy(array $criteria): ?object
+            {
+                return null;
+            }
             public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting
             {
                 return null;

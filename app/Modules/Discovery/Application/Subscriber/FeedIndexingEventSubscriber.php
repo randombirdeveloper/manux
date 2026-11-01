@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Subscriber;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Events\ThreadDeletedEvent;
 use App\Events\EventDispatcher;
-use App\Events\ThreadCreatedEvent;
 use App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer;
 use App\Modules\Forum\Domain\Event\ThreadCreated;
 use Throwable;
@@ -16,22 +14,19 @@ use Throwable;
 class FeedIndexingEventSubscriber
 {
     private FeedTopicFeatureIndexer $indexer;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?FeedTopicFeatureIndexer $indexer = null, ?EntityManager $em = null)
+    public function __construct(?FeedTopicFeatureIndexer $indexer = null, ?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->indexer = $indexer ?? new FeedTopicFeatureIndexer($this->em);
     }
 
     public function subscribe(EventDispatcher $dispatcher): void
     {
         $dispatcher->listen(ThreadCreated::class, [$this, 'onThreadCreated']);
-        $dispatcher->listen(ThreadCreatedEvent::class, [$this, 'onThreadCreated']);
         $dispatcher->listen(ThreadDeletedEvent::class, [$this, 'onThreadDeleted']);
-        if (class_exists(\App\Plugins\BlogPlugin\Domain\Events\BlogPostPublishedEvent::class)) {
+        if ((!function_exists('plugin_active') || plugin_active('blog')) && class_exists(\App\Plugins\BlogPlugin\Domain\Events\BlogPostPublishedEvent::class)) {
             $dispatcher->listen(\App\Plugins\BlogPlugin\Domain\Events\BlogPostPublishedEvent::class, [$this, 'onBlogPostPublished']);
         }
     }

@@ -9,11 +9,13 @@ services:
       - .env
     volumes:
       - .:/var/www/html
+      - ./docker/php/php-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+      - ./docker/php/php-fpm-dev.conf:/usr/local/etc/php-fpm.d/zz-dev-pool.conf:ro
       - storage_data:/var/www/html/storage
       - uploads_data:/var/www/html/public/uploads
     environment:
       - APP_ENV=local
-      - APP_DEBUG=true
+      - APP_DEBUG=${APP_DEBUG:-true}
     networks:
       - forum_network
     depends_on:
@@ -60,7 +62,7 @@ services:
     image: phpmyadmin:5.2.1-apache
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:${PMA_PORT_HOST:-8089}:80"
     environment:
       PMA_HOST: mariadb
       PMA_PORT: 3306

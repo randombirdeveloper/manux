@@ -7,6 +7,7 @@ namespace App\Installer\Services;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
+use App\Domain\Enums\DatabaseDriver;
 use Database\Seeders\ProductionBootstrapSeeder;
 
 final class InstallerExecutionService
@@ -19,11 +20,14 @@ final class InstallerExecutionService
 
     public function execute(array $dbConfig, array $siteConfig, string $locale): void
     {
+        $driverEnum = DatabaseDriver::tryFromValue((string)($dbConfig['driver'] ?? DatabaseDriver::MARIADB->value)) ?? DatabaseDriver::MARIADB;
+        $driver = $driverEnum->value;
+
         $envParams = [
-            'app_name' => $siteConfig['site_name'] ?? 'Manux Forum',
+            'app_name' => $siteConfig['site_name'] ?? 'Manux',
             'app_url' => $siteConfig['site_url'] ?? 'http://127.0.0.1:8000',
             'locale' => $locale,
-            'db_connection' => $dbConfig['driver'] ?? 'mariadb',
+            'db_connection' => $driver,
             'db_host' => $dbConfig['host'] ?? '127.0.0.1',
             'db_port' => (int)($dbConfig['port'] ?? 3306),
             'db_name' => $dbConfig['database'] ?? '',
@@ -36,11 +40,10 @@ final class InstallerExecutionService
             throw new \RuntimeException(__('errors.storage_write_failed'));
         }
 
-        $driver = strtolower(trim((string)($dbConfig['driver'] ?? 'mariadb')));
         $database = trim((string)($dbConfig['database'] ?? ''));
-        if ($driver === 'sqlite') {
+        if ($driverEnum->isFallbackDriver()) {
             if ($database === '') {
-                $database = $this->baseDir . '/storage/database.sqlite';
+                $database = $this->baseDir . '/' . $driverEnum->displayDatabase();
             } elseif ($database !== ':memory:' && !str_starts_with($database, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $database)) {
                 $database = rtrim($this->baseDir, '/\\') . '/' . ltrim($database, '/\\');
             }

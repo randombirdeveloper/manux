@@ -115,24 +115,41 @@ final class OutboxPdoClaimHelper
 
     public static function complete(PDO|MemoryPdo $pdo, int $id, string $claimToken): bool
     {
-        $now = date('Y-m-d H:i:s');
-        try {
-            $affected = (new QueryBuilder($pdo))->table('outbox_messages')
-                ->where('id', $id)
-                ->where('claim_token', $claimToken)
-                ->where('status', OutboxStatus::PROCESSING->value)
-                ->update([
-                    'status' => OutboxStatus::PROCESSED->value,
-                    'processed_at' => $now,
-                    'claim_token' => null,
-                    'lease_expires_at' => null,
-                ]);
+        return self::completeBatch($pdo, [$id => $claimToken]) > 0;
+    }
 
-            return $affected > 0;
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
-            return false;
+    public static function completeBatch(PDO|MemoryPdo $pdo, array $claims): int
+    {
+        if ($claims === []) {
+            return 0;
         }
+        $now = date('Y-m-d H:i:s');
+        $byToken = [];
+        foreach ($claims as $id => $claimToken) {
+            $tid = (int)$id;
+            $tok = (string)$claimToken;
+            if ($tid > 0 && $tok !== '') {
+                $byToken[$tok][] = $tid;
+            }
+        }
+        $totalAffected = 0;
+        foreach ($byToken as $token => $ids) {
+            try {
+                $totalAffected += (new QueryBuilder($pdo))->table('outbox_messages')
+                    ->whereIn('id', array_values(array_unique($ids)))
+                    ->where('claim_token', $token)
+                    ->where('status', OutboxStatus::PROCESSING->value)
+                    ->update([
+                        'status' => OutboxStatus::PROCESSED->value,
+                        'processed_at' => $now,
+                        'claim_token' => null,
+                        'lease_expires_at' => null,
+                    ]);
+            } catch (Throwable $e) {
+                error_log($e->getMessage());
+            }
+        }
+        return $totalAffected;
     }
 
     public static function fail(
@@ -193,6 +210,32 @@ final class OutboxPdoClaimHelper
         } catch (Throwable $e) {
             error_log($e->getMessage());
             return false;
+        }
+    }
+
+    public static function getAckedConsumersForEvents(PDO|MemoryPdo $pdo, int|string $tenantId, array $eventIds): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('strval', $eventIds), static fn (string $v): bool => $v !== '')));
+        if ($cleanIds === []) {
+            return [];
+        }
+        try {
+            $rows = (new QueryBuilder($pdo))->table('outbox_consumer_acknowledgements')
+                ->where('tenant_id', (string)$tenantId)
+                ->whereIn('event_id', $cleanIds)
+                ->get();
+            $acked = [];
+            foreach ($rows as $row) {
+                $eid = (string)($row['event_id'] ?? '');
+                $ckey = (string)($row['consumer_key'] ?? '');
+                if ($eid !== '' && $ckey !== '') {
+                    $acked[$eid][$ckey] = true;
+                }
+            }
+            return $acked;
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            return [];
         }
     }
 }

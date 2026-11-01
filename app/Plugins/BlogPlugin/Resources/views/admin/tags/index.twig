@@ -26,8 +26,8 @@
                                 <span class="text-xs text-muted-foreground font-mono">({{ tag.getPostCount() }})</span>
                                 <form action="{{ sanitize(route('admin.blog.tags.delete')) }}" method="POST" class="inline">
                                     {{ csrf_field()|raw }}
-                                    <input type="hidden" name="_method" value="DELETE" />
-                                    <input type="hidden" name="id" value="{{ tag.getId() }}" />
+                                    {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
+                                    {{ admin_field('hidden', 'id', {'value': tag.getId()}) }}
                                     <button type="submit" class="text-xs text-red-400 hover:text-red-300 p-1" data-confirm="{{ sanitize(__('blog.admin.confirm_delete')) }}">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
@@ -45,24 +45,9 @@
             </div>
             <form action="{{ sanitize(route('admin.blog.tags.save')) }}" method="POST" class="p-4 space-y-4" data-tag-form="true">
                 {{ csrf_field()|raw }}
-                <div>
-                    <label for="tag_name" class="admin-form-label">{{ sanitize(__('blog.admin.tag_name')) }} *</label>
-                    <input type="text" name="name" id="tag_name" required class="admin-form-input" data-tag-input="name" />
-                </div>
-
-                <div>
-                    <label for="tag_style" class="admin-form-label">{{ sanitize(__('blog.admin.tag_style')) }}</label>
-                    <select name="style" id="tag_style" class="admin-form-select" data-tag-input="style">
-                        <option value="light">{{ sanitize(__('blog.admin.tag_style_light')) }}</option>
-                        <option value="dark">{{ sanitize(__('blog.admin.tag_style_dark')) }}</option>
-                        <option value="badge">{{ sanitize(__('blog.admin.tag_style_badge')) }}</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="tag_color" class="admin-form-label">{{ sanitize(__('blog.admin.category_color')) }}</label>
-                    <input type="color" name="color" id="tag_color" value="#64748b" class="admin-form-color" data-tag-input="color" />
-                </div>
+                {{ admin_field('text', 'name', {'id': 'tag_name', 'label': __('blog.admin.tag_name'), 'required': true, 'attributes': {'data-tag-input': 'name'}}) }}
+                {{ admin_field('select', 'style', {'id': 'tag_style', 'label': __('blog.admin.tag_style'), 'value': 'light', 'custom': false, 'options': {'light': __('blog.admin.tag_style_light'), 'dark': __('blog.admin.tag_style_dark'), 'badge': __('blog.admin.tag_style_badge')}, 'attributes': {'data-tag-input': 'style'}}) }}
+                {{ admin_field('color', 'color', {'id': 'tag_color', 'label': __('blog.admin.category_color'), 'value': '#64748b', 'attributes': {'data-tag-input': 'color'}}) }}
 
                 <div class="p-4 rounded-xl border border-white/10 bg-black/20">
                     <div class="text-xs font-bold text-muted-foreground mb-3">{{ sanitize(__('blog.admin.live_preview')) }}:</div>

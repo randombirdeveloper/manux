@@ -10,6 +10,8 @@ use SessionHandlerInterface;
 final class DedicatedFileSessionHandler implements SessionHandlerInterface
 {
     private string $savePath;
+    private ?string $readId = null;
+    private ?string $readHash = null;
 
     public function __construct(?string $savePath = null)
     {
@@ -30,6 +32,15 @@ final class DedicatedFileSessionHandler implements SessionHandlerInterface
     }
 
     public function read(string $id): string|false
+    {
+        $data = $this->readFromDisk($id);
+        $this->readId = $id;
+        $this->readHash = hash('xxh3', $data);
+
+        return $data;
+    }
+
+    private function readFromDisk(string $id): string
     {
         $file = $this->resolveSessionFile($id);
         if (!is_file($file)) {
@@ -62,6 +73,10 @@ final class DedicatedFileSessionHandler implements SessionHandlerInterface
         }
 
         $file = $this->resolveSessionFile($id);
+        if ($this->readId === $id && $this->readHash === hash('xxh3', $data) && is_file($file)) {
+            return @touch($file);
+        }
+
         $handle = @fopen($file, 'cb');
         if ($handle === false) {
             return false;

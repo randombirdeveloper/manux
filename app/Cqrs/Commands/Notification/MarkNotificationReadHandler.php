@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\Notification;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\NotificationEntity;
-use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 

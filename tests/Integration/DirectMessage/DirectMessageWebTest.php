@@ -225,7 +225,7 @@ final class DirectMessageWebTest extends TestCase
 
         $_SESSION['user_id'] = (int)$user1->id;
 
-        $userRepo = $this->createMock(\App\Domain\Repositories\UserRepositoryInterface::class);
+        $userRepo = $this->createMock(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
         $userRepo->method('find')->with((int)$user2->id)->willReturn($user2);
 
         $mockView = $this->createMock(TemplateEngine::class);

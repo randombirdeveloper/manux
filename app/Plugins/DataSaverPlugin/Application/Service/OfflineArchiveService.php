@@ -6,8 +6,8 @@ namespace App\Plugins\DataSaverPlugin\Application\Service;
 
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Plugins\DataSaverPlugin\Domain\LetterAvatarGenerator;

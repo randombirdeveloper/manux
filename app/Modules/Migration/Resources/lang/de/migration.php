@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'title' => 'Migrationszentrum',
-    'subtitle' => 'Unterbrechungsfreie Datenmigration und Überprüfungs-Engine von Altsystemen auf Manux Forum.',
+    'subtitle' => 'Unterbrechungsfreie Datenmigration und Überprüfungs-Engine von Altsystemen auf Manux.',
     'new_migration' => 'Neue Migration starten',
     'runs_history' => 'Migrationsverlauf & Sitzungen',
     'run_uuid' => 'Sitzungs-UUID',

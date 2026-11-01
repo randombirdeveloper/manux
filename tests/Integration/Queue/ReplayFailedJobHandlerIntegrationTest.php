@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Queue;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Cqrs\Commands\Queue\ReplayFailedJobCommand;
 use App\Cqrs\Commands\Queue\ReplayFailedJobHandler;
 use App\Domain\Entities\FailedJob;

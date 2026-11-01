@@ -9,10 +9,10 @@ use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class GraphQLQueryResolver
 {

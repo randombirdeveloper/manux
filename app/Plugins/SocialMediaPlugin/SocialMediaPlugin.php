@@ -75,11 +75,17 @@ class SocialMediaPlugin
         if (!$themeHooks->hasHook('footer_social')) {
             $themeHooks->addHook('footer_social', function (): string {
                 return self::render();
-            });
+            }, 10, 'social_media');
 
             $themeHooks->addHook('header_social', function (): string {
                 return self::render('header');
-            });
+            }, 10, 'social_media');
+        }
+
+        if (!$themeHooks->hasHook('social_links_render')) {
+            $themeHooks->addHook('social_links_render', function (string $variant = 'footer'): string {
+                return self::render($variant);
+            }, 10, 'social_media');
         }
 
         if (self::$hooksRegistered) {
@@ -126,6 +132,7 @@ class SocialMediaPlugin
     {
         self::$attached = false;
         self::$hooksRegistered = false;
+        ThemeHookEngine::getInstance()->removeByOwner('social_media');
     }
 
     public function attach(): void

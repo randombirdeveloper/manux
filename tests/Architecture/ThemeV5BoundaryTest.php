@@ -22,10 +22,10 @@ final class ThemeV5BoundaryTest extends TestCase
             self::assertSame(ThemeManifest::ENGINE, json_decode((string)file_get_contents($directory . '/extension.json'), true)['theme']['engine']);
             if ($manifest->slug === ThemeManifest::BASE_SLUG) {
                 self::assertNull($manifest->parent);
-                continue;
+            } else {
+                self::assertSame(ThemeManifest::BASE_SLUG, $manifest->parent);
             }
 
-            self::assertSame(ThemeManifest::BASE_SLUG, $manifest->parent);
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
             foreach ($iterator as $file) {
                 if ($file->isFile()) {

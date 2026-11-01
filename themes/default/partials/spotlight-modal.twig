@@ -1,9 +1,9 @@
 {% set searchEndpoint = route('api.v1.get.search.instant') %}
-{% set adminEndpoint = route('api.admin.spotlight') %}
+{% set hasAdminAccess = (hasAdminAccess ?? (current_user_has_capability('admin.access') or current_user_has_capability('system.root'))) %}
+{% set adminEndpoint = (hasAdminAccess and has_route('api.admin.spotlight')) ? route('api.admin.spotlight') : '' %}
 {% set urlCategories = route('categories.show', {'slug': ':slug', 'id': ':id'}) %}
 {% set urlMembers = route('user.profile', {'username': ':username', 'id': ':id'}) %}
 {% set urlThreads = route('threads.show', {'id': ':id'}) %}
-{% set hasAdminAccess = (session_get('is_admin') is not empty) or (session_get('permissions')['can_access_admin'] is not empty) %}
 {% set placeholder = __('command_palette.placeholder') %}
 {% set noResults = __('command_palette.no_results') %}
 {% set hint = __('command_palette.shortcut_hint') %}

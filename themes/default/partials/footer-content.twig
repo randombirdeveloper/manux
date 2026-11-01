@@ -1,7 +1,7 @@
 {% set footerLogoIcon = true ? (header_config().getLogoConfig()['icon'] ?? 'fa-fire-flame-curved') : 'fa-fire-flame-curved' %}
 {% set footerRights = __('theme.footer.rights_reserved') %}
-{% set appName = (config('app.name', 'Manux')) %}
-{% set appFullName = (config('app.name', 'Manux Forum')) %}
+{% set appName = (appName ?? siteName ?? 'Manux') %}
+{% set appFullName = (appFullName ?? appName) %}
 {% set footerDescription = customFooterText != '' ? customFooterText : __('theme.footer.tagline') %}
 {% set footerBgUrl = footerBgSetting != '' ? footer_url(footerBgSetting) : null %}
 {% set hasFooterBg = footerBgUrl != null and footerBgUrl != '' %}
@@ -53,7 +53,7 @@
             {% endfor %}
 
             <div class="site-footer__col" data-shell-col="newsletter">
-                {% set isAuthPage = in_array(currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) or (true and (str_contains((server_get('REQUEST_URI') ?? ''), route('login')) or str_contains((server_get('REQUEST_URI') ?? ''), route('register')))) %}
+                {% set isAuthPage = in_array(currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) %}
                 {% if not isAuthPage %}
                 <div>
                     <h3 class="site-footer__title">

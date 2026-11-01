@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'title' => 'Migration Center',
-    'subtitle' => 'Zero-downtime data migration and verification engine from legacy forum platforms to Manux Forum.',
+    'subtitle' => 'Zero-downtime data migration and verification engine from legacy forum platforms to Manux.',
     'new_migration' => 'Start New Migration',
     'runs_history' => 'Migration Runs & Sessions',
     'run_uuid' => 'Run UUID',

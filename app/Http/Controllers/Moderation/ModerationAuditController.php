@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Moderation;
 
 use App\Domain\Entities\AuditLog;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\AuditLogRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Http\Responders\ModerationResponder;

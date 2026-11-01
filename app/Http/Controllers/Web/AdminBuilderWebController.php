@@ -80,55 +80,17 @@ class AdminBuilderWebController
         $activeTheme = $this->themeManager->getActiveTheme();
         $customizations = $this->themeCustomizer->getCustomizations($activeTheme);
 
-        $title = sanitize(__('builder.customizer'));
-        $safeActiveTheme = sanitize((string)$activeTheme);
-        $themeSettingsLabel = sanitize(__('admin.modules.themes.customize')) . " ({$safeActiveTheme})";
-        $primaryLabel = sanitize(__('admin.theme_widget.accent_palette'));
-        $secondaryLabel = sanitize(__('admin.modules.themes.name'));
-        $installedThemesLabel = sanitize(__('admin.nav.themes'));
-        $activeText = sanitize(__('admin.common.active'));
-        $formAction = sanitize(function_exists('route') ? route('admin.themes.customize') : admin_url('themes/customize'));
-        $csrfInput = function_exists('csrf_field') ? csrf_field() : '';
+        $formAction = function_exists('route') ? route('admin.themes.customize') : admin_url('themes/customize');
 
-        $customizerHtml = "<div class='container--fluid p-4'>
-            <div class='card p-6 mb-6 card--glass'>
-                <h1 class='text-2xl mb-4'>{$title}</h1>
-                <div class='grid grid--cols-2 gap--lg'>
-                    <div class='card p-4'>
-                        <h3 class='text-lg mb-3'>{$themeSettingsLabel}</h3>
-                        <form action='{$formAction}' method='POST' class='flex flex--col gap--md'>
-                            {$csrfInput}
-                            <div class='form-group'>
-                                <label class='form-label'>{$primaryLabel}</label>
-                                <input type='color' name='primary' value='" . sanitize($customizations['colors']['primary'] ?? '#0284c7') . "' class='input' />
-                            </div>
-                            <div class='form-group'>
-                                <label class='form-label'>{$secondaryLabel}</label>
-                                <input type='color' name='secondary' value='" . sanitize($customizations['colors']['secondary'] ?? '#6366f1') . "' class='input' />
-                            </div>
-                            <button type='submit' class='btn btn--primary'>" . __('builder.save_layout') . "</button>
-                        </form>
-                    </div>
-                    <div class='card p-4'>
-                        <h3 class='text-lg mb-3'>{$installedThemesLabel}</h3>
-                        <div class='flex flex--col gap--sm'>";
+        $html = $this->templateEngine->render('admin/themes/customize', [
+            'pageTitle' => __('builder.customizer'),
+            'activeRoute' => 'themes_customize',
+            'themes' => $themes,
+            'activeTheme' => $activeTheme,
+            'customizations' => $customizations,
+            'formAction' => $formAction,
+        ], 'layouts/admin');
 
-        foreach ($themes as $t) {
-            $name = sanitize($t['name']);
-            $version = sanitize($t['version']);
-            $activeBadge = $t['is_active'] ? "<span class='badge badge--success'>{$activeText}</span>" : "";
-
-            $customizerHtml .= "<div class='card card--hoverable p-3 flex justify--between items--center'>
-                <div>
-                    <strong>{$name}</strong> <small class='text-muted'>v{$version}</small>
-                </div>
-                {$activeBadge}
-            </div>";
-        }
-
-        $customizerHtml .= "</div></div></div></div></div>";
-
-        $html = $this->templateEngine->render('threads/index', ['content' => $customizerHtml, 'threads' => [], 'activeRoute' => 'themes_customize'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 }

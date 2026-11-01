@@ -7,7 +7,7 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 
 class EntityManagerPostRepository implements PostRepositoryInterface
 {

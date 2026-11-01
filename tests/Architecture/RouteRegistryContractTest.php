@@ -18,8 +18,8 @@ final class RouteRegistryContractTest extends TestCase
             self::assertNotEmpty($definition['methods']);
             self::assertSame([], array_diff($definition['methods'], $allowedMethods));
             self::assertIsArray($definition['callback']);
-            self::assertTrue(class_exists($definition['callback'][0]));
-            self::assertTrue(method_exists($definition['callback'][0], $definition['callback'][1]));
+            self::assertTrue(class_exists($definition['callback'][0]), 'Missing route callback class: ' . $definition['callback'][0] . ' for route ' . $name);
+            self::assertTrue(method_exists($definition['callback'][0], $definition['callback'][1]), 'Missing route callback method: ' . $definition['callback'][0] . '::' . $definition['callback'][1]);
 
             $templateUrl = route($name, [], 'en');
             preg_match_all('/\{([A-Za-z0-9_]+)(?::[^}]+)?\}/', $templateUrl, $matches);

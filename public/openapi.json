@@ -3,7 +3,7 @@
     "info": {
         "title": "Forum API",
         "version": "3.0.0",
-        "description": "Enterprise Forum Platform API Specification"
+        "description": "Manux API Specification"
     },
     "paths": {
         "/admin/media/providers/test": {

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Discovery\Application\Service;
 
 use App\Application\Contracts\ContentAccessConstraintInterface;
-use App\Database\Connection;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
+use App\Database\Query\Expression;
 use App\Database\Query\JoinClause;
-use App\Database\Query\QueryBuilder;
-use PDO;
 
 class FeedContentHydrator
 {
@@ -41,7 +41,7 @@ class FeedContentHydrator
     }
 
     public function hydrateCards(
-        Connection|PDO|\App\Database\MemoryPdo $pdo,
+        EntityStoreInterface $em,
         array $session,
         string $tenantId,
         ?int $numericTenantId,
@@ -49,7 +49,6 @@ class FeedContentHydrator
         int $currentRank,
         int $limit
     ): array {
-        $conn = $pdo instanceof Connection ? $pdo : new Connection($pdo);
         $sessionId = (string)$session['session_id'];
         $cards = [];
         $rankCursor = $currentRank;
@@ -58,15 +57,14 @@ class FeedContentHydrator
 
         $hasContentType = false;
         try {
-            (new QueryBuilder($conn))->table('feed_session_items')->select('content_type')->limit(0)->get();
+            $em->query('feed_session_items')->select('content_type')->limit(0)->get();
             $hasContentType = true;
         } catch (\Throwable) {
             $hasContentType = false;
         }
 
         while (count($cards) <= $limit) {
-            $qb = (new QueryBuilder($conn))
-                ->table('feed_session_items')
+            $qb = $em->query('feed_session_items')
                 ->where('session_id', $sessionId)
                 ->where('rank_position', '>', $rankCursor)
                 ->orderBy('rank_position', 'ASC')
@@ -75,7 +73,7 @@ class FeedContentHydrator
             if ($hasContentType) {
                 $qb->select('rank_position', 'content_type', 'content_id', 'thread_id', 'is_discovery', 'reason_code');
             } else {
-                $qb->select('rank_position', QueryBuilder::raw("'thread' as content_type"), QueryBuilder::raw('thread_id as content_id'), 'thread_id', 'is_discovery', 'reason_code');
+                $qb->select('rank_position', new Expression("'thread' as content_type"), new Expression('thread_id as content_id'), 'thread_id', 'is_discovery', 'reason_code');
             }
             $sessionItems = $qb->get();
 
@@ -108,10 +106,10 @@ class FeedContentHydrator
             }
 
             $threadsMap = !empty($threadIds)
-                ? $this->fetchThreadsDetails($conn, array_values(array_unique($threadIds)), $tenantId, $numericTenantId)
+                ? $this->fetchThreadsDetails($em, array_values(array_unique($threadIds)), $tenantId, $numericTenantId)
                 : [];
             $blogsMap = !empty($blogPostIds)
-                ? $this->fetchBlogDetails($conn, array_values(array_unique($blogPostIds)), $tenantId)
+                ? $this->fetchBlogDetails($em, array_values(array_unique($blogPostIds)), $tenantId)
                 : [];
 
             foreach ($sessionItems as $item) {
@@ -147,7 +145,7 @@ class FeedContentHydrator
     }
 
     private function fetchThreadsDetails(
-        Connection $conn,
+        EntityStoreInterface $em,
         array $threadIds,
         string $tenantId,
         ?int $numericTenantId
@@ -156,8 +154,7 @@ class FeedContentHydrator
             return [];
         }
 
-        $qb = (new QueryBuilder($conn))
-            ->table('feed_topic_features', 'f')
+        $qb = $em->query('feed_topic_features', 'f')
             ->join('categories', function (JoinClause $j): void {
                 $j->on('c.id', '=', 'f.category_id')
                   ->where('c.is_active', 1);
@@ -191,15 +188,15 @@ class FeedContentHydrator
 
         if ($tenantId === 'default') {
             if ($numericTenantId !== null) {
-                $qb->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                $qb->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('t.tenant_id', $numericTenantId)->orWhereNull('t.tenant_id');
-                })->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                })->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('c.tenant_id', $numericTenantId)->orWhereNull('c.tenant_id');
                 });
             } else {
-                $qb->where(function (QueryBuilder $q): void {
+                $qb->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('t.tenant_id')->orWhere('t.tenant_id', 1);
-                })->where(function (QueryBuilder $q): void {
+                })->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('c.tenant_id')->orWhere('c.tenant_id', 1);
                 });
             }
@@ -233,7 +230,7 @@ class FeedContentHydrator
     }
 
     private function fetchBlogDetails(
-        Connection $conn,
+        EntityStoreInterface $em,
         array $blogPostIds,
         string $tenantId
     ): array {
@@ -241,6 +238,6 @@ class FeedContentHydrator
             return [];
         }
 
-        return (new FeedBlogDetailsFetcher())->fetch($conn, $blogPostIds, $tenantId);
+        return (new FeedBlogDetailsFetcher())->fetch($em, $blogPostIds, $tenantId);
     }
 }

@@ -33,19 +33,10 @@ final class SocialSharePluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = function_exists('supported_locales') ? supported_locales() : ['en', 'tr', 'de'];
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SocialSharePlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('social_share', $locale, $group, [], $file);
-                }
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'social_share',
+            \App\Core\Path::plugin('SocialSharePlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

@@ -15,8 +15,11 @@ class DatabaseLeaderboardQueryPort implements LeaderboardQueryPortInterface
     private \App\Gamification\ReputationEngine $reputationEngine;
     private TableGateway $tableGateway;
 
-    public function __construct(private Connection $connection)
+    private Connection $connection;
+
+    public function __construct(?Connection $connection = null)
     {
+        $this->connection = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
         $this->reputationEngine = new \App\Gamification\ReputationEngine();
         $this->tableGateway = new TableGateway($this->connection);
     }

@@ -54,12 +54,13 @@ final class ThreadHeaderToolbarRenderer
                 || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
                 || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
             );
-            $isShareActive = $hasRuntime ? extension_active('social_share') : \App\Plugins\SocialSharePlugin\SocialSharePlugin::isAttached();
-            if ($isShareActive) {
-                $shareService = function_exists('app') && app()->has(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)
-                    ? app(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)
-                    : new \App\Plugins\SocialSharePlugin\Services\SocialShareService();
-                $sharePluginHtml = $shareService->renderDropdown($threadUrl, $threadTitle);
+            $themeHooks = \App\View\Theme\ThemeHookEngine::getInstance();
+            if ($themeHooks->hasHook('thread_share_dropdown')) {
+                $sharePluginHtml = $themeHooks->renderHook('thread_share_dropdown', [$threadUrl, $threadTitle]);
+            } elseif (!$hasRuntime && $container->has(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)) {
+                $sharePluginHtml = $container->get(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)->renderDropdown($threadUrl, $threadTitle);
+            } elseif (!$hasRuntime && class_exists(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)) {
+                $sharePluginHtml = (new \App\Plugins\SocialSharePlugin\Services\SocialShareService())->renderDropdown($threadUrl, $threadTitle);
             }
         }
 

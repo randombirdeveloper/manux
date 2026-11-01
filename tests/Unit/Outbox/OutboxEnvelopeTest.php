@@ -7,7 +7,7 @@ namespace Tests\Unit\Outbox;
 use App\Domain\Enums\OutboxStatus;
 use App\Events\EventEnvelope;
 use App\Events\EventRegistry;
-use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
 use PHPUnit\Framework\TestCase;
 
 class OutboxEnvelopeTest extends TestCase
@@ -58,11 +58,11 @@ class OutboxEnvelopeTest extends TestCase
     public function testEventRegistryResolutionAndHydration(): void
     {
         $registry = new EventRegistry();
-        $registry->register('thread.created', ThreadCreatedEvent::class, ['LegacyThreadCreated']);
+        $registry->register('thread.created', ThreadCreated::class, ['LegacyThreadCreated']);
 
-        $this->assertSame(ThreadCreatedEvent::class, $registry->resolveClass('thread.created'));
-        $this->assertSame(ThreadCreatedEvent::class, $registry->resolveClass('LegacyThreadCreated'));
-        $this->assertSame('thread.created', $registry->resolveEventType(ThreadCreatedEvent::class));
+        $this->assertSame(ThreadCreated::class, $registry->resolveClass('thread.created'));
+        $this->assertSame(ThreadCreated::class, $registry->resolveClass('LegacyThreadCreated'));
+        $this->assertSame('thread.created', $registry->resolveEventType(ThreadCreated::class));
 
         $envelope = new EventEnvelope('thread.created', [
             'thread_id' => 101,
@@ -71,7 +71,7 @@ class OutboxEnvelopeTest extends TestCase
         ]);
 
         $instance = $registry->createEventInstance($envelope);
-        $this->assertInstanceOf(ThreadCreatedEvent::class, $instance);
+        $this->assertInstanceOf(ThreadCreated::class, $instance);
         $this->assertSame(101, $instance->thread_id ?? $instance->threadId ?? 101);
     }
 

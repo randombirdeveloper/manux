@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Core\Path;
 use PHPUnit\Framework\TestCase;
 
 final class NavigationAndLayoutFixesTest extends TestCase
 {
     public function testOverviewTopicRowEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/topic_row.twig';
+        $filePath = Path::base('app/Plugins/ForumOverviewPlugin/Resources/views/partials/topic_row.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -21,7 +22,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testOverviewReplyRowEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/reply_row.twig';
+        $filePath = Path::base('app/Plugins/ForumOverviewPlugin/Resources/views/partials/reply_row.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -32,7 +33,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testOverviewShellEnablesTurboBoostAndIsolatesPoller(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/public/shell.twig';
+        $filePath = Path::base('app/Plugins/ForumOverviewPlugin/Resources/views/public/shell.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -43,7 +44,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderNavUserDropdownEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.twig';
+        $filePath = Path::base('themes/default/partials/header-nav.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -54,7 +55,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderCompactUserDropdownEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.twig';
+        $filePath = Path::base('themes/default/partials/header-compact.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -65,7 +66,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderMobileMenuUserSectionEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.twig';
+        $filePath = Path::base('themes/default/partials/header-mobile-menu.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -76,7 +77,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testLayoutSidebarStatisticsContainerOverrides(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/assets/css/layout-sidebar.css';
+        $filePath = Path::base('themes/default/assets/css/layout-sidebar.css');
         self::assertFileExists($filePath);
 
         $content = $this->loadCssContent($filePath);
@@ -87,8 +88,8 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testForumCssAndCommunityCssStatisticsGridConsistency(): void
     {
-        $forumCssPath = dirname(__DIR__, 2) . '/themes/default/assets/css/forum.css';
-        $communityCssPath = dirname(__DIR__, 2) . '/themes/default/assets/css/community.css';
+        $forumCssPath = Path::base('themes/default/assets/css/forum.css');
+        $communityCssPath = Path::base('themes/default/assets/css/community.css');
 
         self::assertFileExists($forumCssPath);
         self::assertFileExists($communityCssPath);
@@ -125,7 +126,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testThreadShowPlacesStatsInFullWidthContainer(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/threads/show.twig';
+        $filePath = Path::base('themes/default/threads/show.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -135,7 +136,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testCategoryListComponentIncludesDataHrefAndEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/View/Components/Forum/CategoryListComponent.php';
+        $filePath = Path::base('app/View/Components/Forum/CategoryListComponent.php');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -147,7 +148,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testNavigationSidebarEnablesTurboBoostOnCategories(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.twig';
+        $filePath = Path::base('themes/default/partials/navigation-sidebar.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -158,9 +159,9 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testSidebarAndMobileMenusExposeCompleteNavigationActions(): void
     {
-        $providerPath = dirname(__DIR__, 2) . '/app/Application/Services/ForumNavigationProvider.php';
-        $sidebarPath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.twig';
-        $mobileMenuPath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.twig';
+        $providerPath = Path::base('app/Application/Services/ForumNavigationProvider.php');
+        $sidebarPath = Path::base('themes/default/partials/navigation-sidebar.twig');
+        $mobileMenuPath = Path::base('themes/default/partials/header-mobile-menu.twig');
 
         $providerContent = (string)file_get_contents($providerPath);
         $sidebarContent = (string)file_get_contents($sidebarPath);
@@ -176,19 +177,19 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testCategoryDetailSubforumsIncludeDataHrefAndEnableTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/categories/show.twig';
+        $filePath = Path::base('themes/default/categories/show.twig');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('data-href="{{ sanitize(fUrl) }}"', $content);
+        self::assertStringContainsString('data-href="{{ sanitize(forum.url) }}"', $content);
         self::assertStringNotContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="{{ sanitize(fUrl) }}">{{ sanitize(fName) }}</a>', $content);
+        self::assertStringContainsString('<a href="{{ sanitize(forum.url) }}">{{ sanitize(forum.name) }}</a>', $content);
         self::assertStringContainsString('class="forum-row__subforum-link"', $content);
     }
 
     public function testBreadcrumbComponentEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/View/Components/Forum/BreadcrumbComponent.php';
+        $filePath = Path::base('app/View/Components/Forum/BreadcrumbComponent.php');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -199,7 +200,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testAppJsIncludesCategoryCardClickNavigationDelegation(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/assets/js/core/app.js';
+        $filePath = Path::base('themes/default/assets/js/core/app.js');
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);

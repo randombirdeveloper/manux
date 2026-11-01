@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
+use App\Modules\Discovery\Domain\Enums\FeedSortMode;
+
 class FeedCandidateInterleaver
 {
     public function filterCandidates(
@@ -46,16 +48,17 @@ class FeedCandidateInterleaver
         array $candidates,
         array $context,
         int $seed,
-        string $sort = 'for_you'
+        string $sort = FeedSortMode::FOR_YOU->value
     ): array {
+        $sortMode = FeedSortMode::fromOrDefault($sort);
         $scored = [];
         foreach ($candidates as $cand) {
             $type = (string)($cand['content_type'] ?? 'thread');
             $cId = (int)($cand['content_id'] ?? ($cand['thread_id'] ?? 0));
 
-            if ($sort === 'latest') {
+            if ($sortMode === FeedSortMode::LATEST) {
                 $cand['_score'] = strtotime((string)($cand['created_at'] ?? 'now')) ?: 0;
-            } elseif ($sort === 'popular') {
+            } elseif ($sortMode === FeedSortMode::POPULAR) {
                 $cand['_score'] = ((int)($cand['reply_count'] ?? 0) * 3) + ((int)($cand['view_count'] ?? 0));
             } else {
                 $cand['_score'] = $scoringEngine->calculateScore($cand, $context);
@@ -74,8 +77,9 @@ class FeedCandidateInterleaver
         float $discoveryRatio,
         int $totalWanted,
         int $startRank = 1,
-        string $sort = 'for_you'
+        string $sort = FeedSortMode::FOR_YOU->value
     ): array {
+        $sortMode = FeedSortMode::fromOrDefault($sort);
         $relevantPool = $scored;
         usort($relevantPool, static fn ($a, $b) => $b['_score'] <=> $a['_score']);
 
@@ -100,7 +104,7 @@ class FeedCandidateInterleaver
                 $lastAuthorId = 0;
             }
 
-            $isDiscoverySlot = ($sort === 'for_you')
+            $isDiscoverySlot = ($sortMode === FeedSortMode::FOR_YOU)
                 && ((int)floor(($pageSlot + 1) * $discoveryRatio) > (int)floor($pageSlot * $discoveryRatio));
             $chosen = null;
             $chosenReason = 'relevant';
@@ -158,9 +162,9 @@ class FeedCandidateInterleaver
                     }
 
                     $chosen = $cand;
-                    if ($sort === 'latest') {
+                    if ($sortMode === FeedSortMode::LATEST) {
                         $chosenReason = 'explore';
-                    } elseif ($sort === 'popular') {
+                    } elseif ($sortMode === FeedSortMode::POPULAR) {
                         $chosenReason = 'popular';
                     } else {
                         $chosenReason = ($cand['_score'] > 0.6) ? 'recommended' : 'popular';

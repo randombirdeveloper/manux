@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
-use App\Domain\Repositories\AuditLogRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
 
 class EntityManagerAuditLogRepository implements AuditLogRepositoryInterface
 {

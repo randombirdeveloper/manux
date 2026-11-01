@@ -28,28 +28,12 @@ if (!function_exists('asset_integrity')) {
 if (!function_exists('theme_asset')) {
     function theme_asset(string $path, ?string $theme = null): string
     {
-        static $fallbackThemeManager = null;
-        $container = Container::getInstance();
-        $themeManager = $container !== null && $container->has(\App\View\ThemeManager::class)
-            ? $container->get(\App\View\ThemeManager::class)
-            : ($fallbackThemeManager ??= new \App\View\ThemeManager());
-        $cleanPath = ltrim($path, '/');
-        $assetPath = str_starts_with($cleanPath, 'assets/') ? $cleanPath : "assets/{$cleanPath}";
-        $activeTheme = $themeManager->getActiveTheme();
-        $requestedTheme = $theme ?? $activeTheme;
-        if ($requestedTheme !== $activeTheme) {
-            $themeManager->setActiveTheme($requestedTheme);
-        }
-        $resolved = $themeManager->themeAsset($assetPath);
-        if ($requestedTheme !== $activeTheme) {
-            $themeManager->setActiveTheme($activeTheme);
-        }
-        return site_url(ltrim($resolved, '/'));
+        return site_url(ltrim(theme_asset_integrity($path, $theme, false), '/'));
     }
 }
 
 if (!function_exists('theme_asset_integrity')) {
-    function theme_asset_integrity(string $path, ?string $theme = null): string
+    function theme_asset_integrity(string $path, ?string $theme = null, bool $integrityOnly = true): string
     {
         static $fallbackThemeManager = null;
         $container = Container::getInstance();
@@ -63,17 +47,18 @@ if (!function_exists('theme_asset_integrity')) {
         if ($requestedTheme !== $activeTheme) {
             $themeManager->setActiveTheme($requestedTheme);
         }
-        $integrity = $themeManager->themeAssetIntegrity($assetPath);
+        $result = $integrityOnly ? $themeManager->themeAssetIntegrity($assetPath) : $themeManager->themeAsset($assetPath);
         if ($requestedTheme !== $activeTheme) {
             $themeManager->setActiveTheme($activeTheme);
         }
-        return $integrity;
+        return $result;
     }
 }
 
 if (!function_exists('render_partial')) {
     function render_partial(string $name, array $data = []): string
     {
+        static $candidateCache = [];
         $container = Container::getInstance();
         $engine = $container !== null && $container->has(\App\View\TemplateEngine::class)
             ? $container->get(\App\View\TemplateEngine::class)
@@ -87,21 +72,29 @@ if (!function_exists('render_partial')) {
         if (str_contains($name, '::')) {
             return $activeEngine->render($name, $data, null);
         }
+        $cacheKey = $themeManager->getThemesPath() . ':' . $themeManager->getActiveTheme() . ':' . $name;
+        if (isset($candidateCache[$cacheKey])) {
+            return $activeEngine->render($candidateCache[$cacheKey], $data, null);
+        }
         $cleanName = preg_replace('/\.(php|twig)$/', '', ltrim($name, '/')) ?? ltrim($name, '/');
         $candidates = str_starts_with($cleanName, 'partials/') ? [$cleanName, substr($cleanName, 9)] : ["partials/{$cleanName}", $cleanName];
         $selectedCandidate = $candidates[0];
-        $resolved = $themeManager->resolveTemplate($selectedCandidate);
+        $resolved = '';
         foreach ($candidates as $candidate) {
             $path = $themeManager->resolveTemplate($candidate);
+            if ($resolved === '') {
+                $resolved = $path;
+            }
             if (is_file($path)) {
                 [$selectedCandidate, $resolved] = [$candidate, $path];
                 break;
             }
         }
         if (str_ends_with($resolved, '.twig') && is_file($resolved)) {
+            $candidateCache[$cacheKey] = $selectedCandidate;
             return $activeEngine->render($selectedCandidate, $data, null);
         }
-        return \App\Core\FileLoader::capture($resolved, $data);
+        throw new \InvalidArgumentException(__('theme.v5.pure_twig_required'));
     }
 }
 
@@ -109,13 +102,6 @@ if (!function_exists('load_partial')) {
     function load_partial(string $name, array $data = []): void
     {
         echo render_partial($name, $data);
-    }
-}
-
-if (!function_exists('theme_partial')) {
-    function theme_partial(string $name, array $data = []): void
-    {
-        load_partial($name, $data);
     }
 }
 
@@ -152,13 +138,6 @@ if (!function_exists('render_component')) {
     }
 }
 
-if (!function_exists('load_component')) {
-    function load_component(string $name, array $props = [], array $slots = []): void
-    {
-        echo render_component($name, $props, $slots);
-    }
-}
-
 if (!function_exists('load_content')) {
     function load_content(?string $default = null): void
     {
@@ -168,13 +147,6 @@ if (!function_exists('load_content')) {
 
 if (!function_exists('render_content')) {
     function render_content(?string $default = null): string
-    {
-        return \App\View\LayoutContext::get($default ?? '');
-    }
-}
-
-if (!function_exists('layout_content')) {
-    function layout_content(?string $default = null): string
     {
         return \App\View\LayoutContext::get($default ?? '');
     }
@@ -205,13 +177,6 @@ if (!function_exists('render_section')) {
     function render_section(string $name, ?string $default = null): string
     {
         return \App\View\LayoutContext::getSection($name, $default ?? '');
-    }
-}
-
-if (!function_exists('load_section')) {
-    function load_section(string $name, ?string $default = null): void
-    {
-        echo \App\View\LayoutContext::getSection($name, $default ?? '');
     }
 }
 
@@ -247,7 +212,7 @@ if (!function_exists('extend_layout')) {
                 echo $activeEngine->render($cleanName, $data, null);
                 return;
             }
-            \App\Core\FileLoader::include($layoutPath, $data);
+            throw new \InvalidArgumentException(__('theme.v5.pure_twig_required'));
         } finally {
             if ($content !== null) {
                 \App\View\LayoutContext::pop();

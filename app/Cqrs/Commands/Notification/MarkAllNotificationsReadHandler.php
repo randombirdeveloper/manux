@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Commands\Notification;
 
 use App\Cqrs\CommandHandlerInterface;
-use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 
 class MarkAllNotificationsReadHandler implements CommandHandlerInterface
 {

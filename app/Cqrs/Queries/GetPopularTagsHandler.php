@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 
 class GetPopularTagsHandler implements QueryHandlerInterface
 {

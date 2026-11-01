@@ -1,15 +1,3 @@
-{% set currentUserId = current_user_id() ?? 0 %}
-{% set title = title ?? pageTitle ?? __('messages.not_found_404') %}
-{% set message = message ?? pageContent ?? __('messages.content_missing_desc') %}
-{% set contentType = contentType ?? 'content' %}
-{% set requestUri = server_get('REQUEST_URI') ?? '' %}
-{% set returnTo = requestUri != '' ? requestUri : (true ? route('forum.index') : '/') %}
-{% set loginUrl = true ? route('login')  ~  '?return_to='  ~  urlencode(returnTo) : '/login' %}
-{% set registerUrl = true ? route('register') : '/register' %}
-{% set homeUrl = true ? route('forum.index') : '/' %}
-{% set topicsUrl = true ? route('threads.index') : '/threads' %}
-{% set categoriesUrl = true ? route('categories.index') : '/categories' %}
-{% set searchUrl = true ? route('search.results') : '/search' %}
 <div class="site-container">
     {{ render_partial('breadcrumbs', _context) }}
 

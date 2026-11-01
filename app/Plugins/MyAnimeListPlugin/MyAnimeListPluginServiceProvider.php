@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
+final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'mal',
+                routeName: 'admin.mal',
+                labelKey: 'plugins.mal.title',
+                iconClass: 'fa-dragon',
+                group: AdminNavGroup::CONTENT,
+                order: 80,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'my_anime_list',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('my_anime_list', FeatureType::PLUGIN, self::class, 100);
@@ -47,6 +68,9 @@ final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         MyAnimeListPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\SlotRegistry::register('profile.sidebar', \App\Plugins\MyAnimeListPlugin\Components\MyAnimeListProfileSidebarComponent::class);
         \App\View\SlotRegistry::register('profile.tabs', \App\Plugins\MyAnimeListPlugin\Components\MyAnimeListProfileTabComponent::class);
@@ -66,20 +90,10 @@ final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('MyAnimeListPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('my_anime_list', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'my_anime_list',
+            \App\Core\Path::plugin('MyAnimeListPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

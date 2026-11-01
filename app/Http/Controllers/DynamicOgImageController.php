@@ -40,8 +40,8 @@ final class DynamicOgImageController
         $categoryColor = (string)($category->color ?? '#E0233F');
         $authorName = (string)($author->username ?? $thread->author_name ?? __('threads.anonymous_author'));
         $siteName = (string)config('app.name', 'Manux');
-        $replyCount = (int)($thread->reply_count ?? $thread->replies_count ?? 0);
-        $viewCount = (int)($thread->view_count ?? $thread->views_count ?? 0);
+        $replyCount = (int)($thread->reply_count ?? 0);
+        $viewCount = $thread->views;
 
         $svg = $this->renderSvgCard($siteName, $title, $categoryName, $categoryColor, $authorName, $replyCount, $viewCount);
 
@@ -70,6 +70,11 @@ final class DynamicOgImageController
         $safeCategory = htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8');
         $safeCategoryColor = htmlspecialchars($categoryColor, ENT_QUOTES, 'UTF-8');
         $safeAuthor = htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8');
+        $safeAuthorInitial = htmlspecialchars(
+            mb_strtoupper(mb_substr($authorName !== '' ? $authorName : '?', 0, 1, 'UTF-8'), 'UTF-8'),
+            ENT_QUOTES,
+            'UTF-8'
+        );
         $safeReplies = htmlspecialchars((string)$replyCount, ENT_QUOTES, 'UTF-8');
         $safeViews = htmlspecialchars((string)$viewCount, ENT_QUOTES, 'UTF-8');
 
@@ -113,7 +118,7 @@ final class DynamicOgImageController
 
   <g transform="translate(80, 480)">
     <circle cx="24" cy="24" r="24" fill="#334155" />
-    <text x="24" y="32" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" text-anchor="middle">{$safeAuthor[0]}</text>
+    <text x="24" y="32" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" text-anchor="middle">{$safeAuthorInitial}</text>
     <text x="64" y="31" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600">{$safeAuthor}</text>
   </g>
 
@@ -142,17 +147,9 @@ SVG;
             return null;
         }
 
-        if ($this->threads !== null) {
-            $t = $this->threads->find($id);
-            return $t instanceof Thread ? $t : null;
-        }
-
-        if (function_exists('app') && app()->has(ThreadRepositoryInterface::class)) {
-            $t = app(ThreadRepositoryInterface::class)->find($id);
-            return $t instanceof Thread ? $t : null;
-        }
-
-        return null;
+        $repo = $this->threads ?? (app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        $t = $repo?->find($id);
+        return $t instanceof Thread ? $t : null;
     }
 
     private function findCategory(int $id): ?Category
@@ -161,17 +158,9 @@ SVG;
             return null;
         }
 
-        if ($this->categories !== null) {
-            $c = $this->categories->find($id);
-            return $c instanceof Category ? $c : null;
-        }
-
-        if (function_exists('app') && app()->has(CategoryRepositoryInterface::class)) {
-            $c = app(CategoryRepositoryInterface::class)->find($id);
-            return $c instanceof Category ? $c : null;
-        }
-
-        return null;
+        $repo = $this->categories ?? (app()->has(CategoryRepositoryInterface::class) ? app(CategoryRepositoryInterface::class) : null);
+        $c = $repo?->find($id);
+        return $c instanceof Category ? $c : null;
     }
 
     private function findUser(int $id): ?User
@@ -180,16 +169,8 @@ SVG;
             return null;
         }
 
-        if ($this->users !== null) {
-            $u = $this->users->find($id);
-            return $u instanceof User ? $u : null;
-        }
-
-        if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
-            $u = app(UserRepositoryInterface::class)->find($id);
-            return $u instanceof User ? $u : null;
-        }
-
-        return null;
+        $repo = $this->users ?? (app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
+        $u = $repo?->find($id);
+        return $u instanceof User ? $u : null;
     }
 }

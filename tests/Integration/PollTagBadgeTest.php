@@ -75,8 +75,8 @@ class PollTagBadgeTest extends TestCase
         $this->em->save($opt1);
 
         $controller = new PollApiController(
-            new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->em),
-            new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em),
+            new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository($this->em),
+            new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em),
             new \App\Infrastructure\Persistence\EntityManagerVoteRepository($this->em),
             $this->translator
         );

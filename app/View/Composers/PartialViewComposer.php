@@ -36,6 +36,8 @@ final class PartialViewComposer
             'partials/guest-nickname-modal' => self::composeGuestNicknameModal($data),
             'partials/live-designer' => self::composeLiveDesigner($data),
             'partials/navigation-sidebar' => self::composeNavigationSidebar($data),
+            'partials/theme-mode-toggle' => self::composeThemeModeToggle($data),
+            'partials/theme-customizer' => self::composeThemeCustomizer($data),
             default => $data,
         };
     }
@@ -265,6 +267,28 @@ final class PartialViewComposer
         $data['normThreadsPath'] = $normThreadsPath;
         $state = (string)($_COOKIE['sidebar_state'] ?? ($data['initialSidebarState'] ?? 'full'));
         $data['sidebarNavState'] = in_array($state, ['full', 'icons', 'closed'], true) ? $state : 'full';
+        return $data;
+    }
+
+    private static function composeThemeModeToggle(array $data): array
+    {
+        $active = (string)($data['themeMode'] ?? 'dark');
+        $mode = in_array($active, ['midnight', 'dark', 'light', 'ocean'], true) ? $active : 'dark';
+        $data['themeModeId'] = (string)($data['themeModeId'] ?? 'theme-toggle');
+        $data['menuId'] = (string)($data['menuId'] ?? 'theme-mode-menu');
+        $data['activeThemeMode'] = $mode;
+        $data['modeIconClass'] = match ($mode) { 'midnight' => 'fa-moon', 'light' => 'fa-sun', 'ocean' => 'fa-cloud-rain', default => 'fa-cloud' };
+        return $data;
+    }
+
+    private static function composeThemeCustomizer(array $data): array
+    {
+        $shell = $data['shellModel'] ?? ($data['shellViewModel'] ?? null);
+        $head = $data['headModel'] ?? ($data['headViewModel'] ?? null);
+        $data['isSidebarLayoutActive'] = $shell instanceof ShellViewModel ? $shell->isSidebarLayout : (bool)($data['isSidebarLayout'] ?? false);
+        $data['activeCommunityPos'] = (string)($data['activeCommunityPos'] ?? 'side');
+        $data['activeFontPreset'] = ($head instanceof HeadViewModel && !empty($head->fontPreset)) ? (string)$head->fontPreset : (string)($data['activeFontPreset'] ?? 'modern');
+        $data['isDataSaverActive'] = function_exists('extension_active') ? extension_active('data_saver') : false;
         return $data;
     }
 }

@@ -85,85 +85,25 @@ abstract class ApiController
             $body['access_token'] = $data['access_token'];
         }
         $inner = isset($data['data']) && is_array($data['data']) ? $data['data'] : (isset($data['data']) && is_object($data['data']) ? get_object_vars($data['data']) : []);
-        if (isset($data['error'])) {
-            $body['error'] = $data['error'];
-        } elseif (isset($inner['error'])) {
-            $body['error'] = $inner['error'];
+        foreach (['error', 'id', 'email', 'reputation', 'username', 'content', 'html', 'title', 'user', 'message', 'status'] as $key) {
+            if (isset($data[$key])) {
+                $body[$key] = $data[$key];
+            } elseif (isset($inner[$key])) {
+                $body[$key] = $inner[$key];
+            }
         }
-        if (isset($data['id'])) {
-            $body['id'] = $data['id'];
-        } elseif (isset($inner['id'])) {
-            $body['id'] = $inner['id'];
+        foreach (['unread_count', 'balance', 'revision'] as $intKey) {
+            if (isset($data[$intKey])) {
+                $body[$intKey] = (int)$data[$intKey];
+            } elseif (isset($inner[$intKey])) {
+                $body[$intKey] = (int)$inner[$intKey];
+            }
         }
-        if (isset($data['email'])) {
-            $body['email'] = $data['email'];
-        } elseif (isset($inner['email'])) {
-            $body['email'] = $inner['email'];
+        if (isset($data['bypassed']) || isset($inner['bypassed'])) {
+            $body['bypassed'] = (bool)($data['bypassed'] ?? $inner['bypassed']);
         }
-        if (isset($data['reputation'])) {
-            $body['reputation'] = $data['reputation'];
-        } elseif (isset($inner['reputation'])) {
-            $body['reputation'] = $inner['reputation'];
-        }
-        if (isset($data['username'])) {
-            $body['username'] = $data['username'];
-        } elseif (isset($inner['username'])) {
-            $body['username'] = $inner['username'];
-        }
-        if (isset($data['content'])) {
-            $body['content'] = $data['content'];
-        } elseif (isset($inner['content'])) {
-            $body['content'] = $inner['content'];
-        }
-        if (isset($data['html'])) {
-            $body['html'] = $data['html'];
-        } elseif (isset($inner['html'])) {
-            $body['html'] = $inner['html'];
-        }
-        if (isset($data['title'])) {
-            $body['title'] = $data['title'];
-        } elseif (isset($inner['title'])) {
-            $body['title'] = $inner['title'];
-        }
-        if (isset($data['unread_count'])) {
-            $body['unread_count'] = (int)$data['unread_count'];
-        } elseif (isset($inner['unread_count'])) {
-            $body['unread_count'] = (int)$inner['unread_count'];
-        }
-        if (isset($data['balance'])) {
-            $body['balance'] = (int)$data['balance'];
-        } elseif (isset($inner['balance'])) {
-            $body['balance'] = (int)$inner['balance'];
-        }
-        if (isset($data['revision'])) {
-            $body['revision'] = (int)$data['revision'];
-        } elseif (isset($inner['revision'])) {
-            $body['revision'] = (int)$inner['revision'];
-        }
-        if (isset($data['user'])) {
-            $body['user'] = $data['user'];
-        } elseif (isset($inner['user'])) {
-            $body['user'] = $inner['user'];
-        }
-        if (isset($data['message'])) {
-            $body['message'] = $data['message'];
-        } elseif (isset($inner['message'])) {
-            $body['message'] = $inner['message'];
-        }
-        if (isset($data['bypassed'])) {
-            $body['bypassed'] = (bool)$data['bypassed'];
-        } elseif (isset($inner['bypassed'])) {
-            $body['bypassed'] = (bool)$inner['bypassed'];
-        }
-        if (isset($data['redirect'])) {
-            $body['redirect'] = (string)$data['redirect'];
-        } elseif (isset($inner['redirect'])) {
-            $body['redirect'] = (string)$inner['redirect'];
-        }
-        if (isset($data['status'])) {
-            $body['status'] = $data['status'];
-        } elseif (isset($inner['status'])) {
-            $body['status'] = $inner['status'];
+        if (isset($data['redirect']) || isset($inner['redirect'])) {
+            $body['redirect'] = (string)($data['redirect'] ?? $inner['redirect']);
         }
 
         $headers['Content-Type'] = 'application/json; charset=utf-8';

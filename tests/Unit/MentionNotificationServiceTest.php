@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Plugins\MentionPlugin\Services\MentionNotificationService;
 use PHPUnit\Framework\TestCase;
 

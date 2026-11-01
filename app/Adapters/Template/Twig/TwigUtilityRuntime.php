@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Adapters\Template\Twig;
 
-use App\Core\Config;
 use App\Core\UploadPathConfig;
 use App\Domain\Enums\AvatarPreset;
 use App\Domain\Enums\BannerSplashPreset;
@@ -17,7 +16,6 @@ use App\Services\TextPresenter;
 use App\Services\UserSlugService;
 use App\View\AvatarIdentityResolver;
 use App\View\Components\Forum\RichEditorComponent;
-use App\View\TemplateEngine;
 use App\View\Theme\StyleLoader;
 use App\View\UI\BadgeBuilder;
 
@@ -56,7 +54,7 @@ final class TwigUtilityRuntime
     }
     public function sanitize(mixed $value, string $context = 'text'): string
     {
-        return function_exists('sanitize') ? sanitize($value, $context) : htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return sanitize($value, $context);
     }
     public function jsonDecode(mixed $json, bool $assoc = true): mixed
     {
@@ -104,10 +102,6 @@ final class TwigUtilityRuntime
     {
         return str_starts_with((string)$haystack, (string)$needle);
     }
-    public function strEndsWith(mixed $haystack, mixed $needle): bool
-    {
-        return str_ends_with((string)$haystack, (string)$needle);
-    }
     public function strContains(mixed $haystack, mixed $needle): bool
     {
         return str_contains((string)$haystack, (string)$needle);
@@ -132,38 +126,13 @@ final class TwigUtilityRuntime
     {
         return is_object($value);
     }
-    public function pregMatch(string $pattern, mixed $subject): bool
-    {
-        return preg_match($pattern, (string)$subject) === 1;
-    }
     public function pregReplace(string $pattern, string $replacement, mixed $subject): string
     {
         return (string)preg_replace($pattern, $replacement, (string)$subject);
     }
     public function configGet(?string $key = null, mixed $default = null): mixed
     {
-        return function_exists('config') ? config($key, $default) : Config::get((string)$key, $default);
-    }
-    public function sharedGet(?string $key = null, mixed $default = null): mixed
-    {
-        return TemplateEngine::getShared($key, $default);
-    }
-    public function sessionGet(string $key, mixed $default = null): mixed
-    {
-        return $_SESSION[$key] ?? $default;
-    }
-    public function requestGet(string $key, mixed $default = null): mixed
-    {
-        return $_GET[$key] ?? $default;
-    }
-    public function cookieGet(string $key, mixed $default = null): mixed
-    {
-        return $_COOKIE[$key] ?? $default;
-    }
-    public function serverGet(string $key, mixed $default = null): mixed
-    {
-        $allowed = ['REQUEST_URI', 'REQUEST_METHOD', 'HTTP_HOST', 'HTTP_REFERER', 'HTTP_HX_REQUEST', 'HTTP_HX_BOOSTED', 'HTTP_HX_TARGET', 'HTTPS', 'QUERY_STRING'];
-        return in_array(strtoupper($key), $allowed, true) ? ($_SERVER[$key] ?? $default) : $default;
+        return config($key, $default);
     }
     public function avatarUrl(?string $filename): string
     {

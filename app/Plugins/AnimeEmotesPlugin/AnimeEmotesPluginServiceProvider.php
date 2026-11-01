@@ -12,13 +12,34 @@ use App\Core\Path;
 use App\Core\Routing\RouteFileLoader;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
 use Framework\Contracts\Extension\ExtensionConfigSchemaInterface;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, ExtensionConfigSchemaInterface
+final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, ExtensionConfigSchemaInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'anime_emotes',
+                routeName: 'admin.anime_emotes.index',
+                labelKey: 'anime_emotes.admin_title',
+                iconClass: 'fa-face-smile-wink',
+                group: AdminNavGroup::CONTENT,
+                order: 70,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'anime_emotes',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -85,6 +106,9 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         AnimeEmotesPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         $hookEngine = \App\View\Theme\ThemeHookEngine::getInstance();
         $buttonCallback = function (mixed ...$args): string {
@@ -99,27 +123,24 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
             if ($label === 'anime_emotes.picker_btn_label') {
                 $label = $title;
             }
-            $labelHtml = $showLabel ? '<span class="wysiwyg-btn__label">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>' : '';
-            return sprintf(
-                '<button type="button" class="btn btn--ghost btn--sm wysiwyg-btn inline-flex items-center justify-center text-primary hover:text-primary-hover hover:bg-primary-subtle transition-colors" data-anime-emotes-trigger="true" %s title="%s" aria-label="%s"><i class="fa-solid fa-wand-magic-sparkles text-xs" aria-hidden="true"></i>%s</button>',
-                $targetInputId !== '' ? 'data-target-input="' . htmlspecialchars($targetInputId, ENT_QUOTES, 'UTF-8') . '"' : '',
-                htmlspecialchars($title, ENT_QUOTES, 'UTF-8'),
-                htmlspecialchars($title, ENT_QUOTES, 'UTF-8'),
-                $labelHtml
-            );
+            return trim(\App\Core\FileLoader::capture('plugin.anime_emotes.partials/picker_button', [
+                'targetInputId' => $targetInputId,
+                'title' => $title,
+                'label' => $label,
+                'showLabel' => $showLabel,
+            ]));
         };
 
-        $hookEngine->addHook('threads_editor_toolbar', $buttonCallback);
-        $hookEngine->addHook('reply_editor_toolbar', $buttonCallback);
-        $hookEngine->addHook('blog_comment_toolbar', $buttonCallback);
+        $hookEngine->addHook('threads_editor_toolbar', $buttonCallback, 10, 'anime_emotes');
+        $hookEngine->addHook('reply_editor_toolbar', $buttonCallback, 10, 'anime_emotes');
+        $hookEngine->addHook('blog_comment_toolbar', $buttonCallback, 10, 'anime_emotes');
 
         $hookEngine->addHook('anime_emotes_head', function (): string {
             if (!AnimeEmotesPlugin::isAttached()) {
                 return '';
             }
-            return '<link rel="stylesheet" href="/assets/plugins/anime-emotes/css/anime-emotes.css">' . "\n" .
-                   '<script defer src="/assets/plugins/anime-emotes/js/anime-emotes-picker.js"></script>' . "\n";
-        });
+            return \App\Core\FileLoader::capture('plugin.anime_emotes.partials/head_assets');
+        }, 10, 'anime_emotes');
 
         $parser = $context->has(\App\Plugins\AnimeEmotesPlugin\Services\EmoteParser::class) ? $context->get(\App\Plugins\AnimeEmotesPlugin\Services\EmoteParser::class) : null;
         if ($parser !== null) {
@@ -141,6 +162,14 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
         }
     }
 
+    public function detach(RuntimeContext $context): void
+    {
+        AnimeEmotesPlugin::setAttached(false);
+        \App\View\Theme\ThemeHookEngine::getInstance()->removeByOwner('anime_emotes');
+        \App\Events\Hook::removeHooksByOwner('anime_emotes');
+        AdminNavigationRegistry::getDefaultInstance()->removeByExtension('anime_emotes');
+    }
+
     public function routes(): array
     {
         return array_merge(
@@ -151,20 +180,10 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = function_exists('supported_locales') ? supported_locales() : ['tr', 'en', 'de'];
-        foreach ($locales as $locale) {
-            $dir = Path::plugin('AnimeEmotesPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('anime_emotes', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'anime_emotes',
+            \App\Core\Path::plugin('AnimeEmotesPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array
@@ -182,6 +201,8 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
                     'admin/form',
                     'admin/categories',
                     'partials/picker_modal',
+                    'partials/picker_button',
+                    'partials/head_assets',
                 ]),
             ];
         }

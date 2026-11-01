@@ -54,10 +54,31 @@ use App\Plugins\BlogPlugin\Infrastructure\Persistence\PdoBlogTagRepository;
 use App\Plugins\BlogPlugin\Infrastructure\Storage\BlogMediaStorage;
 use App\View\Editor\MarkdownEditorFormatter;
 use App\View\TemplateEngine;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\PermissionContributorInterface;
 
-final class BlogPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface
+final class BlogPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'blog',
+                routeName: 'admin.blog.overview',
+                labelKey: 'blog.admin.overview',
+                iconClass: 'fa-newspaper',
+                group: AdminNavGroup::CONTENT,
+                order: 60,
+                permission: BlogPermission::MANAGE_SETTINGS->value,
+                extensionNamespace: 'blog',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
+
     public function permissions(): iterable
     {
         return BlogPermission::cases();
@@ -99,19 +120,7 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface, Migra
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('BlogPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('blog', $locale, $group, [], $file);
-                }
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources('blog', \App\Core\Path::plugin('BlogPlugin', 'Resources/lang'));
     }
 
     public function middlewares(): array
@@ -138,6 +147,9 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface, Migra
 
     public function boot(RuntimeContext $context): void
     {
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
         BlogRegistrar::bootServices($context);
     }
 }

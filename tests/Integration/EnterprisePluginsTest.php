@@ -294,7 +294,7 @@ final class EnterprisePluginsTest extends TestCase
 
         $opt1 = new \App\Domain\Entities\PollOption();
         $opt1->poll_id = $pollId;
-        $opt1->option_text = 'Manux Framework';
+        $opt1->option_text = 'Manux';
         $em->save($opt1);
         $opt1Id = (int)$opt1->id;
 
@@ -304,8 +304,8 @@ final class EnterprisePluginsTest extends TestCase
         $em->save($opt2);
         $opt2Id = (int)$opt2->id;
 
-        $pollRepo = new \App\Infrastructure\Persistence\EntityManagerPollRepository($em);
-        $optRepo = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($em);
+        $pollRepo = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository($em);
+        $optRepo = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository($em);
         $voteRepo = new \App\Infrastructure\Persistence\EntityManagerVoteRepository($em);
         $controller = new \App\Http\Controllers\Api\V1\PollApiController($pollRepo, $optRepo, $voteRepo);
 

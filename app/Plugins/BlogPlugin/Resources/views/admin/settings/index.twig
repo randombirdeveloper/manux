@@ -14,31 +14,15 @@
                     <i class="fa-solid fa-images mr-2"></i> {{ sanitize(__('blog.slider.heading')) }}
                 </h2>
 
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="slider_enabled" value="1" {{ (settings['slider_enabled'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                    <span class="text-sm font-medium">{{ sanitize(__('blog.settings.slider_enabled')) }}</span>
-                </label>
+                {{ admin_field('toggle', 'slider_enabled', {'label': __('blog.settings.slider_enabled'), 'checked': (settings['slider_enabled'] is not empty)}) }}
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    <div>
-                        <label for="slider_limit" class="admin-form-label">{{ sanitize(__('blog.settings.slider_limit')) }}</label>
-                        <input type="number" name="slider_limit" id="slider_limit" value="{{ (settings['slider_limit'] ?? 5) }}" min="1" max="10" class="admin-form-input" />
-                    </div>
+                    {{ admin_field('number', 'slider_limit', {'id': 'slider_limit', 'label': __('blog.settings.slider_limit'), 'value': (settings['slider_limit'] ?? 5), 'min': 1, 'max': 10}) }}
 
-                    <div>
-                        <label for="slider_period" class="admin-form-label">{{ sanitize(__('blog.settings.slider_period') ?: __('blog.page_builder.prop_period')) }}</label>
-                        <select name="slider_period" id="slider_period" class="admin-form-input">
-                            <option value="7d" {{ (settings['slider_period'] ?? '30d') == '7d' ? 'selected' : '' }}>{{ sanitize(__('blog.page_builder.period_7d') ?: '7 Gün') }}</option>
-                            <option value="30d" {{ (settings['slider_period'] ?? '30d') == '30d' ? 'selected' : '' }}>{{ sanitize(__('blog.page_builder.period_30d') ?: '30 Gün') }}</option>
-                            <option value="all" {{ (settings['slider_period'] ?? '30d') == 'all' ? 'selected' : '' }}>{{ sanitize(__('blog.page_builder.period_all') ?: 'Tüm Zamanlar') }}</option>
-                        </select>
-                    </div>
+                    {{ admin_field('select', 'slider_period', {'id': 'slider_period', 'label': (__('blog.settings.slider_period') ?: __('blog.page_builder.prop_period')), 'value': (settings['slider_period'] ?? '30d'), 'custom': false, 'options': {'7d': (__('blog.page_builder.period_7d') ?: '7d'), '30d': (__('blog.page_builder.period_30d') ?: '30d'), 'all': (__('blog.page_builder.period_all') ?: 'all')}}) }}
 
                     <div class="flex items-center pt-6">
-                        <label class="flex items-center gap-3 cursor-pointer">
-                            <input type="checkbox" name="slider_autoplay" value="1" {{ (settings['slider_autoplay'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                            <span class="text-sm">{{ sanitize(__('blog.settings.slider_autoplay')) }}</span>
-                        </label>
+                        {{ admin_field('checkbox', 'slider_autoplay', {'label': __('blog.settings.slider_autoplay'), 'checked': (settings['slider_autoplay'] is not empty)}) }}
                     </div>
                 </div>
             </div>
@@ -48,15 +32,9 @@
                     <i class="fa-solid fa-book-open mr-2"></i> {{ sanitize(__('blog.admin.posts')) }}
                 </h2>
 
-                <div>
-                    <label for="posts_per_page" class="admin-form-label">{{ sanitize(__('blog.settings.posts_per_page')) }}</label>
-                    <input type="number" name="posts_per_page" id="posts_per_page" value="{{ (settings['posts_per_page'] ?? 10) }}" min="1" max="50" class="admin-form-input" />
-                </div>
+                {{ admin_field('number', 'posts_per_page', {'id': 'posts_per_page', 'label': __('blog.settings.posts_per_page'), 'value': (settings['posts_per_page'] ?? 10), 'min': 1, 'max': 50}) }}
 
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="require_review" value="1" {{ (settings['require_review'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                    <span class="text-sm font-medium">{{ sanitize(__('blog.settings.require_review')) }}</span>
-                </label>
+                {{ admin_field('toggle', 'require_review', {'label': __('blog.settings.require_review'), 'checked': (settings['require_review'] is not empty)}) }}
             </div>
 
             <div class="space-y-4 pt-4">
@@ -64,20 +42,9 @@
                     <i class="fa-solid fa-comments mr-2"></i> {{ sanitize(__('blog.comments.title')) }}
                 </h2>
 
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="comments_enabled" value="1" {{ (settings['comments_enabled'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                    <span class="text-sm font-medium">{{ sanitize(__('blog.settings.comments_enabled')) }}</span>
-                </label>
-
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="guest_comments" value="1" {{ (settings['guest_comments'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                    <span class="text-sm">{{ sanitize(__('blog.settings.guest_comments')) }}</span>
-                </label>
-
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="auto_approve_comments" value="1" {{ (settings['auto_approve_comments'] is not empty) ? 'checked' : '' }} class="admin-form-checkbox" />
-                    <span class="text-sm">{{ sanitize(__('blog.settings.auto_approve_comments')) }}</span>
-                </label>
+                {{ admin_field('toggle', 'comments_enabled', {'label': __('blog.settings.comments_enabled'), 'checked': (settings['comments_enabled'] is not empty)}) }}
+                {{ admin_field('toggle', 'guest_comments', {'label': __('blog.settings.guest_comments'), 'checked': (settings['guest_comments'] is not empty)}) }}
+                {{ admin_field('toggle', 'auto_approve_comments', {'label': __('blog.settings.auto_approve_comments'), 'checked': (settings['auto_approve_comments'] is not empty)}) }}
             </div>
 
             <div class="pt-4 border-t border-white/10">

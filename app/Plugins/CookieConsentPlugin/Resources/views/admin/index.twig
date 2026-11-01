@@ -71,70 +71,27 @@
         <form action="{{ sanitize(route('admin.cookie_consent.settings.update')) }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             {{ csrf_field() }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-banner-position">{{ sanitize(__('cookie_consent.label_banner_position')) }}</label>
-                <select id="cc-banner-position" name="banner_position" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
-                    <option value="bottom_bar" {{ (settings['banner_position'] ?? 'bottom_bar') == 'bottom_bar' ? 'selected' : '' }}>{{ sanitize(__('cookie_consent.pos_bottom_bar')) }}</option>
-                    <option value="bottom_left" {{ (settings['banner_position'] ?? '') == 'bottom_left' ? 'selected' : '' }}>{{ sanitize(__('cookie_consent.pos_bottom_left')) }}</option>
-                    <option value="bottom_right" {{ (settings['banner_position'] ?? '') == 'bottom_right' ? 'selected' : '' }}>{{ sanitize(__('cookie_consent.pos_bottom_right')) }}</option>
-                </select>
-            </div>
+            {{ admin_field('select', 'banner_position', {'id': 'cc-banner-position', 'label': __('cookie_consent.label_banner_position'), 'value': (settings['banner_position'] ?? 'bottom_bar'), 'custom': false, 'options': {'bottom_bar': __('cookie_consent.pos_bottom_bar'), 'bottom_left': __('cookie_consent.pos_bottom_left'), 'bottom_right': __('cookie_consent.pos_bottom_right')}}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-consent-mode">{{ sanitize(__('cookie_consent.label_consent_mode')) }}</label>
-                <select id="cc-consent-mode" name="consent_mode" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
-                    <option value="advanced" {{ (settings['consent_mode'] ?? 'advanced') == 'advanced' ? 'selected' : '' }}>{{ sanitize(__('cookie_consent.mode_advanced')) }}</option>
-                    <option value="simple" {{ (settings['consent_mode'] ?? '') == 'simple' ? 'selected' : '' }}>{{ sanitize(__('cookie_consent.mode_simple')) }}</option>
-                </select>
-            </div>
+            {{ admin_field('select', 'consent_mode', {'id': 'cc-consent-mode', 'label': __('cookie_consent.label_consent_mode'), 'value': (settings['consent_mode'] ?? 'advanced'), 'custom': false, 'options': {'advanced': __('cookie_consent.mode_advanced'), 'simple': __('cookie_consent.mode_simple')}}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-policy-version">{{ sanitize(__('cookie_consent.label_policy_version')) }}</label>
-                <input id="cc-policy-version" type="text" name="policy_version" value="{{ sanitize(settings['policy_version'] ?? '1.0') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('text', 'policy_version', {'id': 'cc-policy-version', 'label': __('cookie_consent.label_policy_version'), 'value': (settings['policy_version'] ?? '1.0')}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-expiry-days">{{ sanitize(__('cookie_consent.label_expiry_days')) }}</label>
-                <input id="cc-expiry-days" type="number" min="1" max="730" name="cookie_expiry_days" value="{{ sanitize(settings['cookie_expiry_days'] ?? '365') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('number', 'cookie_expiry_days', {'id': 'cc-expiry-days', 'label': __('cookie_consent.label_expiry_days'), 'value': (settings['cookie_expiry_days'] ?? '365'), 'min': 1, 'max': 730}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-controller-name">{{ sanitize(__('cookie_consent.label_controller_name')) }}</label>
-                <input id="cc-controller-name" type="text" name="data_controller_name" value="{{ sanitize(settings['data_controller_name'] ?? '') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('text', 'data_controller_name', {'id': 'cc-controller-name', 'label': __('cookie_consent.label_controller_name'), 'value': (settings['data_controller_name'] ?? '')}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-controller-email">{{ sanitize(__('cookie_consent.label_controller_email')) }}</label>
-                <input id="cc-controller-email" type="email" name="data_controller_email" value="{{ sanitize(settings['data_controller_email'] ?? '') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('email', 'data_controller_email', {'id': 'cc-controller-email', 'label': __('cookie_consent.label_controller_email'), 'value': (settings['data_controller_email'] ?? '')}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-controller-kep">{{ sanitize(__('cookie_consent.label_controller_kep')) }}</label>
-                <input id="cc-controller-kep" type="text" name="data_controller_kep" value="{{ sanitize(settings['data_controller_kep'] ?? '') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('text', 'data_controller_kep', {'id': 'cc-controller-kep', 'label': __('cookie_consent.label_controller_kep'), 'value': (settings['data_controller_kep'] ?? '')}) }}
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-slate-300" for="cc-controller-address">{{ sanitize(__('cookie_consent.label_controller_address')) }}</label>
-                <input id="cc-controller-address" type="text" name="data_controller_address" value="{{ sanitize(settings['data_controller_address'] ?? '') }}" class="form-input bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
+            {{ admin_field('text', 'data_controller_address', {'id': 'cc-controller-address', 'label': __('cookie_consent.label_controller_address'), 'value': (settings['data_controller_address'] ?? '')}) }}
 
             <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-                    <input type="checkbox" name="banner_enabled" value="1" {{ (settings['banner_enabled'] ?? '1') == '1' ? 'checked' : '' }} />
-                    <span>{{ sanitize(__('cookie_consent.label_banner_enabled')) }}</span>
-                </label>
-                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-                    <input type="checkbox" name="show_floating_trigger" value="1" {{ (settings['show_floating_trigger'] ?? '1') == '1' ? 'checked' : '' }} />
-                    <span>{{ sanitize(__('cookie_consent.label_floating_trigger')) }}</span>
-                </label>
-                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-                    <input type="checkbox" name="third_party_gate_enabled" value="1" {{ (settings['third_party_gate_enabled'] ?? '1') == '1' ? 'checked' : '' }} />
-                    <span>{{ sanitize(__('cookie_consent.label_third_party_gate')) }}</span>
-                </label>
-                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-                    <input type="checkbox" name="hosting_law_5651_enabled" value="1" {{ (settings['hosting_law_5651_enabled'] ?? '1') == '1' ? 'checked' : '' }} />
-                    <span>{{ sanitize(__('cookie_consent.label_hosting_5651')) }}</span>
-                </label>
+                {{ admin_field('checkbox', 'banner_enabled', {'label': __('cookie_consent.label_banner_enabled'), 'checked': (settings['banner_enabled'] ?? '1') == '1'}) }}
+                {{ admin_field('checkbox', 'show_floating_trigger', {'label': __('cookie_consent.label_floating_trigger'), 'checked': (settings['show_floating_trigger'] ?? '1') == '1'}) }}
+                {{ admin_field('checkbox', 'third_party_gate_enabled', {'label': __('cookie_consent.label_third_party_gate'), 'checked': (settings['third_party_gate_enabled'] ?? '1') == '1'}) }}
+                {{ admin_field('checkbox', 'hosting_law_5651_enabled', {'label': __('cookie_consent.label_hosting_5651'), 'checked': (settings['hosting_law_5651_enabled'] ?? '1') == '1'}) }}
             </div>
 
             <div class="md:col-span-2 flex justify-end pt-2">
@@ -156,7 +113,7 @@
             {% if logs is not empty %}
             <form action="{{ sanitize(route('admin.cookie_consent.logs.delete')) }}" method="POST" class="m-0">
                 {{ csrf_field() }}
-                <input type="hidden" name="_method" value="DELETE">
+                {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
                 <button type="submit" class="btn btn--outline btn--sm text-rose-400">
                     <i class="fa-solid fa-trash-can text-xs mr-1.5" aria-hidden="true"></i>
                     <span>{{ sanitize(__('cookie_consent.btn_purge_logs')) }}</span>

@@ -28,29 +28,11 @@
              role="tabpanel"
              dir="{{ sanitize((lang['direction'] ?? 'ltr')) }}">
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
-                    <span>{{ sanitize(__('admin.modules.categories.name')) }} ({{ sanitize((lang['name'] ?? code)) }})</span>
-                    {% if code == defaultLocale %}
-                        <span class="text-rose-500">*</span>
-                    {% endif %}
-                </label>
-                <input type="text"
-                       name="name[{{ sanitize(code) }}]"
-                       value="{{ sanitize(valName) }}"
-                       placeholder="{{ sanitize(__('admin.modules.categories.name_placeholder')) }} ({{ sanitize((lang['name'] ?? code)) }})"
-                       class="w-full bg-dark-bg border border-dark-border/60 rounded-xl px-4 py-2.5 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner"
-                       {{ code == defaultLocale ? 'required' : '' }}>
+                {{ admin_field('text', 'name[' ~ sanitize(code) ~ ']', {'label': __('admin.modules.categories.name') ~ ' (' ~ (lang['name'] ?? code) ~ ')', 'value': valName, 'placeholder': __('admin.modules.categories.name_placeholder') ~ ' (' ~ (lang['name'] ?? code) ~ ')', 'required': (code == defaultLocale)}) }}
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
-                    <span>{{ sanitize(__('admin.modules.categories.description')) }} ({{ sanitize((lang['name'] ?? code)) }})</span>
-                </label>
-                <input type="text"
-                       name="description[{{ sanitize(code) }}]"
-                       value="{{ sanitize(valDesc) }}"
-                       placeholder="{{ sanitize(__('admin.modules.categories.description_placeholder')) }}"
-                       class="w-full bg-dark-bg border border-dark-border/60 rounded-xl px-4 py-2.5 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner">
+                {{ admin_field('text', 'description[' ~ sanitize(code) ~ ']', {'label': __('admin.modules.categories.description') ~ ' (' ~ (lang['name'] ?? code) ~ ')', 'value': valDesc, 'placeholder': __('admin.modules.categories.description_placeholder')}) }}
             </div>
         </div>
     {% endfor %}

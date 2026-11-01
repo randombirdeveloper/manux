@@ -94,7 +94,7 @@ final class PageTitleResolver
             return trim(APP_NAME);
         }
 
-        return 'Manux Forum';
+        return 'Manux';
     }
 
     private function resolveByRouteName(string $routeName): string

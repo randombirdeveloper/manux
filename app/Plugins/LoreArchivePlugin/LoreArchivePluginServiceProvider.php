@@ -50,15 +50,10 @@ final class LoreArchivePluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('LoreArchivePlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('lore_archive', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'lore_archive',
+            \App\Core\Path::plugin('LoreArchivePlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

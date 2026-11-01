@@ -1,9 +1,4 @@
-{% set leaderboard = leaderboard ?? [] %}
-{% set period = (period ?? 'all_time') %}
-{% set sort = (sort ?? 'reputation') %}
-{% set leaderboardBaseUrl = route('leaderboard.index') %}
-{% set topThree = array_slice(leaderboard, 0, 3) %}
-<div class="site-container py-6" id="leaderboard-app" data-leaderboard-url="{{ sanitize(leaderboardBaseUrl) }}" data-initial-period="{{ sanitize(period) }}" data-initial-sort="{{ sanitize(sort) }}" data-i18n="{{ sanitize(json_encode({'points': __('gamification.leaderboard.points'), 'threads': __('gamification.leaderboard.threads'), 'posts': __('gamification.leaderboard.posts'), 'member': __('gamification.leaderboard.member'), 'rank': __('gamification.leaderboard.rank'), 'anonymous_user': __('gamification.leaderboard.anonymous_user'), 'no_results': __('gamification.leaderboard.no_results'), 'sort_active': __('gamification.leaderboard.sort_active'), 'sort_posts': __('gamification.leaderboard.sort_posts'), 'sort_threads': __('gamification.leaderboard.sort_threads'), 'rank_1_badge': __('gamification.leaderboard.rank_1_badge'), 'rank_2_badge': __('gamification.leaderboard.rank_2_badge'), 'rank_3_badge': __('gamification.leaderboard.rank_3_badge')})) }}">
+<div class="site-container py-6" id="leaderboard-app" data-leaderboard-url="{{ sanitize(leaderboardBaseUrl) }}" data-initial-period="{{ sanitize(period) }}" data-initial-sort="{{ sanitize(sort) }}" data-i18n="{{ sanitize(i18nJson) }}">
     <div class="leaderboard-header">
         <div class="leaderboard-header__title-wrap">
             <div class="leaderboard-header__icon">
@@ -15,15 +10,15 @@
 
     <div class="leaderboard-toolbar">
         <div class="leaderboard-toolbar__periods" role="tablist">
-            <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period=all_time&sort='  ~  sort) }}" data-period="all_time" class="leaderboard-filter-btn {{ period == 'all_time' ? 'leaderboard-filter-btn--active' : '' }}">
+            <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=all_time&sort=' ~ sort) }}" data-period="all_time" class="leaderboard-filter-btn {{ period == 'all_time' ? 'leaderboard-filter-btn--active' : '' }}">
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span>{{ sanitize(__('gamification.leaderboard.all_time')) }}</span>
             </a>
-            <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period=monthly&sort='  ~  sort) }}" data-period="monthly" class="leaderboard-filter-btn {{ period == 'monthly' ? 'leaderboard-filter-btn--active' : '' }}">
+            <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=monthly&sort=' ~ sort) }}" data-period="monthly" class="leaderboard-filter-btn {{ period == 'monthly' ? 'leaderboard-filter-btn--active' : '' }}">
                 <i class="fa-solid fa-calendar"></i>
                 <span>{{ sanitize(__('gamification.leaderboard.monthly')) }}</span>
             </a>
-            <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period=weekly&sort='  ~  sort) }}" data-period="weekly" class="leaderboard-filter-btn {{ period == 'weekly' ? 'leaderboard-filter-btn--active' : '' }}">
+            <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=weekly&sort=' ~ sort) }}" data-period="weekly" class="leaderboard-filter-btn {{ period == 'weekly' ? 'leaderboard-filter-btn--active' : '' }}">
                 <i class="fa-solid fa-calendar-week"></i>
                 <span>{{ sanitize(__('gamification.leaderboard.weekly')) }}</span>
             </a>
@@ -35,15 +30,15 @@
                 <span>{{ sanitize(__('gamification.leaderboard.sort_criteria')) }}:</span>
             </span>
             <div class="leaderboard-toolbar__sorts">
-                <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period='  ~  period  ~  '&sort=reputation') }}" data-sort="reputation" class="leaderboard-sort-btn {{ sort == 'reputation' ? 'leaderboard-sort-btn--active' : '' }}">
+                <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=' ~ period ~ '&sort=reputation') }}" data-sort="reputation" class="leaderboard-sort-btn {{ sort == 'reputation' ? 'leaderboard-sort-btn--active' : '' }}">
                     <i class="fa-solid fa-fire text-amber-500"></i>
                     <span>{{ sanitize(__('gamification.leaderboard.sort_active')) }}</span>
                 </a>
-                <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period='  ~  period  ~  '&sort=posts') }}" data-sort="posts" class="leaderboard-sort-btn {{ sort == 'posts' ? 'leaderboard-sort-btn--active' : '' }}">
+                <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=' ~ period ~ '&sort=posts') }}" data-sort="posts" class="leaderboard-sort-btn {{ sort == 'posts' ? 'leaderboard-sort-btn--active' : '' }}">
                     <i class="fa-solid fa-comments text-cyan-500"></i>
                     <span>{{ sanitize(__('gamification.leaderboard.sort_posts')) }}</span>
                 </a>
-                <a href="{{ sanitize(leaderboardBaseUrl  ~  '?period='  ~  period  ~  '&sort=threads') }}" data-sort="threads" class="leaderboard-sort-btn {{ sort == 'threads' ? 'leaderboard-sort-btn--active' : '' }}">
+                <a href="{{ sanitize(leaderboardBaseUrl ~ '?period=' ~ period ~ '&sort=threads') }}" data-sort="threads" class="leaderboard-sort-btn {{ sort == 'threads' ? 'leaderboard-sort-btn--active' : '' }}">
                     <i class="fa-solid fa-file-lines text-emerald-500"></i>
                     <span>{{ sanitize(__('gamification.leaderboard.sort_threads')) }}</span>
                 </a>
@@ -58,75 +53,54 @@
                 <p class="text-sm m-0">{{ sanitize(__('gamification.leaderboard.no_results')) }}</p>
             </div>
         {% else %}
-            {% if (topThree is not empty) %}
+            {% if (podiumOrder is not empty) %}
                 <div class="leaderboard-podium">
-                    {% set podiumOrder = [] %}
-{% if ((topThree[1] is defined and topThree[1] is not null)) %}
-{% set podiumOrder = (podiumOrder ?? [])|merge([{'data': topThree[1], 'rank': 2, 'class': 'podium-card--second', 'medal_class': 'podium-medal--second', 'icon': 'fa-medal', 'badge': __('gamification.leaderboard.rank_2_badge')}]) %}
-{% endif %}
-{% if ((topThree[0] is defined and topThree[0] is not null)) %}
-{% set podiumOrder = (podiumOrder ?? [])|merge([{'data': topThree[0], 'rank': 1, 'class': 'podium-card--first', 'medal_class': 'podium-medal--first', 'icon': 'fa-crown', 'badge': __('gamification.leaderboard.rank_1_badge')}]) %}
-{% endif %}
-{% if ((topThree[2] is defined and topThree[2] is not null)) %}
-{% set podiumOrder = (podiumOrder ?? [])|merge([{'data': topThree[2], 'rank': 3, 'class': 'podium-card--third', 'medal_class': 'podium-medal--third', 'icon': 'fa-award', 'badge': __('gamification.leaderboard.rank_3_badge')}]) %}
-{% endif %}
                     {% for p in podiumOrder %}
-                        {% set pData = p['data'] %}
-{% set pUsername = (pData['username'] ?? '') %}
-{% set pUserId = (pData['user_id'] ?? 0) %}
-{% set pRep = (pData['reputation'] ?? 0) %}
-{% set pThreads = (pData['threads_count'] ?? 0) %}
-{% set pPosts = (pData['posts_count'] ?? 0) %}
-{% set pRankTitle = (pData['rank_title'] ?? '') %}
-{% set pAvatar = (pData['avatar_path'] ?? pData['avatar'] ?? '') %}
-{% set pInitials = formatTurkishInitials(pUsername != '' ? pUsername : 'M') %}
-{% set pProfileUrl = route('user.profile', {'username': pUsername, 'id': pUserId}) %}
-{% set isAnon = (pData['is_anonymous'] is not empty) %}
-                        <div class="podium-card {{ p['class'] }}">
-                            <div class="podium-medal {{ p['medal_class'] }}">
-                                <i class="fa-solid {{ p['icon'] }}"></i>
-                                <span>{{ sanitize(p['badge']) }}</span>
+                        <div class="podium-card {{ p.class }}">
+                            <div class="podium-medal {{ p.medal_class }}">
+                                <i class="fa-solid {{ p.icon }}"></i>
+                                <span>{{ sanitize(p.badge) }}</span>
                             </div>
-                            <div class="leaderboard-podium__avatar overflow-hidden" data-username="{{ sanitize(pUsername) }}">
-                                {% if pAvatar != '' and not isAnon %}
-                                    <img src="{{ sanitize(pAvatar) }}" alt="{{ sanitize(pUsername) }}" class="w-full h-full object-cover rounded-full avatar" data-media-type="avatar" loading="lazy">
+                            <div class="leaderboard-podium__avatar overflow-hidden" data-username="{{ sanitize(p.username) }}">
+                                {% if p.avatar != '' and not p.isAnonymous %}
+                                    <img src="{{ sanitize(p.avatar) }}" alt="{{ sanitize(p.username) }}" class="w-full h-full object-cover rounded-full avatar" data-media-type="avatar" loading="lazy">
                                 {% else %}
-                                    {{ sanitize(pInitials) }}
+                                    {{ sanitize(p.initials) }}
                                 {% endif %}
                             </div>
-                            {% if isAnon %}
-                                <span class="leaderboard-podium__name">{{ sanitize(pUsername) }}</span>
+                            {% if p.isAnonymous %}
+                                <span class="leaderboard-podium__name">{{ sanitize(p.username) }}</span>
                             {% else %}
-                                <a href="{{ sanitize(pProfileUrl) }}" class="leaderboard-podium__name">
-                                    {{ sanitize(pUsername) }}
+                                <a href="{{ sanitize(p.profileUrl) }}" class="leaderboard-podium__name">
+                                    {{ sanitize(p.username) }}
                                 </a>
                             {% endif %}
 
-                            {% if pRankTitle != '' %}
-                                <span class="leaderboard-badge">{{ sanitize(pRankTitle) }}</span>
+                            {% if p.rankTitle != '' %}
+                                <span class="leaderboard-badge">{{ sanitize(p.rankTitle) }}</span>
                             {% endif %}
 
                             <div class="leaderboard-podium__points">
                                 {% if sort == 'posts' %}
                                     <i class="fa-solid fa-comments text-cyan-500"></i>
-                                    <span>{{ number_format(pPosts) }}</span>
+                                    <span>{{ number_format(p.postsCount) }}</span>
                                     <span>{{ sanitize(__('gamification.leaderboard.posts')) }}</span>
                                 {% elseif sort == 'threads' %}
                                     <i class="fa-solid fa-file-lines text-emerald-500"></i>
-                                    <span>{{ number_format(pThreads) }}</span>
+                                    <span>{{ number_format(p.threadsCount) }}</span>
                                     <span>{{ sanitize(__('gamification.leaderboard.threads')) }}</span>
                                 {% else %}
                                     <i class="fa-solid fa-coins text-warning"></i>
-                                    <span>{{ number_format(pRep) }}</span>
+                                    <span>{{ number_format(p.reputation) }}</span>
                                     <span>{{ sanitize(__('gamification.leaderboard.points')) }}</span>
                                 {% endif %}
                             </div>
 
                             <div class="leaderboard-podium__stats">
-                                <span><i class="fa-solid fa-file-lines text-dim"></i> {{ number_format(pThreads) }} {{ sanitize(__('gamification.leaderboard.threads')) }}</span>
-                                <span><i class="fa-solid fa-comments text-dim"></i> {{ number_format(pPosts) }} {{ sanitize(__('gamification.leaderboard.posts')) }}</span>
+                                <span><i class="fa-solid fa-file-lines text-dim"></i> {{ number_format(p.threadsCount) }} {{ sanitize(__('gamification.leaderboard.threads')) }}</span>
+                                <span><i class="fa-solid fa-comments text-dim"></i> {{ number_format(p.postsCount) }} {{ sanitize(__('gamification.leaderboard.posts')) }}</span>
                                 {% if sort != 'reputation' %}
-                                    <span><i class="fa-solid fa-coins text-warning"></i> {{ number_format(pRep) }}</span>
+                                    <span><i class="fa-solid fa-coins text-warning"></i> {{ number_format(p.reputation) }}</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -147,52 +121,41 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for index, entry in leaderboard %}
-                            {% set rank = (entry['rank'] ?? (index + 1)) %}
-{% set uName = (entry['username'] ?? '') %}
-{% set uId = (entry['user_id'] ?? 0) %}
-{% set uRep = (entry['reputation'] ?? 0) %}
-{% set uThreads = (entry['threads_count'] ?? 0) %}
-{% set uPosts = (entry['posts_count'] ?? 0) %}
-{% set uRankTitle = (entry['rank_title'] ?? '') %}
-{% set uAvatar = (entry['avatar_path'] ?? entry['avatar'] ?? '') %}
-{% set uInitials = formatTurkishInitials(uName != '' ? uName : 'M') %}
-{% set uProfileUrl = route('user.profile', {'username': uName, 'id': uId}) %}
-{% set isAnonymous = (entry['is_anonymous'] is not empty) %}
-                            <tr class="{{ isAnonymous ? 'opacity-70' : '' }}">
+                        {% for entry in leaderboard %}
+                            <tr class="{{ entry.isAnonymous ? 'opacity-70' : '' }}">
                                 <td class="text-center font-bold font-mono">
-                                    {% if rank <= 3 %}
-                                        <span class="leaderboard-rank-medal leaderboard-rank-medal--{{ rank }}">{{ rank }}</span>
+                                    {% if entry.rank <= 3 %}
+                                        <span class="leaderboard-rank-medal leaderboard-rank-medal--{{ entry.rank }}">{{ entry.rank }}</span>
                                     {% else %}
-                                        <span class="text-muted">{{ rank }}</span>
+                                        <span class="text-muted">{{ entry.rank }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     <div class="leaderboard-row__member">
-                                        <div class="leaderboard-row__avatar overflow-hidden" data-username="{{ sanitize(uName) }}">
-                                            {% if uAvatar != '' and not isAnonymous %}
-                                                <img src="{{ sanitize(uAvatar) }}" alt="{{ sanitize(uName) }}" class="w-full h-full object-cover avatar" data-media-type="avatar" loading="lazy">
+                                        <div class="leaderboard-row__avatar overflow-hidden" data-username="{{ sanitize(entry.username) }}">
+                                            {% if entry.avatar != '' and not entry.isAnonymous %}
+                                                <img src="{{ sanitize(entry.avatar) }}" alt="{{ sanitize(entry.username) }}" class="w-full h-full object-cover avatar" data-media-type="avatar" loading="lazy">
                                             {% else %}
-                                                {{ sanitize(uInitials) }}
+                                                {{ sanitize(entry.initials) }}
                                             {% endif %}
                                         </div>
                                         <div class="leaderboard-row__info">
-                                            {% if isAnonymous %}
-                                                <span class="text-muted font-semibold">{{ sanitize(uName) }}</span>
+                                            {% if entry.isAnonymous %}
+                                                <span class="text-muted font-semibold">{{ sanitize(entry.username) }}</span>
                                             {% else %}
-                                                <a href="{{ sanitize(uProfileUrl) }}" class="font-semibold hover:text-primary transition-colors">
-                                                    {{ sanitize(uName) }}
+                                                <a href="{{ sanitize(entry.profileUrl) }}" class="font-semibold hover:text-primary transition-colors">
+                                                    {{ sanitize(entry.username) }}
                                                 </a>
                                             {% endif %}
-                                            {% if uRankTitle != '' %}
-                                                <span class="leaderboard-badge">{{ sanitize(uRankTitle) }}</span>
+                                            {% if entry.rankTitle != '' %}
+                                                <span class="leaderboard-badge">{{ sanitize(entry.rankTitle) }}</span>
                                             {% endif %}
                                         </div>
                                     </div>
                                 </td>
-                                <td class="leaderboard-col--stat {{ sort == 'threads' ? 'leaderboard-cell--active' : '' }}">{{ number_format(uThreads) }}</td>
-                                <td class="leaderboard-col--stat {{ sort == 'posts' ? 'leaderboard-cell--active' : '' }}">{{ number_format(uPosts) }}</td>
-                                <td class="text-right font-mono font-bold {{ sort == 'reputation' ? 'text-primary' : 'text-muted' }}">{{ number_format(uRep) }}</td>
+                                <td class="leaderboard-col--stat {{ sort == 'threads' ? 'leaderboard-cell--active' : '' }}">{{ number_format(entry.threadsCount) }}</td>
+                                <td class="leaderboard-col--stat {{ sort == 'posts' ? 'leaderboard-cell--active' : '' }}">{{ number_format(entry.postsCount) }}</td>
+                                <td class="text-right font-mono font-bold {{ sort == 'reputation' ? 'text-primary' : 'text-muted' }}">{{ number_format(entry.reputation) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

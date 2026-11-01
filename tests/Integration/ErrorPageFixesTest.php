@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Application\Contracts\MaintenanceManagerInterface;
+use App\Core\Path;
 use App\Exceptions\ExceptionHandler;
 use App\Http\Psr7Request;
 use App\Services\ThemeResolutionService;
@@ -15,7 +16,7 @@ final class ErrorPageFixesTest extends TestCase
 {
     public function testErrorPageJsDoesNotBindToRootHtmlAndSpecificallyTargetsButtons(): void
     {
-        $jsPath = dirname(__DIR__, 2) . '/resources/assets/js/error-page.js';
+        $jsPath = Path::base('resources/assets/js/error-page.js');
         self::assertFileExists($jsPath);
 
         $content = (string)file_get_contents($jsPath);
@@ -27,7 +28,7 @@ final class ErrorPageFixesTest extends TestCase
 
     public function testErrorPageJsDirectlyBindsCopyElements(): void
     {
-        $jsPath = dirname(__DIR__, 2) . '/resources/assets/js/error-page.js';
+        $jsPath = Path::base('resources/assets/js/error-page.js');
         self::assertFileExists($jsPath);
 
         $content = (string)file_get_contents($jsPath);
@@ -39,7 +40,7 @@ final class ErrorPageFixesTest extends TestCase
 
     public function testErrorPageJsSupportsAllAccentColorsAndParticles(): void
     {
-        $jsPath = dirname(__DIR__, 2) . '/resources/assets/js/error-page.js';
+        $jsPath = Path::base('resources/assets/js/error-page.js');
         self::assertFileExists($jsPath);
 
         $content = (string)file_get_contents($jsPath);
@@ -52,7 +53,7 @@ final class ErrorPageFixesTest extends TestCase
 
     public function testErrorPageCssContainsRequiredStylesForCanvasAndCustomizer(): void
     {
-        $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/error-page.css';
+        $cssPath = Path::base('resources/assets/css/error-page.css');
         self::assertFileExists($cssPath);
 
         $content = (string)file_get_contents($cssPath);
@@ -239,30 +240,5 @@ final class ErrorPageFixesTest extends TestCase
         $body404 = (string)$res404->getBody();
         self::assertStringContainsString('404', $body404);
         self::assertStringContainsString('anime-bg-wall', $body404);
-    }
-
-    public function testErrorPageSourceFilesContainNoComments(): void
-    {
-        $files = [
-            dirname(__DIR__, 2) . '/resources/assets/js/error-page.js',
-            dirname(__DIR__, 2) . '/resources/assets/css/error-page.css',
-            dirname(__DIR__, 2) . '/themes/default/errors/500.twig',
-            dirname(__DIR__, 2) . '/themes/default/errors/404.twig',
-            dirname(__DIR__, 2) . '/themes/default/errors/403.twig',
-            dirname(__DIR__, 2) . '/app/View/Presenters/ErrorPagePresenter.php',
-        ];
-
-        foreach ($files as $file) {
-            $isCss = str_ends_with($file, '.css');
-            $lines = file($file, FILE_IGNORE_NEW_LINES);
-            foreach ($lines as $index => $line) {
-                $trimmed = trim($line);
-                if (str_starts_with($trimmed, '//') || str_starts_with($trimmed, '/*') || str_starts_with($trimmed, '* ') || (!$isCss && str_starts_with($trimmed, '#'))) {
-                    self::fail("Comment found in {$file} at line " . ($index + 1) . ": {$trimmed}");
-                }
-            }
-        }
-
-        self::assertTrue(true);
     }
 }

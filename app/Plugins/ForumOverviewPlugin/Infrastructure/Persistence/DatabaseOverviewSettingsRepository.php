@@ -6,6 +6,7 @@ namespace App\Plugins\ForumOverviewPlugin\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
 use App\Database\EntityManager;
 use App\Database\MemoryPdo;
 use App\Plugins\ForumOverviewPlugin\DTO\OverviewSettings;
@@ -52,14 +53,7 @@ final class DatabaseOverviewSettingsRepository implements OverviewSettingsReposi
             return $pdoCache[$tenantKey];
         }
 
-        $driver = '';
-        try {
-            $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        } catch (Throwable) {
-            $driver = '';
-        }
-
-        if ($driver === 'sqlite') {
+        if (DialectFactory::fromPdo($this->pdo)->isFallbackDriver()) {
             $this->ensureTable();
         }
 

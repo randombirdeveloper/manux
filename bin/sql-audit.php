@@ -87,6 +87,8 @@ final class SqlAuditScanner
         'app/Database/LiveMigration/ZeroDowntimeMigrationGateway.php',
         'framework/src/Adapter/State/DatabaseExtensionStateStore.php',
         'app/Installer/Services/DatabaseTester.php',
+        'app/Modules/Migration/Infrastructure/Source/PdoSourceConnection.php',
+        'app/Modules/Migration/Infrastructure/Source/ScratchDatabaseManager.php',
     ];
 
     public function __construct(string $rootDir, array $options = [])
@@ -216,20 +218,29 @@ final class SqlAuditScanner
 
     private function scanDirectory(string $dir): void
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
+        $entries = @scandir($dir);
+        if (!is_array($entries)) {
+            return;
+        }
 
-        foreach ($iterator as $item) {
-            $path = str_replace('\\', '/', $item->getPathname());
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $path = str_replace('\\', '/', $dir . '/' . $entry);
             $relPath = ltrim(substr($path, strlen($this->rootDir)), '/');
 
             if ($this->isExcluded($relPath)) {
                 continue;
             }
 
-            if ($item->isFile()) {
+            if (is_dir($path)) {
+                $this->scanDirectory($path);
+                continue;
+            }
+
+            if (is_file($path)) {
                 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
                 if ($ext === 'php') {

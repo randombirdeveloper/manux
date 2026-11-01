@@ -6,7 +6,7 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\InstantSearchProviderInterface;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;

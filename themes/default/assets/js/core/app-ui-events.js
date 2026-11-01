@@ -183,16 +183,20 @@ export const initAppUiEvents = () => {
       const row = streamRow || previewTrigger.closest('[data-thread-id]');
       const workspace = row ? (row.closest('[data-workspace]') || row.closest('.aurora-workspace-grid, .studio-portal-grid')) : null;
       if (row && workspace) {
+        const card = workspace.querySelector('[data-inspector-thread-id]');
+        if (!card) {
+          if (!previewTrigger && row.dataset.threadUrl) {
+            window.location.href = row.dataset.threadUrl;
+          }
+          return;
+        }
         if (previewTrigger) {
           e.preventDefault();
         }
         workspace.querySelectorAll('.aurora-stream-row, .studio-discussion-row').forEach((r) => {
           r.classList.toggle('is-selected', r === row);
         });
-        const card = workspace.querySelector('[data-inspector-thread-id]');
-        if (card) {
-          card.setAttribute('data-inspector-thread-id', row.dataset.threadId || '');
-        }
+        card.setAttribute('data-inspector-thread-id', row.dataset.threadId || '');
         const idBadgeEl = workspace.querySelector('[data-inspector-id-badge]');
         if (idBadgeEl && row.dataset.threadId) {
           const prefix = idBadgeEl.getAttribute('data-prefix') || '';

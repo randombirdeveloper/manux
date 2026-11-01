@@ -9,11 +9,11 @@ use App\Domain\Entities\AuditLog;
 
 class AuditLogger implements AuditLoggerInterface
 {
-    private EntityStoreInterface $em;
+    private ?EntityStoreInterface $em;
 
     public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->em = $em ?? (function_exists('app') && app()->hasBindingOrInstance(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
     }
 
     public function log(string $action, int|string|null $userId, array $details = [], ?string $ipAddress = null): AuditLog
@@ -25,7 +25,7 @@ class AuditLogger implements AuditLoggerInterface
         $log->ip_address = $ipAddress ?? ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
         $log->created_at = date('Y-m-d H:i:s');
 
-        $this->em->save($log);
+        $this->em?->save($log);
         return $log;
     }
 }

@@ -201,9 +201,9 @@ final class CategorySectionRenderer
 
         $alreadyChecked = !empty($cat->has_checked_last_thread) || (isset($cat->threads_count) && (int)$cat->threads_count === 0);
         $appContainer = function_exists('app') ? app() : null;
-        if ($lastThreadId === 0 && !$alreadyChecked && $appContainer !== null && $appContainer->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)) {
+        if ($lastThreadId === 0 && !$alreadyChecked && $appContainer !== null && $appContainer->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)) {
             try {
-                $thRepo = $appContainer->get(\App\Domain\Repositories\ThreadRepositoryInterface::class);
+                $thRepo = $appContainer->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class);
                 $latestTh = method_exists($thRepo, 'findByCategory')
                     ? $thRepo->findByCategory($catId, 1)
                     : $thRepo->findBy(['category_id' => $catId], ['created_at' => 'DESC'], 1);
@@ -214,8 +214,8 @@ final class CategorySectionRenderer
                     $lastThreadSlug = (string)($tObj->slug ?? (string)$lastThreadId);
                     $lastThreadAuthor = trim((string)($tObj->author_name ?? ($tObj->username ?? '')));
                     $tUserId = (int)($tObj->user_id ?? 0);
-                    if ($lastThreadAuthor === '' && $tUserId > 0 && $appContainer->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
-                        $uObj = $appContainer->get(\App\Domain\Repositories\UserRepositoryInterface::class)->find($tUserId);
+                    if ($lastThreadAuthor === '' && $tUserId > 0 && $appContainer->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
+                        $uObj = $appContainer->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)->find($tUserId);
                         if ($uObj !== null) {
                             $lastThreadAuthor = trim((string)($uObj->username ?? ''));
                         }

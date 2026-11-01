@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class MailTesterPluginServiceProvider implements FeatureProviderInterface
+final class MailTesterPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'mail_test',
+                routeName: 'admin.mail_test',
+                labelKey: 'admin.modules.mail_test.title',
+                iconClass: 'fa-paper-plane',
+                group: AdminNavGroup::COMMUNICATION,
+                order: 40,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'mail_tester',
+                parentKey: 'notifications_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('mail_tester', FeatureType::PLUGIN, self::class, 100);
@@ -28,6 +49,9 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         MailTesterPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -44,20 +68,10 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('MailTesterPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('mail_tester', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'mail_tester',
+            \App\Core\Path::plugin('MailTesterPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

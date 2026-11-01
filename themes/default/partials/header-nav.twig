@@ -1,25 +1,3 @@
-{% set headerConfig = header_config() %}
-{% set logoConfig = headerConfig.getLogoConfig() %}
-{% set primaryNav = headerConfig.getPrimaryNav() %}
-{% set utilityConfig = headerConfig.getUtilityConfig() %}
-{% set logoText = (logoConfig['text_key'] is not empty) ? __(logoConfig['text_key']) : (siteTitle ?? 'Manux') %}
-{% set logoSubtitle = (logoConfig['subtitle_key'] is not empty) ? __(logoConfig['subtitle_key']) : '' %}
-{% set logoIcon = (logoConfig['icon'] ?? 'fa-fire-flame-curved') %}
-{% set logoSrc = (logoConfig['src'] ?? '') %}
-{% set currentUri = (currentUri ?? (server_get('REQUEST_URI') ?? '/')) %}
-{% set currentLocale = (currentLocale ?? (request_get('lang') ?? (session_get('locale') ?? 'tr'))) %}
-{% set currentUserId = (currentUserId ?? (current_user_id() ?? 0)) %}
-{% set currentUsername = (session_get('username') ?? (session_get('user')['username'] ?? '')) %}
-{% set currentUserAvatar = (currentUserAvatar is not empty)
-    ? currentUserAvatar
-    : (true ? current_user_avatar(currentUserId) : current_user_avatar(currentUserId)) %}
-{% set userInitials = mb_strtoupper(mb_substr(currentUsername != '' ? currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set unreadNotificationsCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
-{% set isAdmin = current_user_has_capability('admin.access', currentUserId)
-    or current_user_has_capability('system.root', currentUserId) %}
-{% set showHeaderSearch = (shellModel is not defined or shellModel is null) or not is_object(shellModel) or shellModel.isShellNodeVisible('hdr-search', 'quick-search', 'header-search') %}
-{% set showHeaderNav = (shellModel is not defined or shellModel is null) or not is_object(shellModel) or shellModel.isShellNodeVisible('hdr-nav', 'header-nav') %}
-{% set showHeaderUtilities = (shellModel is not defined or shellModel is null) or not is_object(shellModel) or shellModel.isShellNodeVisible('hdr-user', 'hdr-user-menu', 'header-user-menu', 'header-account-menu') %}
 <div class="site-header__inner">
     {{ render_partial('header-brand', _context) }}
 
@@ -31,66 +9,37 @@
 
     <nav class="navbar site-header__nav{{ showHeaderNav ? '' : ' hidden' }}" role="navigation" aria-label="{{ sanitize(__('components.navbar.name')) }}">
         {% for navItem in primaryNav %}
-            {% set navRoute = (navItem['route'] ?? '') %}
-{% set navUrl = (navItem['url'] ?? '/') %}
-{% set navLabel = (navItem['label_key'] is not empty) ? __(navItem['label_key']) : (navItem['label'] ?? '') %}
-{% set navIcon = (navItem['icon'] ?? '') %}
-{% set navPath = parse_url(navUrl, PHP_URL_PATH) %}
-{% set cleanCurrentPath = preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', parse_url(currentUri, PHP_URL_PATH)) %}
-{% set cleanCurrentPath = rtrim(cleanCurrentPath, '/') ?: '/' %}
-{% set cleanNavPath = preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', navPath) %}
-{% set cleanNavPath = rtrim(cleanNavPath, '/') ?: '/' %}
-{% set currentRouteName = (currentRoute ?? (current_route_name ?? (routeName ?? ''))) %}
-{% set isActive = false %}
-{% if navRoute != '' and currentRouteName != '' %}
-{% if navRoute == 'forum.index' or navRoute == 'home' %}
-{% set isActive = (currentRouteName == 'forum.index' or currentRouteName == 'home') %}
-{% else %}
-{% set routePrefix = preg_replace('/\\.index$/', '', navRoute) %}
-{% set isActive = (currentRouteName == navRoute or str_starts_with(currentRouteName, routePrefix  ~  '.')) %}
-{% endif %}
-{% else %}
-{% if cleanNavPath == '/' %}
-{% set isActive = (cleanCurrentPath == '/') %}
-{% else %}
-{% set isActive = (cleanCurrentPath == cleanNavPath or str_starts_with(cleanCurrentPath, cleanNavPath  ~  '/')) %}
-{% endif %}
-{% endif %}
-{% set hasChildren = (navItem['children'] is not empty) and is_array(navItem['children']) %}
-            {% if hasChildren %}
-                <div class="dropdown" data-nav-item-id="{{ sanitize(navRoute ?: cleanNavPath) }}">
-                    <button type="button" class="dropdown-toggle site-header__nav-link {{ isActive ? 'site-header__nav-link--active' : '' }}" {{ isActive ? 'aria-current="page"' : '' }} data-nav-item-id="{{ sanitize(navRoute ?: cleanNavPath) }}" data-nav-route="{{ sanitize(navRoute) }}" data-nav-path="{{ sanitize(cleanNavPath) }}" aria-expanded="false" aria-haspopup="true">
-                        {% if navIcon != '' %}
-                            <i class="{{ sanitize(normalize_fa_icon(navIcon)) }} text-[11px] {{ isActive ? 'text-primary' : 'text-dim' }}"></i>
+            {% if navItem.hasChildren %}
+                <div class="dropdown" data-nav-item-id="{{ sanitize(navItem.route ?: navItem.path) }}">
+                    <button type="button" class="dropdown-toggle site-header__nav-link {{ navItem.isActive ? 'site-header__nav-link--active' : '' }}" {{ navItem.isActive ? 'aria-current="page"' : '' }} data-nav-item-id="{{ sanitize(navItem.route ?: navItem.path) }}" data-nav-route="{{ sanitize(navItem.route) }}" data-nav-path="{{ sanitize(navItem.path) }}" aria-expanded="false" aria-haspopup="true">
+                        {% if navItem.icon != '' %}
+                            <i class="{{ sanitize(normalize_fa_icon(navItem.icon)) }} text-[11px] {{ navItem.isActive ? 'text-primary' : 'text-dim' }}"></i>
                         {% endif %}
-                        <span>{{ sanitize(navLabel) }}</span>
+                        <span>{{ sanitize(navItem.label) }}</span>
                         <i class="fa-solid fa-chevron-down text-[9px] text-dim ml-0.5"></i>
                     </button>
                     <div class="dropdown-menu">
-                        {% for child in navItem['children'] %}
-                            {% set childUrl = (child['url'] ?? '#') %}
-{% set childLabel = (child['label_key'] is not empty) ? __(child['label_key']) : (child['label'] ?? '') %}
-{% set childIcon = (child['icon'] ?? '') %}
-                            <a href="{{ sanitize(url(childUrl)) }}" class="dropdown-item">
-                                {% if childIcon != '' %}
-                                    <i class="{{ sanitize(normalize_fa_icon(childIcon)) }} text-xs"></i>
+                        {% for child in navItem.children %}
+                            <a href="{{ sanitize(child.url) }}" class="dropdown-item">
+                                {% if child.icon != '' %}
+                                    <i class="{{ sanitize(normalize_fa_icon(child.icon)) }} text-xs"></i>
                                 {% endif %}
-                                <span>{{ sanitize(childLabel) }}</span>
+                                <span>{{ sanitize(child.label) }}</span>
                             </a>
                         {% endfor %}
                     </div>
                 </div>
             {% else %}
-                <a href="{{ sanitize(url(navUrl)) }}"
-                   class="site-header__nav-link {{ isActive ? 'site-header__nav-link--active' : '' }}"
-                   {{ isActive ? 'aria-current="page"' : '' }}
-                   data-nav-item-id="{{ sanitize(navRoute ?: cleanNavPath) }}"
-                   data-nav-route="{{ sanitize(navRoute) }}"
-                   data-nav-path="{{ sanitize(cleanNavPath) }}">
-                    {% if navIcon != '' %}
-                        <i class="{{ sanitize(normalize_fa_icon(navIcon)) }} text-[11px] {{ isActive ? 'text-primary' : 'text-dim' }}"></i>
+                <a href="{{ sanitize(navItem.url) }}"
+                   class="site-header__nav-link {{ navItem.isActive ? 'site-header__nav-link--active' : '' }}"
+                   {{ navItem.isActive ? 'aria-current="page"' : '' }}
+                   data-nav-item-id="{{ sanitize(navItem.route ?: navItem.path) }}"
+                   data-nav-route="{{ sanitize(navItem.route) }}"
+                   data-nav-path="{{ sanitize(navItem.path) }}">
+                    {% if navItem.icon != '' %}
+                        <i class="{{ sanitize(normalize_fa_icon(navItem.icon)) }} text-[11px] {{ navItem.isActive ? 'text-primary' : 'text-dim' }}"></i>
                     {% endif %}
-                    <span>{{ sanitize(navLabel) }}</span>
+                    <span>{{ sanitize(navItem.label) }}</span>
                 </a>
             {% endif %}
         {% endfor %}
@@ -188,7 +137,7 @@
             </div>
         {% endif %}
 
-        <button type="button" id="mobile-search-toggle" class="site-header__mobile-search-toggle site-header__mobile-toggle" aria-label="{{ sanitize(__('theme.header.search_placeholder')) }}" aria-expanded="false" aria-controls="mobile-search-bar">
+        <button type="button" id="mobile-search-toggle" class="site-header__mobile-search-toggle site-header__mobile-toggle" aria-label="{{ sanitize(__('theme.header.search_placeholder')) }}" aria-expanded="false" aria-controls="mobile-search-bar" data-action="open-spotlight">
             <i class="fa-solid fa-magnifying-glass text-sm"></i>
         </button>
 

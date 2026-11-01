@@ -32,8 +32,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {% for roleId, data in roleLimits %}
                         <div class="bg-dark-bg/60 border border-dark-border rounded-xl p-3.5 space-y-2">
-                            <label class="block text-xs font-bold text-white">{{ htmlspecialchars(data['name']) }}</label>
-                            <input type="number" name="role_limits[{{ roleId }}]" value="{{ data['max_blocks'] }}" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-brand-600">
+                            {{ admin_field('number', 'role_limits[' ~ roleId ~ ']', {'label': data['name'], 'value': data['max_blocks']}) }}
                         </div>
                     {% endfor %}
                 </div>

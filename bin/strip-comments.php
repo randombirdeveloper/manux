@@ -21,6 +21,7 @@ final class CommentStripper
         'storage',
         'public/build',
         'public/assets/dist',
+        'public/assets/vendor',
         '.system_generated',
         'test-results',
         'scratch',
@@ -76,19 +77,24 @@ final class CommentStripper
 
     private function processDirectory(string $dir): void
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS)
-        );
+        $entries = @scandir($dir);
+        if (!is_array($entries)) {
+            return;
+        }
 
-        foreach ($iterator as $item) {
-            if (!$item->isFile()) {
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
                 continue;
             }
-            $filePath = str_replace('\\', '/', $item->getPathname());
+            $filePath = str_replace('\\', '/', $dir . '/' . $entry);
             if ($this->isExcluded($filePath)) {
                 continue;
             }
-            $this->processFile($filePath);
+            if (is_dir($filePath)) {
+                $this->processDirectory($filePath);
+            } elseif (is_file($filePath)) {
+                $this->processFile($filePath);
+            }
         }
     }
 
@@ -109,7 +115,7 @@ final class CommentStripper
     private function processFile(string $filePath): void
     {
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if (!in_array($ext, ['php', 'js', 'mjs', 'cjs', 'css', 'html', 'sh'], true)) {
+        if (!in_array($ext, ['php', 'js', 'mjs', 'cjs', 'css', 'html', 'twig', 'sh'], true)) {
             return;
         }
 
@@ -142,7 +148,7 @@ final class CommentStripper
             'php' => $this->stripPhp($content, $relative),
             'js', 'mjs', 'cjs' => $this->stripJs($content, $relative),
             'css' => $this->stripCss($content, $relative),
-            'html' => $this->stripHtml($content, $relative),
+            'html', 'twig' => $this->stripHtml($content, $relative),
             'sh' => $this->stripShell($content, $relative),
             default => $content,
         };

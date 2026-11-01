@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin;
 
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Attributes\PermissionMetadata;
 
 enum BlogPermission: string implements PermissionKeyInterface

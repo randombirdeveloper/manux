@@ -8,10 +8,9 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\Webhook;
-use App\Domain\Repositories\WebhookRepositoryInterface as DomainWebhookRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface;
 
-class DatabaseWebhookRepository implements WebhookRepositoryInterface, DomainWebhookRepositoryInterface
+class DatabaseWebhookRepository implements WebhookRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

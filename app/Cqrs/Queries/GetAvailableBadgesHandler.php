@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 
 class GetAvailableBadgesHandler implements QueryHandlerInterface
 {

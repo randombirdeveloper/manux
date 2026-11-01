@@ -20,6 +20,7 @@ final class InlineAssetsAuditor
         'storage',
         'public/build',
         'public/assets/dist',
+        'public/assets/vendor',
         '.system_generated',
         'test-results',
         'tests',
@@ -86,19 +87,24 @@ final class InlineAssetsAuditor
 
     private function auditDirectory(string $dir): void
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS)
-        );
+        $entries = @scandir($dir);
+        if (!is_array($entries)) {
+            return;
+        }
 
-        foreach ($iterator as $item) {
-            if (!$item->isFile()) {
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
                 continue;
             }
-            $filePath = str_replace('\\', '/', $item->getPathname());
+            $filePath = str_replace('\\', '/', $dir . '/' . $entry);
             if ($this->isExcluded($filePath)) {
                 continue;
             }
-            $this->auditFile($filePath);
+            if (is_dir($filePath)) {
+                $this->auditDirectory($filePath);
+            } elseif (is_file($filePath)) {
+                $this->auditFile($filePath);
+            }
         }
     }
 
@@ -116,7 +122,7 @@ final class InlineAssetsAuditor
     private function auditFile(string $filePath): void
     {
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if (!in_array($ext, ['php', 'html', 'js'], true)) {
+        if (!in_array($ext, ['php', 'html', 'twig', 'js'], true)) {
             return;
         }
 
@@ -128,7 +134,7 @@ final class InlineAssetsAuditor
         $this->scannedFilesCount++;
         $relative = substr($filePath, strlen($this->rootDir) + 1);
 
-        if (in_array($ext, ['php', 'html'], true)) {
+        if (in_array($ext, ['php', 'html', 'twig'], true)) {
             $this->auditTemplateFile($relative, $content);
         } elseif ($ext === 'js') {
             $this->auditJsFile($relative, $content);
@@ -196,7 +202,7 @@ final class InlineAssetsAuditor
     {
         $isFirstPartyJs = str_starts_with($file, 'themes/')
             || str_starts_with($file, 'resources/assets/')
-            || (str_starts_with($file, 'public/') && !str_starts_with($file, 'public/build/') && !str_starts_with($file, 'public/assets/dist/'));
+            || (str_starts_with($file, 'public/') && !str_starts_with($file, 'public/build/') && !str_starts_with($file, 'public/assets/dist/') && !str_starts_with($file, 'public/assets/vendor/'));
 
         if (!$isFirstPartyJs) {
             return;

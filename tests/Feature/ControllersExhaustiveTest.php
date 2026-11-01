@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use PHPUnit\Framework\TestCase;
-use App\Controllers\HomeController;
-use App\Controllers\ThreadController;
+use App\Http\Controllers\Web\ForumController;
+use App\Http\Controllers\Web\ThreadWebController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\Api\V1\NotificationApiController;
 use App\Http\Controllers\Api\V1\VoteApiController;
@@ -22,7 +22,7 @@ class ControllersExhaustiveTest extends TestCase
 {
     public function testHomeController(): void
     {
-        $controller = new HomeController();
+        $controller = app(ForumController::class);
         $request = new Psr7Request('GET', '/');
         $response = $controller->index($request);
 
@@ -32,7 +32,7 @@ class ControllersExhaustiveTest extends TestCase
 
     public function testThreadController(): void
     {
-        $controller = app(ThreadController::class);
+        $controller = app(ThreadWebController::class);
         $request = new Psr7Request('GET', route_path('threads.index'));
         $response = $controller->index($request);
         $this->assertEquals(200, $response->getStatusCode());

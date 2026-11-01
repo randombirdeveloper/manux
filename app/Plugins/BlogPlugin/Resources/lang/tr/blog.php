@@ -16,7 +16,7 @@ return [
         'none' => 'Yok',
         'copied' => 'Bağlantı panoya kopyalandı!',
         'copy_failed' => 'Bağlantı kopyalanamadı.',
-        'app_name' => 'Manux Forum & Blog',
+        'app_name' => 'Manux',
         'anonymous_author' => 'Anonim',
         'guest' => 'Misafir',
         'pagination' => 'Sayfalama',

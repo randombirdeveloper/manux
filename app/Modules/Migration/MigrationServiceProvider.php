@@ -34,6 +34,11 @@ use App\Modules\Migration\Infrastructure\Persistence\DirectDatabaseWriter;
 use App\Modules\Migration\Infrastructure\Persistence\MigrationRepositoryRegistrar;
 use App\Modules\Migration\Infrastructure\Source\ScratchDatabaseManager;
 use App\Modules\Moderation\Application\Service\ModerationMigrationConsumer;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use Manux\Extension\MigrationMyBb\Adapter\MyBbSourceAdapter;
@@ -41,8 +46,24 @@ use Manux\Extension\MigrationVBulletin34\Adapter\VBulletin34SourceAdapter;
 use Manux\Extension\MigrationVBulletin56\Adapter\VBulletin56SourceAdapter;
 use Manux\Extension\MigrationXenForo\Adapter\XenForoSourceAdapter;
 
-final class MigrationServiceProvider implements FeatureProviderInterface
+final class MigrationServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'migration',
+                routeName: 'admin.migration',
+                labelKey: 'migration.title',
+                iconClass: 'fa-cloud-arrow-up',
+                group: AdminNavGroup::SYSTEM,
+                order: 35,
+                permission: SystemCapability::MIGRATION_MANAGE->value,
+                extensionNamespace: 'migration',
+                parentKey: 'system_tools_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('migration', FeatureType::MODULE, self::class, 90);
@@ -114,6 +135,9 @@ final class MigrationServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): iterable
@@ -130,20 +154,7 @@ final class MigrationServiceProvider implements FeatureProviderInterface
 
     public function translations(): iterable
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::app("Modules/Migration/Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('migration', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources('migration', \App\Core\Path::app('Modules/Migration/Resources/lang'));
     }
 
     public function middlewares(): iterable

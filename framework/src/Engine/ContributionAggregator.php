@@ -54,9 +54,15 @@ final class ContributionAggregator
     public function collectManifest(ExtensionManifest $manifest): void
     {
         $owner = $manifest->getId();
-        foreach ($this->declarativeLoader->loadRoutes($manifest) as $r) { $this->addRoute($owner, $r); }
-        foreach ($this->declarativeLoader->loadTranslations($manifest) as $t) { $this->addTranslation($owner, $t); }
-        foreach ($this->declarativeLoader->loadViews($manifest) as $v) { $this->addView($owner, $v); }
+        if (empty($this->routes[$owner])) {
+            foreach ($this->declarativeLoader->loadRoutes($manifest) as $r) { $this->addRoute($owner, $r); }
+        }
+        if (empty($this->translations[$owner])) {
+            foreach ($this->declarativeLoader->loadTranslations($manifest) as $t) { $this->addTranslation($owner, $t); }
+        }
+        if (empty($this->views[$owner])) {
+            foreach ($this->declarativeLoader->loadViews($manifest) as $v) { $this->addView($owner, $v); }
+        }
         foreach ($this->declarativeLoader->loadAssets($manifest) as $a) { $this->addAsset($owner, $a); }
         foreach ($this->declarativeLoader->loadCommands($manifest) as $c) { $this->addCommand($owner, $c); }
         foreach ($this->declarativeLoader->loadMiddlewares($manifest) as $m) { $this->addMiddleware($owner, $m); }
@@ -126,8 +132,10 @@ final class ContributionAggregator
                 $this->addCommand($extensionId, $c);
             }
         }
-        if ($provider instanceof MenuContributorInterface) {
-            foreach ($provider->menuItems() as $menu) { if ($menu instanceof NavigationContribution) { $this->addMenu($extensionId, $menu); } }
+        if ($provider instanceof MenuContributorInterface || method_exists($provider, 'menuItems')) {
+            foreach ($provider->menuItems() as $menu) {
+                $menu instanceof NavigationContribution ? $this->addMenu($extensionId, $menu) : $this->menus[$extensionId][] = $menu;
+            }
         }
         if ($provider instanceof PermissionContributorInterface) {
             foreach ($provider->permissions() as $perm) { if ($perm instanceof PermissionContribution) { $this->addPermission($extensionId, $perm); } }
@@ -199,10 +207,7 @@ final class ContributionAggregator
         );
     }
 
-    private function flatten(array $items): array
-    {
-        return array_merge(...array_values($items) ?: [[]]);
-    }
+    private function flatten(array $items): array { return array_merge(...array_values($items) ?: [[]]); }
 
     private function addRoute(string $owner, RouteContribution $route): void
     {
@@ -267,18 +272,11 @@ final class ContributionAggregator
 
     private function isUnique(string $owner, string $type, string $key): bool
     {
-        $collisionCriticalTypes = ['route', 'command', 'asset', 'permission', 'shortcode'];
-        if (in_array($type, $collisionCriticalTypes, true)) {
+        if (in_array($type, ['route', 'command', 'asset', 'permission', 'shortcode'], true)) {
             if (isset($this->globalRegistry[$type][$key])) {
                 $existingOwner = $this->globalRegistry[$type][$key];
                 if ($existingOwner !== $owner) {
-                    throw new StateConflictException(sprintf(
-                        'Collision detected for contribution [%s] with identifier [%s]: already registered by [%s], attempted by [%s].',
-                        $type,
-                        $key,
-                        $existingOwner,
-                        $owner
-                    ));
+                    throw new StateConflictException(sprintf('Collision detected for contribution [%s] with identifier [%s]: already registered by [%s], attempted by [%s].', $type, $key, $existingOwner, $owner));
                 }
                 return false;
             }
@@ -289,7 +287,6 @@ final class ContributionAggregator
         if (isset($this->registeredKeys[$identity])) {
             return false;
         }
-        $this->registeredKeys[$identity] = true;
-        return true;
+        return $this->registeredKeys[$identity] = true;
     }
 }

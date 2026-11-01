@@ -29,15 +29,10 @@ final class TierListPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('TierListPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('tierlist', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'tierlist',
+            \App\Core\Path::plugin('TierListPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

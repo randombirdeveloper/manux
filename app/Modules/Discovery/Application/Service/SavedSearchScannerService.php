@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Discovery\Application\Service;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
-use App\Database\EntityManager;
 use App\Domain\Entities\SavedSearch;
 use App\Domain\Entities\SavedSearchMatch;
 use App\Domain\Entities\Thread;
 use App\Domain\Repositories\SavedSearchRepositoryInterface;
+use App\Infrastructure\Persistence\DatabaseCommunityFeatureRepository;
 use App\Infrastructure\Persistence\DatabaseSavedSearchRepository;
 
 final class SavedSearchScannerService
@@ -19,18 +18,10 @@ final class SavedSearchScannerService
     private SavedSearchRepositoryInterface $searchRepo;
 
     public function __construct(
-        EntityStoreInterface|Connection|null $entityStoreOrConnection = null,
+        ?object $entityStoreOrConnection = null,
         ?SavedSearchRepositoryInterface $searchRepo = null
     ) {
-        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
-            $this->entityStore = $entityStoreOrConnection;
-        } elseif ($entityStoreOrConnection instanceof Connection) {
-            $this->entityStore = new EntityManager($entityStoreOrConnection);
-        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
-            $this->entityStore = app(EntityStoreInterface::class);
-        } else {
-            $this->entityStore = new EntityManager();
-        }
+        $this->entityStore = DatabaseCommunityFeatureRepository::resolveEntityStore($entityStoreOrConnection);
 
         $this->searchRepo = $searchRepo ?? (function_exists('app') && app()->has(SavedSearchRepositoryInterface::class)
             ? app(SavedSearchRepositoryInterface::class)

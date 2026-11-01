@@ -13,7 +13,7 @@ use App\Http\Controllers\Api\V1\PostReactionApiController;
 use App\Http\Psr7Request;
 use App\Http\Router;
 use App\I18n\Translator;
-use App\Infrastructure\Persistence\DatabasePostReactionRepository;
+use App\Modules\Engagement\Infrastructure\Persistence\DatabasePostReactionRepository;
 use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
 use App\Infrastructure\Persistence\EntityManagerPostRepository;
 use PHPUnit\Framework\TestCase;

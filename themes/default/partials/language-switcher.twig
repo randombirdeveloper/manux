@@ -1,6 +1,6 @@
-{% set langLocale = (currentLocale ?? (true ? current_locale() : (session_get('locale') ?? 'tr'))) %}
-{% set routeName = currentRouteName ?? (activeRoute ?? (current_route_name ?? (currentRoute ?? (shared_get('currentRouteName') ?? null)))) %}
-{% set routeParams = (currentRouteParams ?? (routeParams ?? (shared_get('currentRouteParams') ?? []))) %}
+{% set langLocale = (currentLocale ?? (current_locale() ?: 'tr')) %}
+{% set routeName = currentRouteName ?? (activeRoute ?? (current_route_name ?? (currentRoute ?? null))) %}
+{% set routeParams = (currentRouteParams ?? (routeParams ?? [])) %}
 {% if (routeParams['slug'] is empty) %}
 {% if ((selectedCat is defined and selectedCat is not null)) %}
 {% set routeParams = array_set(routeParams ?? {}, 'slug', is_object(selectedCat) ? (selectedCat.slug ?? '') : (selectedCat['slug'] ?? '')) %}

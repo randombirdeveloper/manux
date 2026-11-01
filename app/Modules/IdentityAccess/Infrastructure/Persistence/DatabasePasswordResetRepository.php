@@ -6,10 +6,9 @@ namespace App\Modules\IdentityAccess\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\PasswordReset;
-use App\Domain\Repositories\PasswordResetRepositoryInterface as LegacyPasswordResetRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\PasswordResetRepositoryInterface;
 
-class DatabasePasswordResetRepository implements PasswordResetRepositoryInterface, LegacyPasswordResetRepositoryInterface
+class DatabasePasswordResetRepository implements PasswordResetRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

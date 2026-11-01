@@ -69,9 +69,7 @@ class PageBuilderEngine
             'footer-social-links' => \App\View\Components\FooterSocialLinksComponent::class,
         ];
         foreach ($core as $name => $class) {
-            if ($this->registry->get($name) === null) {
-                $this->registry->register(new $class());
-            }
+            $this->registry->registerLazy($name, $class);
         }
     }
 

@@ -26,6 +26,7 @@ return [
         'preview_expired' => 'Das Theme-Vorschau-Token ist ungültig oder abgelaufen.',
         'preview_invalid' => 'Das Vorschau-Theme erfüllt den Theme-API-v5-Vertrag nicht.',
         'provider_forbidden' => 'Themes dürfen keine PHP-Service-Provider registrieren.',
+        'pure_twig_required' => 'Alle Ansichtsvorlagen müssen die Twig (.twig)-Engine verwenden; PHP-Ansichtsdateien sind streng verboten.',
         'routes_forbidden' => 'Themes dürfen keine Routen registrieren.',
         'scaffold_encode_failed' => 'Das Theme-Manifest konnte nicht kodiert werden.',
         'scaffold_exists' => 'Unter :path existiert bereits ein Theme.',

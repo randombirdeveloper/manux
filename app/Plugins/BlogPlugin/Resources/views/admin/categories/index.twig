@@ -28,8 +28,8 @@
                                     <div class="flex items-center gap-2">
                                         <form action="{{ sanitize(route('admin.blog.categories.delete')) }}" method="POST" class="inline">
                                             {{ csrf_field()|raw }}
-                                            <input type="hidden" name="_method" value="DELETE" />
-                                            <input type="hidden" name="id" value="{{ cat.getId() }}" />
+                                            {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
+                                            {{ admin_field('hidden', 'id', {'value': cat.getId()}) }}
                                             <button type="submit" class="btn btn--danger btn--xs" data-confirm="{{ sanitize(__('blog.admin.confirm_delete')) }}">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
@@ -48,37 +48,17 @@
             <div class="admin-card__header">
                 <h2 class="admin-card__title">{{ sanitize(__('blog.admin.save')) }} {{ sanitize(__('blog.admin.categories')) }}</h2>
             </div>
+            {% set parentOptions = {'': __('blog.admin.none_parent')} %}
+            {% for c in categories %}
+                {% set parentOptions = parentOptions|merge({(c.getId() ~ ''): c.getName()}) %}
+            {% endfor %}
             <form action="{{ sanitize(route('admin.blog.categories.save')) }}" method="POST" class="p-4 space-y-4">
                 {{ csrf_field()|raw }}
-                <div>
-                    <label for="cat_name" class="admin-form-label">{{ sanitize(__('blog.admin.category_name')) }} *</label>
-                    <input type="text" name="name" id="cat_name" required class="admin-form-input" />
-                </div>
-
-                <div>
-                    <label for="cat_slug" class="admin-form-label">{{ sanitize(__('blog.admin.category_slug')) }}</label>
-                    <input type="text" name="slug" id="cat_slug" placeholder="{{ sanitize(__('blog.admin.auto_slug_placeholder')) }}" class="admin-form-input" />
-                </div>
-
-                <div>
-                    <label for="cat_parent" class="admin-form-label">{{ sanitize(__('blog.admin.parent_category')) }}</label>
-                    <select name="parent_id" id="cat_parent" class="admin-form-select">
-                        <option value="">{{ sanitize(__('blog.admin.none_parent')) }}</option>
-                        {% for c in categories %}
-                            <option value="{{ c.getId() }}">{{ sanitize(c.getName()) }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div>
-                    <label for="cat_color" class="admin-form-label">{{ sanitize(__('blog.admin.category_color')) }}</label>
-                    <input type="color" name="color" id="cat_color" value="#6366f1" class="admin-form-color" />
-                </div>
-
-                <div>
-                    <label for="cat_order" class="admin-form-label">{{ sanitize(__('blog.admin.display_order')) }}</label>
-                    <input type="number" name="display_order" id="cat_order" value="0" class="admin-form-input" />
-                </div>
+                {{ admin_field('text', 'name', {'id': 'cat_name', 'label': __('blog.admin.category_name'), 'required': true}) }}
+                {{ admin_field('text', 'slug', {'id': 'cat_slug', 'label': __('blog.admin.category_slug'), 'placeholder': __('blog.admin.auto_slug_placeholder')}) }}
+                {{ admin_field('select', 'parent_id', {'id': 'cat_parent', 'label': __('blog.admin.parent_category'), 'value': '', 'custom': false, 'options': parentOptions}) }}
+                {{ admin_field('color', 'color', {'id': 'cat_color', 'label': __('blog.admin.category_color'), 'value': '#6366f1'}) }}
+                {{ admin_field('number', 'display_order', {'id': 'cat_order', 'label': __('blog.admin.display_order'), 'value': 0}) }}
 
                 <button type="submit" class="btn btn--primary w-full justify-center">
                     <i class="fa-solid fa-save mr-2"></i> {{ sanitize(__('blog.admin.save')) }}

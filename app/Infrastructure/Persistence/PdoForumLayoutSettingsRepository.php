@@ -9,13 +9,12 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\ThemeCustomization;
 use App\Domain\Repositories\ForumLayoutRevisionRepositoryInterface;
-use App\Domain\Repositories\ForumLayoutSettingsRepositoryInterface as LegacyForumLayoutSettingsRepositoryInterface;
 use App\Domain\ValueObjects\ForumLayoutMode;
 use App\Exceptions\OptimisticLockException;
 use App\Modules\Experience\Domain\Repository\ForumLayoutSettingsRepositoryInterface;
 use App\Security\AuditLoggerInterface;
 
-class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryInterface, LegacyForumLayoutSettingsRepositoryInterface
+class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
     private ?AuditLoggerInterface $auditLogger;

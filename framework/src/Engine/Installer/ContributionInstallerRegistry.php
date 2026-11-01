@@ -55,18 +55,21 @@ final class ContributionInstallerRegistry
     {
         $ordered = $this->getOrderedInstallers();
 
-        foreach ($activeExtensionIds as $extensionId) {
-            foreach ($ordered as $definition) {
-                $key = $definition['key'];
-                $installer = $definition['installer'];
-
-                $getter = 'get' . ucfirst($key);
-                if (method_exists($aggregator, $getter)) {
-                    $all = $aggregator->$getter();
-                    $contributions = is_array($all) ? (array)($all[$extensionId] ?? []) : [];
-                    if (!empty($contributions)) {
-                        $installer->install($extensionId, $contributions);
-                    }
+        foreach ($ordered as $definition) {
+            $key = $definition['key'];
+            $installer = $definition['installer'];
+            $getter = 'get' . ucfirst($key);
+            if (!method_exists($aggregator, $getter)) {
+                continue;
+            }
+            $all = $aggregator->$getter();
+            if (!is_array($all)) {
+                continue;
+            }
+            foreach ($activeExtensionIds as $extensionId) {
+                $contributions = (array)($all[$extensionId] ?? []);
+                if (!empty($contributions)) {
+                    $installer->install($extensionId, $contributions);
                 }
             }
         }

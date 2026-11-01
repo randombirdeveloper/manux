@@ -148,6 +148,13 @@ import { handleKeyDown } from './spotlight/SpotlightKeyNavigator.js';
         e.preventDefault();
         openModal();
       });
+      if (trigger.tagName === 'INPUT') {
+        trigger.addEventListener('focus', (e) => {
+          e.preventDefault();
+          trigger.blur();
+          openModal();
+        });
+      }
     });
   };
 

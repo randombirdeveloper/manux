@@ -16,7 +16,7 @@ return [
         'none' => 'None',
         'copied' => 'Link copied to clipboard!',
         'copy_failed' => 'Failed to copy link.',
-        'app_name' => 'Manux Forum & Blog',
+        'app_name' => 'Manux',
         'anonymous_author' => 'Anonymous',
         'guest' => 'Guest',
         'pagination' => 'Pagination',

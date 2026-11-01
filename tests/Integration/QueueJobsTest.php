@@ -63,8 +63,16 @@ final class QueueJobsTest extends TestCase
         } else {
             $image = imagecreatetruecolor(2, 2);
             ob_start();
-            imagejpeg($image);
-            $imageContent = ob_get_clean();
+            try {
+                if (function_exists('imagejpeg')) {
+                    imagejpeg($image);
+                } else {
+                    imagepng($image);
+                }
+                $imageContent = ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
             imagedestroy($image);
         }
         self::assertIsString($imageContent);

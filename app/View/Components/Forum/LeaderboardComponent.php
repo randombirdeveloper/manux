@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Forum;
 
-use App\Application\Gamification\LeaderboardQueryService;
+use App\Modules\Engagement\Application\Service\LeaderboardQueryService;
 use App\View\Components\AbstractComponent;
 
 class LeaderboardComponent extends AbstractComponent

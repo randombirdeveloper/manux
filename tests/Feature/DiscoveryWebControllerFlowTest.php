@@ -79,7 +79,7 @@ final class DiscoveryWebControllerFlowTest extends TestCase
         $userRepo->method('find')->willReturn($fakeUser);
 
         $this->controller = new DiscoveryWebController($view, $this->feedService, $userRepo);
-        $this->tenantMiddleware = new TenantContextMiddleware(new TenantResolver());
+        $this->tenantMiddleware = new TenantContextMiddleware(new TenantResolver(), $userRepo);
     }
 
     public function testAuthenticatedNormalRequestReturnsHttp200(): void

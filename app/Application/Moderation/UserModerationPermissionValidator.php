@@ -7,9 +7,9 @@ namespace App\Application\Moderation;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\RoleRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Domain\Enums\SystemCapability;
 
 final class UserModerationPermissionValidator

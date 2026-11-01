@@ -11,17 +11,17 @@ final class StyleRegistry
         return [
         'fontawesome' => [
             'type' => 'css',
-            'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-            'attributes' => ['crossorigin' => 'anonymous', 'referrerpolicy' => 'no-referrer'],
+            'src' => '/assets/vendor/fontawesome/css/all.min.css',
+            'attributes' => [],
         ],
         'sweetalert2' => [
             'type' => 'css',
-            'src' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css',
+            'src' => '/assets/vendor/sweetalert2/sweetalert2.min.css',
             'attributes' => [],
         ],
         'sweetalert2_js' => [
             'type' => 'js',
-            'src' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
+            'src' => '/assets/vendor/sweetalert2/sweetalert2.min.js',
             'attributes' => ['defer' => 'defer'],
             'in_footer' => false,
         ],
@@ -33,17 +33,17 @@ final class StyleRegistry
         ],
         'outfit' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
+            'src' => '/assets/vendor/fonts/outfit.css',
             'attributes' => [],
         ],
         'inter' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
+            'src' => '/assets/vendor/fonts/outfit.css',
             'attributes' => [],
         ],
         'theme_fonts' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
+            'src' => '/assets/vendor/fonts/outfit.css',
             'attributes' => [],
         ],
         'roboto' => [
@@ -63,14 +63,14 @@ final class StyleRegistry
         ],
         'htmx' => [
             'type' => 'js',
-            'src' => 'https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js',
+            'src' => '/assets/vendor/htmx/htmx.min.js',
             'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true'],
             'in_footer' => false,
         ],
         'htmx_ext_head_support' => [
             'type' => 'js',
-            'src' => 'https://cdn.jsdelivr.net/npm/htmx-ext-head-support@2.0.5/head-support.js',
-            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true', 'integrity' => 'sha384-alEpTwaoXBHw9xh1d3fDZ4lNnOqQYkcIaRQTSQXgSZnAhcnj1H4F27lOZ1Eci1Sp', 'crossorigin' => 'anonymous'],
+            'src' => '/assets/vendor/htmx/head-support.js',
+            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true', 'integrity' => 'sha384-cvMqHzjCJsOHgGuyB3sWXaUSv/Krm0BdzjuI1rtkjCbL1l1oHJx+cHyVRJhyuEz0', 'crossorigin' => 'anonymous'],
             'in_footer' => false,
         ],
         'asset_manager_js' => [
@@ -105,7 +105,7 @@ final class StyleRegistry
         'theme_mobile_bar_js' => [
             'type' => 'js',
             'src' => 'theme_asset:js/mobile-bottom-bar.js',
-            'attributes' => ['defer' => 'defer'],
+            'attributes' => ['type' => 'module', 'defer' => 'defer'],
             'in_footer' => true,
         ],
         'theme_code_highlight_js' => [

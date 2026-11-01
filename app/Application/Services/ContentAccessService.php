@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Application\Services;
 
 use App\Application\Contracts\ContentAccessConstraintInterface;
-use App\Domain\Entities\ThreadAdultContent;
 use App\Domain\Entities\User;
+use App\Domain\Enums\RestrictionReason;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use DateTime;
 use Throwable;
 
@@ -46,20 +46,20 @@ final class ContentAccessService implements ContentAccessConstraintInterface
 
         $isGuardActive = (bool)\App\Events\Hook::applyFilters('content_access.guard_active', false, ['thread_id' => $threadId]);
         if (!$isGuardActive) {
-            return 'plugin_disabled';
+            return RestrictionReason::PLUGIN_DISABLED->value;
         }
 
         if ($userId <= 0) {
-            return 'guest';
+            return RestrictionReason::GUEST->value;
         }
 
         $user = $this->users->find($userId);
         if (!$user instanceof User) {
-            return 'guest';
+            return RestrictionReason::GUEST->value;
         }
 
         if ($user->birthday === null || trim($user->birthday) === '') {
-            return 'birthday_missing';
+            return RestrictionReason::BIRTHDAY_MISSING->value;
         }
 
         try {
@@ -67,15 +67,15 @@ final class ContentAccessService implements ContentAccessConstraintInterface
             $today = new DateTime('today');
 
             if ($birthDate > $today) {
-                return 'invalid_birthday';
+                return RestrictionReason::INVALID_BIRTHDAY->value;
             }
 
             $age = $today->diff($birthDate)->y;
             if ($age < 18) {
-                return 'underage';
+                return RestrictionReason::UNDERAGE->value;
             }
         } catch (Throwable) {
-            return 'invalid_birthday';
+            return RestrictionReason::INVALID_BIRTHDAY->value;
         }
 
         return null;
@@ -91,7 +91,7 @@ final class ContentAccessService implements ContentAccessConstraintInterface
             return $excerpt;
         }
 
-        return function_exists('__') ? __('adult_content.content_hidden') : 'Adult content (+18)';
+        return __('adult_content.content_hidden');
     }
 
     public function markThreadAdult(int $threadId, bool $isAdult, ?int $markedBy = null): void

@@ -9,16 +9,13 @@ use App\Core\Features\FeatureRegistry;
 final class TranslationSourceRegistry
 {
     private static ?self $defaultInstance = null;
-
     private array $catalogs = [];
-
     private array $provenance = [];
-
     private array $pendingSources = [];
-
+    private array $resolvedSources = [];
     private bool $loaded = false;
-
     private bool $hasExtensionSources = false;
+    private int $version = 0;
 
     public static function getDefaultInstance(): self
     {
@@ -32,6 +29,11 @@ final class TranslationSourceRegistry
     public static function setDefaultInstance(?self $instance): void
     {
         self::$defaultInstance = $instance;
+    }
+
+    public function getVersion(): int
+    {
+        return $this->version;
     }
 
     public function ensureLoaded(): void
@@ -62,10 +64,15 @@ final class TranslationSourceRegistry
 
         if ($path !== null && $path !== '') {
             $dedupKey = $featureId . ':' . $path;
+            if (isset($this->resolvedSources[$locale][$group][$dedupKey]) || isset($this->pendingSources[$locale][$group][$dedupKey])) {
+                return;
+            }
+            $this->version++;
             $this->pendingSources[$locale][$group][$dedupKey] = $source;
             return;
         }
 
+        $this->version++;
         $this->resolveGroupSources($locale, $group);
         $data = $source->getData();
 
@@ -105,15 +112,18 @@ final class TranslationSourceRegistry
 
     public function reset(): void
     {
+        $this->version++;
         $this->catalogs = [];
         $this->provenance = [];
         $this->pendingSources = [];
+        $this->resolvedSources = [];
         $this->loaded = false;
         $this->hasExtensionSources = false;
     }
 
     public function unregisterFeature(string $featureId): void
     {
+        $this->version++;
         foreach ($this->pendingSources as $locale => $groups) {
             foreach ($groups as $group => $sources) {
                 foreach ($sources as $dedupKey => $source) {
@@ -123,6 +133,15 @@ final class TranslationSourceRegistry
                 }
                 if (empty($this->pendingSources[$locale][$group])) {
                     unset($this->pendingSources[$locale][$group]);
+                }
+            }
+        }
+        foreach ($this->resolvedSources as $locale => $groups) {
+            foreach ($groups as $group => $keys) {
+                foreach (array_keys($keys) as $dedupKey) {
+                    if (str_starts_with((string)$dedupKey, $featureId . ':')) {
+                        unset($this->resolvedSources[$locale][$group][$dedupKey]);
+                    }
                 }
             }
         }
@@ -156,7 +175,8 @@ final class TranslationSourceRegistry
             $this->catalogs[$locale][$group] = [];
         }
 
-        foreach ($sources as $source) {
+        foreach ($sources as $dedupKey => $source) {
+            $this->resolvedSources[$locale][$group][$dedupKey] = true;
             $data = $source->getData();
             $this->mergeData($locale, $group, $source->getFeatureId(), $data, $this->catalogs[$locale][$group], '');
         }
@@ -192,15 +212,24 @@ final class TranslationSourceRegistry
         }
     }
 
-    private function loadFromFeatures(): void
+    public function markExtensionManaged(): void
+    {
+        $this->hasExtensionSources = true;
+    }
+
+    public function loadFromFeatures(string $onlyExtension = ''): void
     {
         $this->loadSharedTranslations();
 
         $registry = FeatureRegistry::getDefaultInstance();
         $manifests = $registry->getManifests();
 
-        foreach ($manifests as $manifest) {
-            $provider = $registry->getProvider($manifest->getId());
+        $ids = $onlyExtension !== ''
+            ? ($registry->hasManifest($onlyExtension) ? [$onlyExtension] : [])
+            : array_map(static fn ($m) => $m->getId(), $manifests);
+
+        foreach ($ids as $id) {
+            $provider = $registry->getProvider($id);
             if ($provider instanceof \Framework\Contracts\Extension\TranslationContributorInterface || method_exists($provider, 'translations')) {
                 foreach ($provider->translations() as $translation) {
                     if ($translation instanceof TranslationSource) {
@@ -229,25 +258,15 @@ final class TranslationSourceRegistry
         }
     }
 
+    public static function discoverDirectorySources(string $featureId, string $baseLangDir): array
+    {
+        return TranslationSource::discoverDirectory($featureId, $baseLangDir);
+    }
+
     private function loadSharedTranslations(): void
     {
-        $sharedDir = \App\Core\Path::app('Shared/Resources/lang');
-        if (!is_dir($sharedDir)) {
-            return;
-        }
-
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $localeDir = $sharedDir . '/' . $locale;
-            if (!is_dir($localeDir)) {
-                continue;
-            }
-
-            $files = glob($localeDir . '/*.php') ?: [];
-            foreach ($files as $file) {
-                $group = pathinfo($file, PATHINFO_FILENAME);
-                $this->registerSource(new TranslationSource('shared', $locale, $group, [], $file));
-            }
+        foreach (self::discoverDirectorySources('shared', \App\Core\Path::app('Shared/Resources/lang')) as $source) {
+            $this->registerSource($source);
         }
     }
 }

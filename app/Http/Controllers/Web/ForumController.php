@@ -58,6 +58,26 @@ class ForumController
         $isHtmx = (bool)$request->getAttribute('is_htmx', false)
             || strtolower($request->getHeaderLine('HX-Request')) === 'true';
 
+        $isEligibleGuest = !$isHistoryRestore && !$isHtmx && !$isBoosted && $page === 1;
+        $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : 0;
+        $cacheKey = null;
+
+        if ($isEligibleGuest && $currentUserId === 0) {
+            $locale = function_exists('current_locale') ? (string)current_locale() : 'tr';
+            $theme = function_exists('app') && app()->has(\App\View\ThemeManager::class) ? app(\App\View\ThemeManager::class)->getActiveTheme() : 'default';
+            $cacheKey = 'page:home:v2:' . $locale . ':' . $theme . ':' . ($isCategories ? 'categories' : 'home');
+            if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+                try {
+                    $cached = app(\App\Cache\HybridCacheManager::class)->get($cacheKey);
+                    if (is_string($cached) && $cached !== '') {
+                        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $cached);
+                    }
+                } catch (\Throwable $e) {
+                    $cached = null;
+                }
+            }
+        }
+
         if (!$isCategories && !$isHistoryRestore && $isHtmx && !$isBoosted) {
             $html = $this->view->render('threads/page', [
                 'threads' => $threads,
@@ -88,6 +108,13 @@ class ForumController
             $contextData['title'] = (string)__('theme.sidebar_nav.categories');
         }
         $html = $this->renderer->renderPageType($pageType, $contextData);
+        if ($cacheKey !== null && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+            try {
+                app(\App\Cache\HybridCacheManager::class)->set($cacheKey, $html, 60, ['threads', 'categories', 'page_layouts', 'page_home']);
+            } catch (\Throwable $e) {
+                $cacheKey = null;
+            }
+        }
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

@@ -11,6 +11,7 @@ use App\Core\Config;
 use App\Database\Connection;
 use App\Database\DatabaseInspectionService;
 use App\Database\Query\QueryBuilder;
+use App\Domain\Enums\DatabaseDriver;
 use App\I18n\Translator;
 use Throwable;
 
@@ -55,35 +56,36 @@ final class DbImportSqliteCommand implements CommandInterface
         }
 
         if (empty($sourcePath)) {
-            $this->printError("[HATA] --source parametresi zorunludur. (Örn: --source=/path/to/database.sqlite)");
+            $this->printError('[HATA] --source parametresi zorunludur. (Örn: --source=/path/to/database.sqlite)');
             return 1;
         }
 
         if (!is_file($sourcePath) || !is_readable($sourcePath)) {
-            $this->printError("[HATA] Kaynak SQLite dosyası bulunamadı veya okunamıyor: " . $sourcePath);
+            $this->printError('[HATA] Kaynak SQLite dosyası bulunamadı veya okunamıyor: ' . $sourcePath);
             return 1;
         }
 
         if ($targetDriver === null) {
-            $targetDriver = strtolower((string)Config::get('database.default', 'mariadb'));
+            $targetDriver = strtolower((string)Config::get('database.default', DatabaseDriver::MARIADB->value));
         }
 
-        if (!in_array($targetDriver, ['mariadb', 'mysql'], true)) {
+        $targetDriverEnum = DatabaseDriver::tryFromValue($targetDriver);
+        if ($targetDriverEnum === null || !$targetDriverEnum->isMariaDbFamily()) {
             $this->printError("[HATA] Hedef sürücü 'mariadb' veya 'mysql' olmalıdır. Verilen: " . $targetDriver);
             return 1;
         }
 
         try {
-            $this->printLine("===============================================================================");
-            $this->printLine("                 SQLITE VERİ AKTARIM ARACI (db:import-sqlite)                  ");
-            $this->printLine("===============================================================================");
-            $modeText = $isExecute ? "YAZMA (EXECUTE)" : "YALNIZ İNCELEME (DRY-RUN)";
-            $this->printLine("Mod: " . $modeText);
-            $this->printLine("Kaynak (Salt Okunur): " . $sourcePath);
-            $this->printLine("Hedef Sürücü: " . $targetDriver . "\n");
+            $this->printLine('===============================================================================');
+            $this->printLine('                 SQLITE VERİ AKTARIM ARACI (db:import-sqlite)                  ');
+            $this->printLine('===============================================================================');
+            $modeText = $isExecute ? 'YAZMA (EXECUTE)' : 'YALNIZ İNCELEME (DRY-RUN)';
+            $this->printLine('Mod: ' . $modeText);
+            $this->printLine('Kaynak (Salt Okunur): ' . $sourcePath);
+            $this->printLine('Hedef Sürücü: ' . $targetDriver . "\n");
 
             $sourceConnection = new Connection([
-                'driver' => 'sqlite',
+                'driver' => DatabaseDriver::SQLITE->value,
                 'database' => $sourcePath,
             ]);
             $sourceInspection = new DatabaseInspectionService($sourceConnection);
@@ -125,7 +127,7 @@ final class DbImportSqliteCommand implements CommandInterface
             if ($targetHasData) {
                 if ($isExecute) {
                     $this->printError("[HATA] Hedef veritabanı dolu! '{$fullTable}' tablosunda {$fullCount} kayıt tespit edildi.");
-                    $this->printError("       Güvenlik nedeniyle dolu hedefe aktarım desteklenmez. Lütfen boş bir hedef veritabanı kullanınız.");
+                    $this->printError('       Güvenlik nedeniyle dolu hedefe aktarım desteklenmez. Lütfen boş bir hedef veritabanı kullanınız.');
                     return 1;
                 }
                 $this->printLine("[UYARI] Hedef veritabanı dolu ('{$fullTable}' tablosunda {$fullCount} kayıt). Aktarım için boş hedef gereklidir.\n");
@@ -141,7 +143,7 @@ final class DbImportSqliteCommand implements CommandInterface
             }
 
             foreach ($sourceTables as $t) {
-                if ($t === 'migrations' || str_starts_with($t, 'sqlite_')) {
+                if ($t === 'migrations') {
                     continue;
                 }
                 if (in_array($t, $targetTables, true) && !in_array($t, $tablesToMigrate, true)) {
@@ -149,7 +151,7 @@ final class DbImportSqliteCommand implements CommandInterface
                 }
             }
 
-            $this->printLine("Aktarılacak Tablo Sayısı: " . count($tablesToMigrate) . "\n");
+            $this->printLine('Aktarılacak Tablo Sayısı: ' . count($tablesToMigrate) . "\n");
 
             $sourceBuilder = new QueryBuilder($sourceConnection);
             $previewData = [];
@@ -171,29 +173,29 @@ final class DbImportSqliteCommand implements CommandInterface
                 $totalSourceRows += $sourceCount;
             }
 
-            $this->printLine(sprintf("%-30s | %-12s | %-15s | %-15s", "Tablo Adı", "Kayıt Sayısı", "Kaynak Sütun", "Hedef Sütun"));
-            $this->printLine(str_repeat("-", 80));
+            $this->printLine(sprintf('%-30s | %-12s | %-15s | %-15s', 'Tablo Adı', 'Kayıt Sayısı', 'Kaynak Sütun', 'Hedef Sütun'));
+            $this->printLine(str_repeat('-', 80));
             foreach ($previewData as $table => $info) {
                 $this->printLine(sprintf(
-                    "%-30s | %-12d | %-15d | %-15d",
+                    '%-30s | %-12d | %-15d | %-15d',
                     $table,
                     $info['count'],
                     $info['source_cols'],
                     $info['target_cols']
                 ));
             }
-            $this->printLine(str_repeat("-", 80));
+            $this->printLine(str_repeat('-', 80));
             $this->printLine("Toplam Aktarılacak Kayıt Sayısı: {$totalSourceRows}\n");
 
             if (!$isExecute) {
-                $this->printLine("BİLGİ: İnceleme başarıyla tamamlandı. Hedefte hiçbir değişiklik yapılmadı.");
+                $this->printLine('BİLGİ: İnceleme başarıyla tamamlandı. Hedefte hiçbir değişiklik yapılmadı.');
                 $this->printLine("       Verileri aktarmak için komutu '--execute' bayrağıyla tekrar çalıştırınız:");
                 $this->printLine("       php bin/console db:import-sqlite --source={$sourcePath} --target={$targetDriver} --execute");
-                $this->printLine("===============================================================================");
+                $this->printLine('===============================================================================');
                 return 0;
             }
 
-            $this->printLine("Aktarım başlatılıyor...");
+            $this->printLine('Aktarım başlatılıyor...');
             $targetInspection->setForeignKeyChecks(false);
 
             $migrator = new SqliteTableMigrator();
@@ -228,13 +230,13 @@ final class DbImportSqliteCommand implements CommandInterface
 
             $this->printLine("\n===============================================================================");
             $this->printLine("TEBRİKLER: SQLite veritabanı başarıyla {$targetDriver} hedefine aktarıldı ve doğrulandı!");
-            $this->printLine("Toplam Aktarılan Tablo: " . count($tablesToMigrate));
-            $this->printLine("Toplam Aktarılan Kayıt: " . array_sum($migratedCounts));
-            $this->printLine("===============================================================================");
+            $this->printLine('Toplam Aktarılan Tablo: ' . count($tablesToMigrate));
+            $this->printLine('Toplam Aktarılan Kayıt: ' . array_sum($migratedCounts));
+            $this->printLine('===============================================================================');
 
             return 0;
         } catch (Throwable $e) {
-            $this->printError("[KRİTİK HATA] SQLite aktarımı kesildi: " . $e->getMessage());
+            $this->printError('[KRİTİK HATA] SQLite aktarımı kesildi: ' . $e->getMessage());
             return 1;
         }
     }

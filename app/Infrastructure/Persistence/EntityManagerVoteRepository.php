@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Vote;
-use App\Domain\Repositories\VoteRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 
 class EntityManagerVoteRepository implements VoteRepositoryInterface
 {

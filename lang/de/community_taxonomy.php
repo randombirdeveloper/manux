@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-return require dirname(__DIR__) . '/en/community_taxonomy.php';
+return \App\Core\FileLoader::load(\App\Core\Path::lang('tr/community_taxonomy.php'));

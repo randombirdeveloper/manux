@@ -7,7 +7,6 @@ namespace App\Console\Commands;
 use App\Console\CommandInterface;
 use App\Core\Routing\Export\OpenApiExporter;
 use App\Core\Routing\RouteCatalog;
-use App\Infrastructure\Documentation\OpenApiGenerator;
 use App\I18n\Translator;
 
 class GenerateApiDocsCommand implements CommandInterface
@@ -26,8 +25,9 @@ class GenerateApiDocsCommand implements CommandInterface
     {
         $registry = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
         $targetFile = \App\Core\Path::base('docs/openapi.yaml');
-        $generator = new OpenApiGenerator(new Translator('en'));
-        $contents = $generator->generate($registry);
+        $translator = new Translator('en');
+        $exporter = new OpenApiExporter($translator->trans('api.documentation.title', [], 'en'), '3.0.0');
+        $contents = $exporter->toYaml(RouteCatalog::fromRegistry($registry));
         $written = file_put_contents($targetFile, $contents);
 
         $jsonFile = \App\Core\Path::public('openapi.json');

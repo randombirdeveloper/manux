@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Gamification\BadgeEngine;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;

@@ -172,11 +172,11 @@ class CategoryDataProvider implements DataProviderInterface
                 return ['threads' => $t, 'posts' => $p];
             };
 
-            $thRepo = function_exists('app') && app()->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)
-                ? app(\App\Domain\Repositories\ThreadRepositoryInterface::class)
+            $thRepo = function_exists('app') && app()->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
+                ? app(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
                 : null;
-            $uRepo = function_exists('app') && app()->has(\App\Domain\Repositories\UserRepositoryInterface::class)
-                ? app(\App\Domain\Repositories\UserRepositoryInterface::class)
+            $uRepo = function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
+                ? app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
                 : null;
 
             foreach ($categories as $cat) {

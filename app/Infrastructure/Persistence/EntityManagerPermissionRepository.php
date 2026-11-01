@@ -7,7 +7,7 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Permission;
 use App\Domain\Entities\RolePermission;
-use App\Domain\Repositories\PermissionRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\PermissionRepositoryInterface;
 
 class EntityManagerPermissionRepository implements PermissionRepositoryInterface
 {

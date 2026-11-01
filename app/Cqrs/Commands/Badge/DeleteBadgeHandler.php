@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Commands\Badge;
 
 use App\Cqrs\CommandHandlerInterface;
-use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 use App\Exceptions\NotFoundException;
 
 class DeleteBadgeHandler implements CommandHandlerInterface

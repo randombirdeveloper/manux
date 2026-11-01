@@ -16,7 +16,7 @@
 {% set coverImage = card.getCoverImagePath() %}
 {% set hasCustomBanner = card.hasCustomBanner() %}
 {% set previewPosters = card.getPreviewPosters() %}
-{% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
+{% set loginUrl = (loginUrl ?? (true ? route('login') : '/login')) %}
 <div class="media-discovery-card" data-list-kind="{{ sanitize(kindValue) }}" data-list-id="{{ card.getId() }}">
     <div class="media-card-cover-wrap {{ (not hasCustomBanner and (previewPosters is not empty)) ? 'media-card-cover-wrap--collage' : '' }}">
         <a href="{{ sanitize(card.getDetailUrl()) }}" class="media-card-cover-link" aria-label="{{ sanitize(card.getTitle()) }}">

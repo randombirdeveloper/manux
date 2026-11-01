@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\ThreadPrefix;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\ThreadPrefix;
-use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;

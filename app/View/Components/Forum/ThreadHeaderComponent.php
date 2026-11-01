@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\View\Components\Forum;
 
 use App\Core\UploadPathConfig;
-use App\View\AvatarIdentityResolver;
 use App\View\Components\AbstractComponent;
 
 final class ThreadHeaderComponent extends AbstractComponent
@@ -162,20 +161,14 @@ final class ThreadHeaderComponent extends AbstractComponent
 
     private function renderAuthorAvatar(string $authorName, string $avatarUrl, int $authorId): string
     {
-        if (function_exists('render_partial')) {
-            return render_partial('avatar', [
-                'username' => $authorName,
-                'avatarUrl' => $avatarUrl,
-                'userId' => $authorId,
-                'size' => 28,
-                'loading' => 'eager',
-                'class' => 'thread-header-author-avatar-wrap',
-            ]);
-        }
-
-        $initials = AvatarIdentityResolver::resolveInitials($authorName);
-        $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($authorName, $authorId);
-        return "<div class='user-avatar-wrap thread-header-author-avatar-wrap' data-avatar-size='28' data-user-avatar><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
+        return render_partial('avatar', [
+            'username' => $authorName,
+            'avatarUrl' => $avatarUrl,
+            'userId' => $authorId,
+            'size' => 28,
+            'loading' => 'eager',
+            'class' => 'thread-header-author-avatar-wrap',
+        ]);
     }
 
     private function resolveSubscribed(array $slots, int $currentUserId, int $threadId): bool

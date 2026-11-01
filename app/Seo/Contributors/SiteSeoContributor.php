@@ -26,7 +26,7 @@ final class SiteSeoContributor implements SeoMetadataContributorInterface
 
     public function contribute(SeoPageContext $context, SeoMetadata $metadata): void
     {
-        $siteName = (string)Config::get('app.name', 'Manux Forum');
+        $siteName = (string)Config::get('app.name', 'Manux');
 
         if ($metadata->ogSiteName === null) {
             $metadata->ogSiteName = $siteName;

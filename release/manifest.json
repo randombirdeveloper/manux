@@ -1,6 +1,6 @@
 {
     "$schema": "./schema/release-manifest.schema.json",
-    "name": "Manux Enterprise Forum Framework",
+    "name": "Manux",
     "version": "3.0.0",
     "releaseChannel": "stable",
     "extensionContractVersion": "4.0",

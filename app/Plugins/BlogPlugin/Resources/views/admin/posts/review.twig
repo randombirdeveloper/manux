@@ -43,15 +43,10 @@
             <div class="p-4 space-y-4">
                 <form action="{{ sanitize(route('admin.blog.review.approve')) }}" method="POST" class="space-y-3">
                     {{ csrf_field()|raw }}
-                    <input type="hidden" name="post_id" value="{{ post.getId() }}" />
-                    <input type="hidden" name="revision_id" value="{{ pendingRevision.getId() }}" />
-                    <div class="flex items-center space-x-2">
-                        <input type="hidden" name="is_ai_generated" value="0" />
-                        <label class="inline-flex items-center text-xs cursor-pointer">
-                            <input type="checkbox" name="is_ai_generated" value="1" {{ pendingRevision.isAiGenerated() ? 'checked' : '' }} class="mr-2 rounded" />
-                            <span>{{ sanitize(__('blog.admin.is_ai_generated')) }}</span>
-                        </label>
-                    </div>
+                    {{ admin_field('hidden', 'post_id', {'value': post.getId()}) }}
+                    {{ admin_field('hidden', 'revision_id', {'value': pendingRevision.getId()}) }}
+                    {{ admin_field('hidden', 'is_ai_generated', {'value': '0'}) }}
+                    {{ admin_field('checkbox', 'is_ai_generated', {'label': __('blog.admin.is_ai_generated'), 'checked': pendingRevision.isAiGenerated() ? true : false}) }}
                     <button type="submit" class="btn btn--success w-full justify-center" data-confirm="{{ sanitize(__('blog.admin.approve')) }}?">
                         <i class="fa-solid fa-check mr-2"></i> {{ sanitize(__('blog.admin.approve')) }}
                     </button>
@@ -59,12 +54,9 @@
 
                 <form action="{{ sanitize(route('admin.blog.review.reject')) }}" method="POST" class="space-y-3">
                     {{ csrf_field()|raw }}
-                    <input type="hidden" name="post_id" value="{{ post.getId() }}" />
-                    <input type="hidden" name="revision_id" value="{{ pendingRevision.getId() }}" />
-                    <div>
-                        <label for="feedback_note" class="admin-form-label">{{ sanitize(__('blog.admin.feedback_note')) }}</label>
-                        <textarea name="feedback_note" id="feedback_note" rows="3" required class="admin-form-textarea" placeholder="{{ sanitize(__('blog.admin.feedback_note')) }}..."></textarea>
-                    </div>
+                    {{ admin_field('hidden', 'post_id', {'value': post.getId()}) }}
+                    {{ admin_field('hidden', 'revision_id', {'value': pendingRevision.getId()}) }}
+                    {{ admin_field('textarea', 'feedback_note', {'id': 'feedback_note', 'label': __('blog.admin.feedback_note'), 'placeholder': __('blog.admin.feedback_note') ~ '...', 'rows': 3, 'required': true}) }}
                     <button type="submit" class="btn btn--danger w-full justify-center">
                         <i class="fa-solid fa-xmark mr-2"></i> {{ sanitize(__('blog.admin.reject')) }}
                     </button>

@@ -47,7 +47,19 @@ class OutboxProcessor
             $eventType
         );
 
+        $eventIdsByTenant = [];
+        foreach ($messages as $msg) {
+            if ($msg instanceof OutboxMessage && $msg->event_id !== null && $msg->event_id !== '') {
+                $eventIdsByTenant[(string)$msg->tenant_id][] = (string)$msg->event_id;
+            }
+        }
+        $ackedByTenant = [];
+        foreach ($eventIdsByTenant as $tKey => $eIds) {
+            $ackedByTenant[(string)$tKey] = $this->outbox->getAckedConsumersForEvents((string)$tKey, $eIds);
+        }
+
         $processedCount = 0;
+        $completedClaims = [];
 
         foreach ($messages as $msg) {
             if (!$msg instanceof OutboxMessage || $msg->id === null) {
@@ -56,8 +68,8 @@ class OutboxProcessor
 
             try {
                 $envelope = $this->parseEnvelope($msg);
-                $this->dispatchEnvelope($envelope, (string)$msg->claim_token);
-                $this->outbox->complete((int)$msg->id, (string)$msg->claim_token);
+                $this->dispatchEnvelope($envelope, $ackedByTenant);
+                $completedClaims[(int)$msg->id] = (string)$msg->claim_token;
                 $processedCount++;
             } catch (Throwable $e) {
                 $attempts = (int)$msg->attempts;
@@ -72,6 +84,10 @@ class OutboxProcessor
                     $retryDelay
                 );
             }
+        }
+
+        if ($completedClaims !== []) {
+            $this->outbox->completeBatch($completedClaims);
         }
 
         return $processedCount;
@@ -100,21 +116,25 @@ class OutboxProcessor
         );
     }
 
-    private function dispatchEnvelope(EventEnvelope $envelope, string $claimToken): void
+    private function dispatchEnvelope(EventEnvelope $envelope, array &$ackedByTenant): void
     {
         $eventInstance = $this->eventRegistry->createEventInstance($envelope);
+        $tKey = $envelope->tenantKey;
+        $eId = $envelope->eventId;
 
         if ($eventInstance !== null) {
             $consumerKey = get_class($eventInstance);
-            if (!$this->outbox->isConsumerAcked($envelope->tenantKey, $envelope->eventId, $consumerKey)) {
+            if (empty($ackedByTenant[$tKey][$eId][$consumerKey])) {
                 $this->eventDispatcher->dispatch($eventInstance);
-                $this->outbox->recordConsumerAck($envelope->tenantKey, $envelope->eventId, $consumerKey);
+                $this->outbox->recordConsumerAck($tKey, $eId, $consumerKey);
+                $ackedByTenant[$tKey][$eId][$consumerKey] = true;
             }
         } elseif (class_exists(\App\Events\Hook::class)) {
             $hookKey = 'hook_' . $envelope->eventType;
-            if (!$this->outbox->isConsumerAcked($envelope->tenantKey, $envelope->eventId, $hookKey)) {
+            if (empty($ackedByTenant[$tKey][$eId][$hookKey])) {
                 \App\Events\Hook::doAction($envelope->eventType, $envelope->payload);
-                $this->outbox->recordConsumerAck($envelope->tenantKey, $envelope->eventId, $hookKey);
+                $this->outbox->recordConsumerAck($tKey, $eId, $hookKey);
+                $ackedByTenant[$tKey][$eId][$hookKey] = true;
             }
         }
     }

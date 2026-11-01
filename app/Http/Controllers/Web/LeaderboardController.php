@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Gamification\LeaderboardQueryService;
+use App\Modules\Engagement\Application\Service\LeaderboardQueryService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;

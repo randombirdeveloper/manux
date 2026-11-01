@@ -16,7 +16,7 @@ return [
         'none' => 'Keine',
         'copied' => 'Link in die Zwischenablage kopiert!',
         'copy_failed' => 'Link konnte nicht kopiert werden.',
-        'app_name' => 'Manux Forum & Blog',
+        'app_name' => 'Manux',
         'anonymous_author' => 'Anonym',
         'guest' => 'Gast',
         'pagination' => 'Seitennummerierung',

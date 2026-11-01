@@ -261,13 +261,14 @@ class AdminPluginController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.plugins.installed_plugins'), $total, 'fa-puzzle-piece', 'brand')
             ->addStatCard($this->trans('admin.modules.plugins.active_plugins'), $active, 'fa-circle-check', 'emerald')
             ->addStatCard($this->trans('admin.modules.plugins.disabled_plugins'), $disabled, 'fa-circle-pause', 'amber')
-            ->addColumn('name', $this->trans('admin.modules.plugins.name'), static fn ($val): string => "<div class='flex items-center gap-2.5'><span class='w-7 h-7 rounded-lg bg-brand-600/15 text-brand-500 flex items-center justify-center text-xs'><i class='fa-solid fa-puzzle-piece'></i></span><span class='text-white font-bold'>" . sanitize((string)$val) . "</span></div>")
-            ->addColumn('version', $this->trans('admin.modules.plugins.version'), static fn ($val): string => "<span class='font-mono text-xs text-dark-muted bg-dark-bg px-2 py-0.5 rounded border border-dark-border'>" . sanitize('v' . $val) . "</span>")
-            ->addColumn('author', $this->trans('admin.modules.plugins.author'), static fn ($val): string => "<span class='text-dark-muted'>" . sanitize((string)$val) . "</span>")
-            ->addColumn('status', $this->trans('admin.common.status'), static fn ($val): string => $val === 'active' ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$activeBadge}</span>" : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 uppercase'>{$disabledBadge}</span>", 'center')
+            ->addColumn('name', $this->trans('admin.modules.plugins.name'), static fn ($val): string => trim(\App\Core\FileLoader::capture('theme.default.admin.plugin_table_cells', ['cellMode' => 'name', 'value' => sanitize((string)$val)])))
+            ->addColumn('version', $this->trans('admin.modules.plugins.version'), static fn ($val): string => trim(\App\Core\FileLoader::capture('theme.default.admin.plugin_table_cells', ['cellMode' => 'version', 'value' => sanitize('v' . $val)])))
+            ->addColumn('author', $this->trans('admin.modules.plugins.author'), static fn ($val): string => trim(\App\Core\FileLoader::capture('theme.default.admin.plugin_table_cells', ['cellMode' => 'author', 'value' => sanitize((string)$val)])))
+            ->addColumn('status', $this->trans('admin.common.status'), static fn ($val): string => trim(\App\Core\FileLoader::capture('theme.default.admin.plugin_table_cells', ['cellMode' => 'status', 'isActive' => $val === 'active', 'badgeLabel' => $val === 'active' ? $activeBadge : $disabledBadge])), 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($enableLabel, $disableLabel, $settingsLabel, $uninstallLabel, $confirmUninstall): string {
-                $toggleText = $row['status'] === 'active' ? $disableLabel : $enableLabel;
-                $toggleColor = $row['status'] === 'active' ? 'bg-rose-600/20 text-rose-400 hover:bg-rose-600' : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600';
+                $isActive = $row['status'] === 'active';
+                $toggleText = $isActive ? $disableLabel : $enableLabel;
+                $toggleColor = $isActive ? 'bg-rose-600/20 text-rose-400 hover:bg-rose-600' : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600';
                 $pluginId = urlencode((string)$row['id']);
                 $settingsRoute = (string)($row['settings_route'] ?? '');
                 $editUrl = $settingsRoute !== ''
@@ -275,8 +276,12 @@ class AdminPluginController extends AbstractAdminController
                     : route('admin.plugins.edit', ['id' => $pluginId]);
                 $toggleUrl = route('admin.plugins.toggle', ['id' => $pluginId]);
                 $uninstallUrl = route('admin.plugins.uninstall', ['id' => $pluginId]);
-                $settingsLink = $row['status'] === 'active' ? "<a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$settingsLabel}</a>" : "";
-                return "<div class='flex items-center justify-end gap-2'>{$settingsLink}<form action='{$toggleUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold {$toggleColor} hover:text-white transition-all'>{$toggleText}</button></form><form action='{$uninstallUrl}' method='POST' class='inline' data-confirm='{$confirmUninstall}' " . confirmation_dataset($uninstallUrl, 'DELETE') . ">" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$uninstallLabel}</button></form></div>";
+                return trim(\App\Core\FileLoader::capture('theme.default.admin.plugin_table_cells', [
+                    'cellMode' => 'actions', 'isActive' => $isActive, 'editUrl' => $editUrl, 'settingsLabel' => $settingsLabel,
+                    'toggleUrl' => $toggleUrl, 'toggleColor' => $toggleColor, 'toggleText' => $toggleText, 'uninstallUrl' => $uninstallUrl,
+                    'confirmUninstall' => $confirmUninstall, 'confirmDataset' => confirmation_dataset($uninstallUrl, 'DELETE'),
+                    'uninstallLabel' => $uninstallLabel, 'csrfField' => csrf_field(),
+                ]));
             }, 'right')
             ->enableBulkActions(route('admin.plugins.bulk'), [
                 'enable' => ['label' => $this->trans('admin.modules.plugins.enable'), 'confirm' => false],
@@ -284,11 +289,9 @@ class AdminPluginController extends AbstractAdminController
                 'uninstall' => ['label' => $this->trans('admin.modules.plugins.uninstall'), 'confirm' => true],
             ], 'id')
             ->enablePagination($perPage, $page);
-
         foreach ($plugins as $plugin) {
             $builder->addRow($plugin);
         }
-
         return $builder;
     }
 }

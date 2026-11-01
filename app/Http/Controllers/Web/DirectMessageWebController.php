@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Application\Contracts\DirectMessageManagerInterface;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;

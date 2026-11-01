@@ -10,12 +10,11 @@ use App\Database\EntityManager;
 use App\Database\MemoryPdo;
 use App\Domain\Entities\OutboxMessage;
 use App\Domain\Enums\OutboxStatus;
-use App\Domain\Repositories\OutboxRepositoryInterface as LegacyOutboxRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
 use PDO;
 use Throwable;
 
-final class DatabaseOutboxRepository implements OutboxRepositoryInterface, LegacyOutboxRepositoryInterface
+final class DatabaseOutboxRepository implements OutboxRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
     private ?Connection $connection = null;
@@ -133,20 +132,34 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
 
     public function complete(int $id, string $claimToken): bool
     {
+        return $this->completeBatch([$id => $claimToken]) > 0;
+    }
+
+    public function completeBatch(array $claims): int
+    {
+        if ($claims === []) {
+            return 0;
+        }
         if (($pdo = $this->getNativePdo()) !== null) {
-            $updated = OutboxPdoClaimHelper::complete($pdo, $id, $claimToken);
-            if ($updated) {
+            $updated = OutboxPdoClaimHelper::completeBatch($pdo, $claims);
+            if ($updated > 0) {
                 $this->clearIdentityMap();
             }
             return $updated;
         }
-        $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::isValidClaim($msg, $claimToken)) {
-            OutboxEntityStateMutator::markCompleted($msg);
-            $this->save($msg);
-            return true;
+        $count = 0;
+        foreach ($claims as $id => $claimToken) {
+            $msg = $this->find((int)$id);
+            if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::isValidClaim($msg, (string)$claimToken)) {
+                OutboxEntityStateMutator::markCompleted($msg);
+                $this->entityStore->persist($msg);
+                $count++;
+            }
         }
-        return false;
+        if ($count > 0) {
+            $this->entityStore->flush();
+        }
+        return $count;
     }
 
     public function fail(int $id, string $claimToken, Throwable|string $error, bool $isDeadLetter = false, int $retryDelaySeconds = 5): bool
@@ -180,6 +193,11 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
     public function isConsumerAcked(int|string $tenantId, string $eventId, string $consumerKey): bool
     {
         return OutboxPdoClaimHelper::isConsumerAcked($this->getPdo(), $tenantId, $eventId, $consumerKey);
+    }
+
+    public function getAckedConsumersForEvents(int|string $tenantId, array $eventIds): array
+    {
+        return OutboxPdoClaimHelper::getAckedConsumersForEvents($this->getPdo(), $tenantId, $eventIds);
     }
 
     public function markProcessed(int $id): void

@@ -4,32 +4,33 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
 use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\Query\JoinClause;
-use App\Database\Query\QueryBuilder;
 use App\Modules\Discovery\Application\Port\FeedSourceInterface;
 
 class BlogFeedSourceAdapter implements FeedSourceInterface
 {
-    private ?EntityManager $em;
+    private ?EntityStoreInterface $em;
     private ?bool $forcedAvailability = null;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
         $this->em = $em;
     }
 
-    private function getEntityManager(): EntityManager
+    private function getEntityManager(): EntityStoreInterface
     {
         if ($this->em !== null) {
             return $this->em;
         }
-        $resolved = function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
+        $resolved = function_exists('app') && app()->has(EntityStoreInterface::class)
+            ? app(EntityStoreInterface::class)
             : null;
-        $this->em = $resolved instanceof EntityManager ? $resolved : new EntityManager(new Connection());
+        $this->em = $resolved instanceof EntityStoreInterface ? $resolved : new EntityManager(new Connection());
         return $this->em;
     }
 
@@ -61,8 +62,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
         }
 
         try {
-            (new QueryBuilder($this->getEntityManager()->getConnection()))
-                ->table('blog_posts')
+            $this->getEntityManager()->query('blog_posts')
                 ->limit(1)
                 ->get();
             return true;
@@ -80,8 +80,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
         $sort = (string)($options['sort'] ?? 'for_you');
         $now = date('Y-m-d H:i:s');
 
-        $qb = (new QueryBuilder($this->getEntityManager()->getConnection()))
-            ->table('blog_posts', 'p')
+        $qb = $this->getEntityManager()->query('blog_posts', 'p')
             ->join('blog_post_revisions', function (JoinClause $j): void {
                 $j->on('r.id', '=', 'p.published_revision_id');
             }, 'r')
@@ -110,7 +109,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
             ->where('r.status', 'approved')
             ->whereNotNull('p.published_revision_id')
             ->whereNull('p.deleted_at')
-            ->where(function (QueryBuilder $w) use ($now): void {
+            ->where(function (QueryBuilderInterface $w) use ($now): void {
                 $w->whereNull('p.published_at')
                     ->orWhere('p.published_at', '<=', $now);
             });
@@ -118,7 +117,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
         if ($tenantId !== 'default') {
             $qb->where('p.tenant_id', $tenantId);
         } else {
-            $qb->where(function (QueryBuilder $w): void {
+            $qb->where(function (QueryBuilderInterface $w): void {
                 $w->where('p.tenant_id', 'default')
                     ->orWhereNull('p.tenant_id')
                     ->orWhere('p.tenant_id', '');

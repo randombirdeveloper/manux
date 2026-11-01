@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Role;
-use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
 
 class EntityManagerRoleRepository implements RoleRepositoryInterface
 {

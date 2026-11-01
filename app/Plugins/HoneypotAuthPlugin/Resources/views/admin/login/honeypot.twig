@@ -5,7 +5,7 @@
 {% set siteAuthor = (siteAuthor ?? '') %}
 {% do enqueue_style('admin_login_js') %}
 <!DOCTYPE html>
-<html lang="{{ htmlspecialchars(session_get('locale') ?? 'en') }}" class="dark admin-ui" hidden>
+<html lang="{{ htmlspecialchars(currentLocale ?? 'en') }}" class="dark admin-ui" hidden>
 <head>
     {{ file_include(headPartial, _context) }}
 </head>

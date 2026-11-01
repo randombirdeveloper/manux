@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Installer\Services;
 
 use App\Core\FileLoader;
+use App\Domain\Enums\DatabaseDriver;
 
 final class InstallStepFormRenderer
 {
@@ -28,7 +29,7 @@ final class InstallStepFormRenderer
 
         return FileLoader::capture('theme.default.installer.steps', [
             'step' => 2,
-            'driver' => sanitize((string)($db['driver'] ?? 'mariadb')),
+            'driver' => sanitize((string)($db['driver'] ?? DatabaseDriver::MARIADB->value)),
             'host' => sanitize((string)($db['host'] ?? '127.0.0.1')),
             'port' => (int)($db['port'] ?? 3306),
             'database' => sanitize((string)($db['database'] ?? '')),
@@ -43,7 +44,7 @@ final class InstallStepFormRenderer
 
         return FileLoader::capture('theme.default.installer.steps', [
             'step' => 3,
-            'siteName' => sanitize((string)($site['site_name'] ?? 'Manux Forum')),
+            'siteName' => sanitize((string)($site['site_name'] ?? 'Manux')),
             'siteUrl' => sanitize((string)($site['site_url'] ?? 'http://127.0.0.1:8000')),
             'adminUser' => sanitize((string)($site['admin_username'] ?? 'admin')),
             'adminEmail' => sanitize((string)($site['admin_email'] ?? 'admin@forum.local')),
@@ -55,14 +56,14 @@ final class InstallStepFormRenderer
     {
         $db = (array)($_SESSION['installer_db'] ?? []);
         $site = (array)($_SESSION['installer_site'] ?? []);
-        $driver = (string)($db['driver'] ?? 'mariadb');
+        $driverEnum = DatabaseDriver::tryFromValue((string)($db['driver'] ?? DatabaseDriver::MARIADB->value)) ?? DatabaseDriver::MARIADB;
 
         return FileLoader::capture('theme.default.installer.steps', [
             'step' => 4,
-            'dbDriver' => sanitize($driver),
-            'dbName' => sanitize((string)($db['database'] ?? ($driver === 'sqlite' ? 'storage/database.sqlite' : ''))),
-            'dbHost' => sanitize((string)($driver === 'sqlite' ? 'SQLite' : ($db['host'] ?? '127.0.0.1'))),
-            'siteName' => sanitize((string)($site['site_name'] ?? 'Manux Forum')),
+            'dbDriver' => sanitize($driverEnum->value),
+            'dbName' => sanitize($driverEnum->displayDatabase((string)($db['database'] ?? ''))),
+            'dbHost' => sanitize($driverEnum->displayHost((string)($db['host'] ?? '127.0.0.1'))),
+            'siteName' => sanitize((string)($site['site_name'] ?? 'Manux')),
             'adminUser' => sanitize((string)($site['admin_username'] ?? 'admin')),
             'adminEmail' => sanitize((string)($site['admin_email'] ?? '')),
             'startLabel' => sanitize(__('installer.btn_install_now')),

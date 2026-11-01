@@ -196,15 +196,6 @@ final class CqrsServiceProvider extends ServiceProvider
                 $bus->register(RemovePostReactionCommand::class, RemovePostReactionHandler::class);
             }
 
-            $evDisp = $this->container->has(\Psr\EventDispatcher\EventDispatcherInterface::class)
-                ? $this->container->get(\Psr\EventDispatcher\EventDispatcherInterface::class)
-                : null;
-            if ($reactionRepo !== null && $evDisp !== null) {
-                $bus->register(\App\Cqrs\Commands\Reaction\ReactToPostCommand::class, new \App\Cqrs\Commands\Reaction\ReactToPostHandler($reactionRepo, $evDisp, $txManager, $posts));
-            } else {
-                $bus->register(\App\Cqrs\Commands\Reaction\ReactToPostCommand::class, \App\Cqrs\Commands\Reaction\ReactToPostHandler::class);
-            }
-
             return $bus;
         });
 

@@ -19,9 +19,9 @@ class ExpandedPoliciesTest extends TestCase
     protected function setUp(): void
     {
         $permissions = new class () implements PermissionCheckerInterface {
-            public function roleHasPermission(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
+            public function roleHasPermission(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
             {
-                $permissionSlug = $permissionSlug instanceof \App\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
+                $permissionSlug = $permissionSlug instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
                 if ($roleId === 1) {
                     return true;
                 }

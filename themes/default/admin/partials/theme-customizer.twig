@@ -1,10 +1,6 @@
 {% set activeFontPreset = ((headModel is defined and headModel is not null)) and ((headModel.fontPreset is defined and headModel.fontPreset is not null))
     ? headModel.fontPreset
-    : (((cookie_get('theme_font_preset') is defined and cookie_get('theme_font_preset') is not null)) and in_array(cookie_get('theme_font_preset'), ['modern', 'jakarta', 'editorial'], true)
-        ? cookie_get('theme_font_preset')
-        : (((cookie_get('admin_font_preset') is defined and cookie_get('admin_font_preset') is not null)) and in_array(cookie_get('admin_font_preset'), ['modern', 'jakarta', 'editorial'], true)
-            ? cookie_get('admin_font_preset')
-            : (defaultFont ?? 'modern'))) %}
+    : (activeFontPreset ?? (defaultFont ?? 'modern')) %}
 {% set activeThemeMode = defaultMode ?? 'dark' %}
 {% set activeThemeAccent = defaultAccent ?? 'crimson' %}
 <button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="{{ sanitize(__('admin.theme_widget.title')) }}" aria-expanded="false" aria-controls="theme-customizer-panel" title="{{ sanitize(__('admin.theme_widget.title')) }}" class="hidden">

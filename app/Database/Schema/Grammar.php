@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Database\Schema;
 
+use App\Domain\Enums\DatabaseDriver;
+
 class Grammar
 {
     public function compileCreateTable(Blueprint $blueprint, string $driver): string
     {
-        $driver = strtolower($driver);
-        if ($driver === 'mysql' || $driver === 'mariadb') {
-            return $this->compileMysqlCreateTable($blueprint);
-        } elseif ($driver === 'pgsql' || $driver === 'postgres' || $driver === 'postgresql') {
+        $normalized = strtolower(trim($driver));
+        if ($normalized === 'pgsql' || $normalized === 'postgres' || $normalized === 'postgresql') {
             return $this->compilePgsqlCreateTable($blueprint);
         }
+
+        $resolved = DatabaseDriver::resolveFamily($normalized);
+        if (!$resolved->isFallbackDriver()) {
+            return $this->compileMysqlCreateTable($blueprint);
+        }
+
         return $this->compileSqliteCreateTable($blueprint);
     }
 
@@ -33,21 +39,21 @@ class Grammar
             $def = "`{$col->name}` ";
 
             if ($col->primary && $col->autoIncrement) {
-                $def .= "INTEGER PRIMARY KEY AUTOINCREMENT";
+                $def .= 'INTEGER PRIMARY KEY AUTOINCREMENT';
             } else {
                 $def .= $this->mapTypeToSqlite($col->type, $col->length);
 
                 if ($col->primary && !$hasSinglePrimary) {
-                    $def .= " PRIMARY KEY";
+                    $def .= ' PRIMARY KEY';
                 }
                 if ($col->unique) {
-                    $def .= " UNIQUE";
+                    $def .= ' UNIQUE';
                 }
                 if (!$col->nullable) {
-                    $def .= " NOT NULL";
+                    $def .= ' NOT NULL';
                 }
                 if ($col->hasDefault) {
-                    $def .= " DEFAULT " . $this->formatDefaultValue($col->default);
+                    $def .= ' DEFAULT ' . $this->formatDefaultValue($col->default);
                 }
             }
             $columns[] = $def;
@@ -55,19 +61,19 @@ class Grammar
 
         foreach ($blueprint->getPrimaryKeys() as $cols) {
             $escaped = array_map(fn ($c) => "`{$c}`", $cols);
-            $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
+            $columns[] = 'PRIMARY KEY (' . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getUniques() as $cols) {
             $escaped = array_map(fn ($c) => "`{$c}`", $cols);
-            $columns[] = "UNIQUE (" . implode(', ', $escaped) . ")";
+            $columns[] = 'UNIQUE (' . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getForeignKeys() as $fk) {
             $columns[] = "FOREIGN KEY (`{$fk->column}`) REFERENCES `{$fk->onTable}`(`{$fk->refColumn}`) ON DELETE {$fk->onDelete}";
         }
 
-        $ifNotExists = $blueprint->isIfNotExists() ? "IF NOT EXISTS " : "";
+        $ifNotExists = $blueprint->isIfNotExists() ? 'IF NOT EXISTS ' : '';
         return "CREATE TABLE {$ifNotExists}`{$blueprint->getTable()}` (\n    " . implode(",\n    ", $columns) . "\n)";
     }
 
@@ -81,22 +87,22 @@ class Grammar
             $def = "`{$col->name}` {$typeSql}";
 
             if ($col->unsigned) {
-                $def .= " UNSIGNED";
+                $def .= ' UNSIGNED';
             }
             if ($col->autoIncrement) {
-                $def .= " AUTO_INCREMENT";
+                $def .= ' AUTO_INCREMENT';
             }
             if ($col->primary) {
                 $primaryCols[] = $col->name;
             }
             if ($col->unique) {
-                $def .= " UNIQUE";
+                $def .= ' UNIQUE';
             }
             if (!$col->nullable) {
-                $def .= " NOT NULL";
+                $def .= ' NOT NULL';
             }
             if ($col->hasDefault) {
-                $def .= " DEFAULT " . $this->formatDefaultValue($col->default);
+                $def .= ' DEFAULT ' . $this->formatDefaultValue($col->default);
             }
             $columns[] = $def;
         }
@@ -107,17 +113,17 @@ class Grammar
         $primaryCols = array_unique($primaryCols);
         if (!empty($primaryCols)) {
             $escaped = array_map(fn ($c) => "`{$c}`", $primaryCols);
-            $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
+            $columns[] = 'PRIMARY KEY (' . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getUniques() as $name => $cols) {
             $escaped = array_map(fn ($c) => "`{$c}`", $cols);
-            $columns[] = "UNIQUE KEY `{$name}` (" . implode(', ', $escaped) . ")";
+            $columns[] = "UNIQUE KEY `{$name}` (" . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getIndexes() as $name => $cols) {
             $escaped = array_map(fn ($c) => "`{$c}`", $cols);
-            $columns[] = "INDEX `{$name}` (" . implode(', ', $escaped) . ")";
+            $columns[] = "INDEX `{$name}` (" . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getForeignKeys() as $fk) {
@@ -125,7 +131,7 @@ class Grammar
             $columns[] = "CONSTRAINT `{$fkName}` FOREIGN KEY (`{$fk->column}`) REFERENCES `{$fk->onTable}` (`{$fk->refColumn}`) ON DELETE {$fk->onDelete}";
         }
 
-        $ifNotExists = $blueprint->isIfNotExists() ? "IF NOT EXISTS " : "";
+        $ifNotExists = $blueprint->isIfNotExists() ? 'IF NOT EXISTS ' : '';
         $engine = $blueprint->getEngine();
         $charset = $blueprint->getCharset();
 
@@ -139,7 +145,7 @@ class Grammar
 
         foreach ($blueprint->getColumns() as $col) {
             if ($col->primary && $col->autoIncrement) {
-                $typeSql = ($col->type === 'biginteger') ? "BIGSERIAL" : "SERIAL";
+                $typeSql = ($col->type === 'biginteger') ? 'BIGSERIAL' : 'SERIAL';
             } else {
                 $typeSql = $this->mapTypeToPgsql($col);
             }
@@ -150,13 +156,13 @@ class Grammar
                 $primaryCols[] = $col->name;
             }
             if ($col->unique) {
-                $def .= " UNIQUE";
+                $def .= ' UNIQUE';
             }
             if (!$col->nullable) {
-                $def .= " NOT NULL";
+                $def .= ' NOT NULL';
             }
             if ($col->hasDefault && !($col->primary && $col->autoIncrement)) {
-                $def .= " DEFAULT " . $this->formatDefaultValue($col->default);
+                $def .= ' DEFAULT ' . $this->formatDefaultValue($col->default);
             }
             $columns[] = $def;
         }
@@ -167,12 +173,12 @@ class Grammar
         $primaryCols = array_unique($primaryCols);
         if (!empty($primaryCols)) {
             $escaped = array_map(fn ($c) => "\"{$c}\"", $primaryCols);
-            $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
+            $columns[] = 'PRIMARY KEY (' . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getUniques() as $name => $cols) {
             $escaped = array_map(fn ($c) => "\"{$c}\"", $cols);
-            $columns[] = "CONSTRAINT \"{$name}\" UNIQUE (" . implode(', ', $escaped) . ")";
+            $columns[] = "CONSTRAINT \"{$name}\" UNIQUE (" . implode(', ', $escaped) . ')';
         }
 
         foreach ($blueprint->getForeignKeys() as $fk) {
@@ -180,7 +186,7 @@ class Grammar
             $columns[] = "CONSTRAINT \"{$fkName}\" FOREIGN KEY (\"{$fk->column}\") REFERENCES \"{$fk->onTable}\" (\"{$fk->refColumn}\") ON DELETE {$fk->onDelete}";
         }
 
-        $ifNotExists = $blueprint->isIfNotExists() ? "IF NOT EXISTS " : "";
+        $ifNotExists = $blueprint->isIfNotExists() ? 'IF NOT EXISTS ' : '';
         return "CREATE TABLE {$ifNotExists}\"{$blueprint->getTable()}\" (\n    " . implode(",\n    ", $columns) . "\n)";
     }
 

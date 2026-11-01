@@ -156,19 +156,15 @@ class CategoryListComponent extends AbstractComponent
         $catColor = !empty($cat->color)
             ? $this->sanitize((string)$cat->color)
             : 'var(--color-primary)';
-        $colorStyle = $catColor !== 'var(--color-primary)' ? " style='color: {$catColor};'" : '';
-
-        $iconMarkup = is_fa_icon($rawIcon)
-            ? "<i class='" . sanitize(normalize_fa_icon($rawIcon, 'fa-folder')) . "'></i>"
-            : "<span>" . sanitize($rawIcon) . "</span>";
-
+        $customColor = $catColor !== 'var(--color-primary)' ? $catColor : '';
+        $iconIsFa = is_fa_icon($rawIcon);
+        $iconValue = $iconIsFa ? sanitize(normalize_fa_icon($rawIcon, 'fa-folder')) : sanitize($rawIcon);
         $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
         $compactModifier = match ($layoutType) {
             'compact' => ' category-card--compact',
             default => '',
         };
         $animeModifier = $isAnime ? ' category-card--anime' : '';
-        $cardStyle = $catColor !== 'var(--color-primary)' ? " style='--category-accent: {$catColor};'" : '';
 
         $threadCount = (int)($cat->threads_count ?? 0);
         $topicsWord = $threadCount === 1
@@ -176,94 +172,62 @@ class CategoryListComponent extends AbstractComponent
             : (string)__('components.category_list.topics_count_multiple', ['count' => (string)$threadCount]);
 
         $postCount = (int)($cat->posts_count ?? 0);
-
-        $html = "<div class='category-card card{$compactModifier}{$animeModifier}' data-item-id='{$catId}' data-category-id='{$catId}' data-href='{$catUrl}' role='link' tabindex='0'{$cardStyle}>
-            <div class='category-card__inner'>";
-
-        if ($showIcons) {
-            if ($catImage !== '') {
-                $imageAlt = $this->sanitize(localized_value($cat->image_alt ?? $cat->name ?? ''));
-                $imageMarkup = "<img src='" . sanitize($catImage) . "' alt='{$imageAlt}' class='category-card__image category-card__cover' loading='lazy' width='64' height='80' onerror=\"this.style.display='none';var fb=this.nextElementSibling;if(fb){fb.style.display='flex';}\" /><span class='category-card__fallback-icon' style='display:none;' aria-hidden='true'>{$iconMarkup}</span>";
-                $iconBoxClass = 'category-card__icon category-card__icon--cover';
-            } else {
-                $imageMarkup = "<span class='category-card__fallback-icon category-card__fallback-icon--visible' aria-hidden='true'>{$iconMarkup}</span>";
-                $iconBoxClass = 'category-card__icon';
-            }
-            $html .= "<div class='{$iconBoxClass}'{$colorStyle}>{$imageMarkup}</div>";
-        }
-
-        $badgeMarkup = '';
-        $homepageLabel = trim((string)($cat->homepage_label ?? ''));
-        if ($homepageLabel !== '') {
-            $badgeMarkup = "<span class='category-card__badge badge badge--xs ml-2 text-[10px] py-0.5 px-1.5 font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded'>{$this->sanitize($homepageLabel)}</span>";
-        }
-
-        $html .= "<div class='category-card__content'>
-                <div class='category-card__top'>
-                    <h3 class='category-card__title inline-flex items-center flex-wrap'>
-                        <a href='{$catUrl}' class='category-card__title-link'>{$name}</a>
-                        {$badgeMarkup}
-                    </h3>
-                </div>";
-
-        if ($desc !== '') {
-            $html .= "<p class='category-card__desc'>{$desc}</p>";
-        }
-
-        $html .= "<div class='category-card__meta'>
-            <span class='category-card__meta-item category-card__meta-item--topics'>
-                <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$topicsWord}
-            </span>";
-
-        if ($postCount > 0) {
-            $postsWord = $postCount === 1
+        $postsWord = $postCount > 0
+            ? ($postCount === 1
                 ? (string)__('components.category_list.posts_count_single', ['count' => (string)$postCount])
-                : (string)__('components.category_list.posts_count_multiple', ['count' => (string)$postCount]);
-            $html .= "<span class='category-card__meta-item category-card__meta-item--posts'>
-                <i class='fa-regular fa-message text-[11px] mr-1'></i>{$postsWord}
-            </span>";
-        }
+                : (string)__('components.category_list.posts_count_multiple', ['count' => (string)$postCount]))
+            : '';
 
-        $html .= "</div>";
+        $imageAlt = $catImage !== '' ? $this->sanitize(localized_value($cat->image_alt ?? $cat->name ?? '')) : '';
+        $iconBoxClass = $catImage !== '' ? 'category-card__icon category-card__icon--cover' : 'category-card__icon';
+        $homepageLabel = trim((string)($cat->homepage_label ?? ''));
 
+        $subPills = [];
+        $moreLabel = '';
         if ($showSub && !empty($subCategoriesMap[$catId])) {
             $allSubs = $subCategoriesMap[$catId];
             $visibleSubs = array_slice($allSubs, 0, 2);
             $remainingSubs = count($allSubs) - 2;
-
-            $html .= "<div class='category-card__subcategories'>";
             foreach ($visibleSubs as $subCat) {
-                $subName = $this->sanitize(localized_value($subCat->name ?? ''));
                 $subId = (int)($subCat->id ?? 0);
                 $subSlug = (string)($subCat->slug ?? $subId);
                 if ($subSlug === '') {
                     $subSlug = (string)$subId;
                 }
                 $rawSubIcon = (string)($subCat->icon ?? 'fa-folder');
-                $subIconMarkup = is_fa_icon($rawSubIcon)
-                    ? "<i class='" . sanitize(normalize_fa_icon($rawSubIcon, 'fa-folder')) . " subcategory-pill__icon'></i>"
-                    : "<span class='subcategory-pill__icon'>" . sanitize($rawSubIcon) . "</span>";
-                $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
-
-                $html .= "<a href='{$subUrl}' class='subcategory-pill'>
-                    {$subIconMarkup}
-                    <span>{$subName}</span>
-                </a>";
+                $subIsFa = is_fa_icon($rawSubIcon);
+                $subPills[] = [
+                    'name' => $this->sanitize(localized_value($subCat->name ?? '')),
+                    'url' => route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]),
+                    'isFa' => $subIsFa,
+                    'icon' => $subIsFa ? sanitize(normalize_fa_icon($rawSubIcon, 'fa-folder')) : sanitize($rawSubIcon),
+                ];
             }
-
             if ($remainingSubs > 0) {
                 $moreLabel = (string)__('theme.sidebar_nav.subcategories_more', ['count' => (string)$remainingSubs]);
-                $html .= "<a href='{$catUrl}' class='subcategory-pill subcategory-pill--more'>
-                    <span>{$moreLabel}</span>
-                </a>";
             }
-            $html .= "</div>";
         }
 
-        $lastPostCardHtml = (new CategorySectionRenderer())->renderLastPostCard($cat, $catId);
-
-        $html .= "</div>{$lastPostCardHtml}<div class='category-card__action' aria-hidden='true'><i class='fa-solid fa-chevron-right category-card__arrow'></i></div></div></div>";
-
-        return $html;
+        return $this->renderView('theme.default.block.forum.category_card', [
+            'compactModifier' => $compactModifier,
+            'animeModifier' => $animeModifier,
+            'catId' => $catId,
+            'catUrl' => $catUrl,
+            'customColor' => $customColor,
+            'showIcons' => $showIcons,
+            'iconBoxClass' => $iconBoxClass,
+            'catImage' => $catImage !== '' ? sanitize($catImage) : '',
+            'imageAlt' => $imageAlt,
+            'iconIsFa' => $iconIsFa,
+            'iconValue' => $iconValue,
+            'name' => $name,
+            'homepageLabel' => $homepageLabel !== '' ? $this->sanitize($homepageLabel) : '',
+            'desc' => $desc,
+            'topicsWord' => $topicsWord,
+            'postsWord' => $postsWord,
+            'subPills' => $subPills,
+            'moreLabel' => $moreLabel,
+            'lastPostCardHtml' => (new CategorySectionRenderer())->renderLastPostCard($cat, $catId),
+        ]);
     }
 }

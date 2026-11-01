@@ -103,8 +103,6 @@ final class ThemeIsolationGuard
             $safeView = PathSanitizer::sanitizePath($logicalView);
             $candidates[] = $baseManifest->templateDirectory() . "/{$safeView}.twig";
             $candidates[] = $baseManifest->basePath . "/{$safeView}.twig";
-            $candidates[] = $baseManifest->templateDirectory() . "/{$safeView}.php";
-            $candidates[] = $baseManifest->basePath . "/{$safeView}.php";
         }
 
         $normalizedFailed = str_replace('\\', '/', $failedPath);

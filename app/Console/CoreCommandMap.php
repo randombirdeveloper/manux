@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console;
 
 use App\Console\Commands\AutoCloseThreadsCommand;
-use App\Console\Commands\BackfillThreadSlugsCommand;
 use App\Console\Commands\BackupCommand;
 use App\Console\Commands\BackupVerifyCommand;
 use App\Console\Commands\BenchmarkSeedCommand;
@@ -42,7 +41,6 @@ use App\Console\Commands\MakeMiddlewareCommand;
 use App\Console\Commands\MakeMigrationCommand;
 use App\Console\Commands\ManifestAuditCommand;
 use App\Console\Commands\MigrateDryRunCommand;
-use App\Console\Commands\MigrateToV2Command;
 use App\Console\Commands\MonitorCheckCommand;
 use App\Console\Commands\OutboxWorkCommand;
 use App\Console\Commands\PrivacyExportCommand;
@@ -195,7 +193,6 @@ final class CoreCommandMap
         $registry->register('runtime:verify', fn () => new \App\Console\Commands\RuntimeVerifyCommand(new \Framework\Adapter\State\FileExtensionSnapshotRepository(), $translator));
         $registry->register('seo:audit', fn () => new \App\Console\Commands\SeoAuditCommand($translator));
         $registry->register('architecture:audit', fn () => new \App\Console\Commands\ArchitectureAuditCommand($translator));
-        $registry->register('threads:backfill-slugs', fn () => new BackfillThreadSlugsCommand(self::resolveConnection($container)));
         $registry->register('threads:auto-close', fn () => new AutoCloseThreadsCommand(null, $translator));
         $registry->register('content:publish-scheduled', fn () => new PublishScheduledContentCommand(null, $translator));
         $registry->register('cache:clear', fn () => new CacheClearCommand(new Cache(), $translator));

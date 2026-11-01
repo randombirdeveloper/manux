@@ -21,8 +21,19 @@ final class ForumOverviewPublicController
 
     public function fragment(Psr7Request $request): Psr7Response
     {
-        if (!ForumOverviewPlugin::isAttached()) {
-            return new Psr7Response(404, ['Content-Type' => 'text/plain'], 'Not Found');
+        $hasRuntime = function_exists('app') && (
+            app()->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || app()->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || app()->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        $isActive = \App\View\Components\ComponentRegistry::getInstance()->has('forum-overview')
+            && (!$hasRuntime || plugin_active('forum_overview') || plugin_active('ForumOverviewPlugin'));
+        if (!$isActive) {
+            $html = $this->templateEngine->render('errors/content-missing', [
+                'title' => __('errors.not_found'),
+                'message' => __('errors.not_found'),
+            ]);
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
         $queryParams = $request->getQueryParams();
@@ -37,7 +48,11 @@ final class ForumOverviewPublicController
         $validBlocks = OverviewBlock::allValues();
 
         if ($tab === '' || !in_array($tab, $validBlocks, true) || !in_array($tab, $settings->enabledTabs, true)) {
-            return new Psr7Response(400, ['Content-Type' => 'text/plain'], 'Invalid tab');
+            $html = $this->templateEngine->render('errors/content-missing', [
+                'title' => __('errors.not_found'),
+                'message' => __('errors.not_found'),
+            ]);
+            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
         $roleId = isset($_SESSION['user']['role_id']) ? (int)$_SESSION['user']['role_id'] : 2;

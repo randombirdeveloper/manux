@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\Query\QueryBuilder;
-use Throwable;
+use App\Modules\Discovery\Application\Port\OmniSearchQueryPortInterface;
+use App\Modules\Discovery\Infrastructure\Persistence\DatabaseOmniSearchQueryPort;
 
 final class UnifiedSearchService
 {
-    private Connection $connection;
+    private OmniSearchQueryPortInterface $queryPort;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?object $queryPort = null)
     {
-        $this->connection = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        if ($queryPort instanceof OmniSearchQueryPortInterface) {
+            $this->queryPort = $queryPort;
+        } elseif ($queryPort !== null) {
+            $this->queryPort = new DatabaseOmniSearchQueryPort($queryPort);
+        } elseif (function_exists('app') && app()->has(OmniSearchQueryPortInterface::class)) {
+            $this->queryPort = app(OmniSearchQueryPortInterface::class);
+        } else {
+            $this->queryPort = new DatabaseOmniSearchQueryPort();
+        }
     }
 
     public function searchOmni(string $query, string|int $tenantId = 'default', ?int $userId = null, int $limit = 20, array $filters = []): array
@@ -45,129 +52,75 @@ final class UnifiedSearchService
         ];
 
         $tenantStr = (string)$tenantId;
-        $allowedCategories = $filters['allowed_categories'] ?? null;
+        $allowedCategories = isset($filters['allowed_categories']) && is_array($filters['allowed_categories'])
+            ? $filters['allowed_categories']
+            : null;
 
-        try {
-            $qb = (new QueryBuilder($this->connection))
-                ->table('threads')
-                ->select('id', 'title', 'slug', 'user_id', 'category_id', 'views', 'created_at', 'updated_at')
-                ->where(function (QueryBuilder $q) use ($likePattern): void {
-                    $q->where('title', 'LIKE', $likePattern)
-                      ->orWhere('content', 'LIKE', $likePattern);
-                })
-                ->where('is_locked', 0);
-
-            if ($tenantStr !== 'default' && $tenantStr !== '0' && $tenantStr !== '') {
-                $qb->where(function (QueryBuilder $q) use ($tenantStr): void {
-                    $q->where('tenant_id', '=', $tenantStr)
-                      ->orWhere('tenant_id', '=', (int)$tenantStr);
-                });
-            }
-
-            if (is_array($allowedCategories) && !empty($allowedCategories)) {
-                $qb->whereIn('category_id', $allowedCategories);
-            }
-
-            $threads = $qb->orderBy('updated_at', 'DESC')
-                ->limit($limit)
-                ->get();
-
-            foreach ($threads as $t) {
-                $facetTypes['thread']++;
-                $tTitle = localized_value((string)$t['title']);
-                $items[] = [
-                    'type' => 'thread',
+        $threads = $this->queryPort->searchThreads($likePattern, $tenantStr, $allowedCategories, $limit);
+        foreach ($threads as $t) {
+            $facetTypes['thread']++;
+            $tTitle = localized_value((string)$t['title']);
+            $items[] = [
+                'type' => 'thread',
+                'id' => (int)$t['id'],
+                'title' => $tTitle,
+                'snippet' => $this->createSnippet($tTitle, $cleanQuery),
+                'url' => thread_url([
                     'id' => (int)$t['id'],
+                    'slug' => (string)($t['slug'] ?? ''),
                     'title' => $tTitle,
-                    'snippet' => $this->createSnippet($tTitle, $cleanQuery),
-                    'url' => '/thread/' . ($t['slug'] ?: $t['id']),
-                    'score' => 1.0,
-                    'category_id' => (int)($t['category_id'] ?? 0),
-                    'created_at' => (string)($t['created_at'] ?? ''),
-                ];
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
+                ]),
+                'score' => 1.0,
+                'category_id' => (int)($t['category_id'] ?? 0),
+                'created_at' => (string)($t['created_at'] ?? ''),
+            ];
         }
 
-        try {
-            $qb = (new QueryBuilder($this->connection))
-                ->table('posts')
-                ->select('id', 'thread_id', 'user_id', 'content', 'created_at')
-                ->where('content', 'LIKE', $likePattern);
-
-            $posts = $qb->orderBy('created_at', 'DESC')
-                ->limit($limit)
-                ->get();
-
-            foreach ($posts as $p) {
-                $facetTypes['post']++;
-                $items[] = [
-                    'type' => 'post',
-                    'id' => (int)$p['id'],
-                    'title' => 'Post in Thread #' . $p['thread_id'],
-                    'snippet' => $this->createSnippet(localized_value((string)$p['content']), $cleanQuery),
-                    'url' => '/thread/' . $p['thread_id'] . '#post-' . $p['id'],
-                    'score' => 0.8,
-                    'created_at' => (string)($p['created_at'] ?? ''),
-                ];
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
+        $posts = $this->queryPort->searchPosts($likePattern, $tenantStr, $allowedCategories, $limit);
+        foreach ($posts as $p) {
+            $facetTypes['post']++;
+            $threadId = (int)$p['thread_id'];
+            $postId = (int)$p['id'];
+            $items[] = [
+                'type' => 'post',
+                'id' => $postId,
+                'title' => __('search_engine.omni_post_in_thread', ['id' => $threadId]),
+                'snippet' => $this->createSnippet(localized_value((string)$p['content']), $cleanQuery),
+                'url' => thread_url($threadId, [], 'post-' . $postId),
+                'score' => 0.8,
+                'created_at' => (string)($p['created_at'] ?? ''),
+            ];
         }
 
-        try {
-            $qb = (new QueryBuilder($this->connection))
-                ->table('anime_airing_schedules')
-                ->select('id', 'title', 'romaji_title', 'broadcast_day', 'synopsis', 'banner_url')
-                ->where(function (QueryBuilder $q) use ($likePattern): void {
-                    $q->where('title', 'LIKE', $likePattern)
-                      ->orWhere('romaji_title', 'LIKE', $likePattern)
-                      ->orWhere('synopsis', 'LIKE', $likePattern);
-                });
-
-            $animes = $qb->limit($limit)->get();
-
-            foreach ($animes as $a) {
-                $facetTypes['anime']++;
-                $aTitle = localized_value((string)$a['title']);
-                $items[] = [
-                    'type' => 'anime',
-                    'id' => (int)$a['id'],
-                    'title' => $aTitle,
-                    'snippet' => $this->createSnippet(localized_value((string)($a['synopsis'] ?? $aTitle)), $cleanQuery),
-                    'url' => '/anime/' . $a['id'],
-                    'score' => 0.9,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ];
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
+        $animes = $this->queryPort->searchAnimeSchedules($likePattern, $tenantStr, $limit);
+        foreach ($animes as $a) {
+            $facetTypes['anime']++;
+            $aTitle = localized_value((string)$a['title']);
+            $items[] = [
+                'type' => 'anime',
+                'id' => (int)$a['id'],
+                'title' => $aTitle,
+                'snippet' => $this->createSnippet(localized_value((string)($a['synopsis'] ?? $aTitle)), $cleanQuery),
+                'url' => '/anime/' . (int)$a['id'],
+                'score' => 0.9,
+                'created_at' => date('Y-m-d H:i:s'),
+            ];
         }
 
-        try {
-            $qb = (new QueryBuilder($this->connection))
-                ->table('users')
-                ->select('id', 'username')
-                ->where('username', 'LIKE', $likePattern)
-                ->where('status', '=', 1);
-
-            $users = $qb->limit($limit)->get();
-
-            foreach ($users as $u) {
-                $facetTypes['user']++;
-                $items[] = [
-                    'type' => 'user',
-                    'id' => (int)$u['id'],
-                    'title' => (string)$u['username'],
-                    'snippet' => (string)$u['username'],
-                    'url' => '/profile/' . $u['id'],
-                    'score' => 0.7,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ];
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
+        $users = $this->queryPort->searchUsers($likePattern, $limit);
+        foreach ($users as $u) {
+            $facetTypes['user']++;
+            $username = (string)$u['username'];
+            $userRowId = (int)$u['id'];
+            $items[] = [
+                'type' => 'user',
+                'id' => $userRowId,
+                'title' => $username,
+                'snippet' => $username,
+                'url' => route_path('user.profile', ['username' => $username, 'id' => (string)$userRowId]),
+                'score' => 0.7,
+                'created_at' => date('Y-m-d H:i:s'),
+            ];
         }
 
         usort($items, static function (array $a, array $b): int {

@@ -24,7 +24,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
             {
             }
 
-            public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
+            public function allows(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
             {
                 return $this->allowed;
             }
@@ -34,12 +34,12 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
                 return 1;
             }
 
-            public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+            public function hasCapability(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
             {
                 return $this->allowed;
             }
 
-            public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+            public function roleHasCapability(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
             {
                 return $this->allowed;
             }
@@ -69,7 +69,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
                 parent::__construct();
             }
 
-            public function guestHasPermission(\App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
+            public function guestHasPermission(\Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
             {
                 return $this->guestAllowed;
             }

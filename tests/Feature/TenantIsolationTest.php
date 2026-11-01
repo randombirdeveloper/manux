@@ -6,8 +6,8 @@ namespace Tests\Feature;
 
 use App\Database\Connection;
 use App\Database\MigrationRunner;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
-use App\Infrastructure\Persistence\DatabasePostReactionRepository;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Infrastructure\Persistence\DatabasePostReactionRepository;
 use PHPUnit\Framework\TestCase;
 
 final class TenantIsolationTest extends TestCase

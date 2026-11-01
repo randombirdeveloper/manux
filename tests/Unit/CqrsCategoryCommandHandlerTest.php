@@ -11,7 +11,7 @@ use App\Cqrs\Commands\Category\DeleteCategoryHandler;
 use App\Cqrs\Commands\Category\UpdateCategoryCommand;
 use App\Cqrs\Commands\Category\UpdateCategoryHandler;
 use App\Domain\Entities\Category;
-use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use PHPUnit\Framework\TestCase;

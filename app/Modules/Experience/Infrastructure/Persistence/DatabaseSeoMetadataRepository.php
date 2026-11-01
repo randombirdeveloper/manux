@@ -10,10 +10,9 @@ use App\Database\EntityManager;
 use App\Domain\Entities\CategorySeoMetadata;
 use App\Domain\Entities\SiteSeoSetting;
 use App\Domain\Entities\ThreadSeoMetadata;
-use App\Domain\Repositories\SeoMetadataRepositoryInterface as LegacySeoMetadataRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
 
-class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, LegacySeoMetadataRepositoryInterface
+class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -40,6 +40,12 @@ final class AdminResponder
         $siteDesc = (string)($this->settings?->getSetting('site_description', '') ?? '');
         $siteKeywords = (string)($this->settings?->getSetting('site_keywords', '') ?? '');
         $siteAuthor = (string)($this->settings?->getSetting('site_author', '') ?? '');
+        $currentAdminLocale = (string)($data['currentAdminLocale'] ?? ($_GET['lang'] ?? $_SESSION['locale'] ?? $translator->getLocale() ?: 'tr'));
+        $rawCurrentUsername = (string)($data['currentUsername'] ?? ($_SESSION['user']['username'] ?? $_SESSION['user']['user_name'] ?? $_SESSION['username'] ?? $_SESSION['user_name'] ?? $_SESSION['admin_username'] ?? $translator->trans('admin.header.default_user_name')));
+        $currentEmail = (string)($data['currentEmail'] ?? ($_SESSION['user']['email'] ?? ''));
+        $currentUserId = (int)($data['currentUserId'] ?? ($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 1));
+        $logoSrc = (string)($data['logoSrc'] ?? ($this->settings?->getSetting('site_logo', '') ?? ''));
+        $appName = (string)($data['appName'] ?? $siteName);
 
         $activeRoute = (string)($data['activeRoute'] ?? '');
         $sidebarHtml = \App\Navigation\SidebarBuilder::create($activeRoute)->render();
@@ -49,11 +55,18 @@ final class AdminResponder
             'flash' => $flash,
             'themeManager' => $themeManager,
             'siteName' => $siteName,
+            'appName' => $appName,
             'siteDesc' => $siteDesc,
             'siteKeywords' => $siteKeywords,
             'siteAuthor' => $siteAuthor,
             'sidebarHtml' => $sidebarHtml,
             'mybbHeaderHtml' => $mybbHeaderHtml,
+            'currentAdminLocale' => $currentAdminLocale,
+            'currentLocale' => $currentAdminLocale,
+            'currentUsername' => $rawCurrentUsername,
+            'currentEmail' => $currentEmail,
+            'currentUserId' => $currentUserId,
+            'logoSrc' => $logoSrc,
         ], $data);
 
         $content = $renderer->render($template, $viewData, $layout);

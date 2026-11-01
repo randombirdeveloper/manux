@@ -14,9 +14,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class AiAssistantPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class AiAssistantPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'ai_assistant',
+                routeName: 'admin.ai_assistant',
+                labelKey: 'plugins.ai_assistant.settings_title',
+                iconClass: 'fa-wand-magic-sparkles',
+                group: AdminNavGroup::SYSTEM,
+                order: 26,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'ai_assistant',
+                parentKey: 'system_tools_group',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -137,6 +158,9 @@ final class AiAssistantPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         AiAssistantPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -153,20 +177,10 @@ final class AiAssistantPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('AiAssistantPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('ai_assistant', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'ai_assistant',
+            \App\Core\Path::plugin('AiAssistantPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

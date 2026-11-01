@@ -59,7 +59,7 @@ final class StyleHtmlRenderer
 
     public function renderScripts(array $enqueuedScripts, string $scope, array &$renderedUrls, bool $footer = true): string
     {
-        $html = '';
+        $html = $footer ? '' : $this->renderModulePreloads($enqueuedScripts);
         foreach ($enqueuedScripts as $handle => $asset) {
             $inFooter = (bool)($asset['in_footer'] ?? true);
             if ($inFooter === $footer) {
@@ -72,6 +72,27 @@ final class StyleHtmlRenderer
                 $safeHandle = sanitize($handle);
                 $html .= "<script id=\"script-{$safeHandle}\" src=\"{$url}\"{$attrStr}></script>\n";
             }
+        }
+
+        return $html;
+    }
+
+    private function renderModulePreloads(array $enqueuedScripts): string
+    {
+        $html = '';
+        $seenUrls = [];
+        foreach ($enqueuedScripts as $asset) {
+            $isFooterModule = (bool)($asset['in_footer'] ?? true)
+                && ($asset['attributes']['type'] ?? '') === 'module';
+            if (!$isFooterModule) {
+                continue;
+            }
+            $url = $this->resolveSrc((string)$asset['src']);
+            if (isset($seenUrls[$url])) {
+                continue;
+            }
+            $seenUrls[$url] = true;
+            $html .= "<link rel=\"modulepreload\" href=\"{$url}\">\n";
         }
 
         return $html;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\MentionPlugin\Services;
 
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Moderation\MentionParser;
 use App\Notifications\NotificationManager;
 

@@ -82,7 +82,9 @@ final class NetworkSecurityAndSecretTest extends TestCase
 
     public function testDatabaseEndpointOverrideRepositoryCrud(): void
     {
-        $repo = new DatabaseEndpointOverrideRepository(null);
+        $repo = new DatabaseEndpointOverrideRepository(
+            $this->createMock(\App\Application\Contracts\EntityStoreInterface::class)
+        );
 
         $this->assertNull($repo->findOverride('openai_custom_xyz', 'v1', null));
         $this->assertSame([], $repo->findByService('openai_custom_xyz', null));

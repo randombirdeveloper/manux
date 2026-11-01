@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\EntityManager;
-use App\Database\Query\QueryBuilder;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Database\Query\Expression;
+use App\Modules\Discovery\Domain\Enums\FeedSortMode;
+use App\Modules\Discovery\Domain\Enums\FeedSourceType;
 use App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource;
 use App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter;
 
 class FeedSessionItemGenerator
 {
+    private static array $contentTypeSupportCache = [];
     private FeedCandidateInterleaver $interleaver;
     private ?FeedSourceRegistry $sourceRegistry = null;
 
@@ -22,7 +25,7 @@ class FeedSessionItemGenerator
         $this->sourceRegistry = $sourceRegistry;
     }
 
-    public function getSourceRegistry(EntityManager $em): FeedSourceRegistry
+    public function getSourceRegistry(EntityStoreInterface $em): FeedSourceRegistry
     {
         if ($this->sourceRegistry !== null) {
             return $this->sourceRegistry;
@@ -39,38 +42,35 @@ class FeedSessionItemGenerator
     }
 
     public function generate(
-        EntityManager $em,
+        EntityStoreInterface $em,
         FeedScoringEngine $scoringEngine,
         FeedPreferenceService $preferenceService,
         array $session,
         int $batchLimit = 100,
         int $currentRank = 0
     ): void {
-        $conn = $em->getConnection();
         $sessionId = (string)$session['session_id'];
         $tenantId = (string)($session['tenant_id'] ?? 'default');
         $userId = (int)($session['user_id'] ?? 0);
         $seed = (int)($session['seed'] ?? 0);
-        $source = (string)($session['source'] ?? 'all');
-        $sort = (string)($session['sort'] ?? 'for_you');
+        $source = (string)($session['source'] ?? FeedSourceType::ALL->value);
+        $sort = FeedSortMode::fromOrDefault((string)($session['sort'] ?? FeedSortMode::FOR_YOU->value))->value;
 
-        $ownsTransaction = !$conn->inTransaction();
-        if ($ownsTransaction) {
-            $conn->beginTransaction();
-        }
-
-        try {
+        $em->transactional(function () use ($em, $scoringEngine, $preferenceService, $sessionId, $tenantId, $userId, $seed, $source, $sort, $batchLimit, $currentRank): void {
             $em->query('feed_sessions')
                 ->where('session_id', $sessionId)
-                ->update(['expires_at' => QueryBuilder::raw('expires_at')]);
+                ->update(['expires_at' => new Expression('expires_at')]);
 
-            $hasContentType = false;
-            try {
-                $em->query('feed_session_items')->select('content_type')->limit(0)->get();
-                $hasContentType = true;
-            } catch (\Throwable) {
-                $hasContentType = false;
+            $pdoKey = spl_object_id($em);
+            if (!array_key_exists($pdoKey, self::$contentTypeSupportCache)) {
+                try {
+                    $em->query('feed_session_items')->select('content_type')->limit(0)->get();
+                    self::$contentTypeSupportCache[$pdoKey] = true;
+                } catch (\Throwable) {
+                    self::$contentTypeSupportCache[$pdoKey] = false;
+                }
             }
+            $hasContentType = self::$contentTypeSupportCache[$pdoKey];
 
             $qb = $em->query('feed_session_items')
                 ->where('session_id', $sessionId)
@@ -101,16 +101,13 @@ class FeedSessionItemGenerator
             }
 
             if ($itemsAheadCount >= $batchLimit) {
-                if ($ownsTransaction) {
-                    $conn->commit();
-                }
                 return;
             }
 
             $registry = $this->getSourceRegistry($em);
             $candidates = [];
 
-            if ($source === 'all') {
+            if ($source === FeedSourceType::ALL->value) {
                 foreach ($registry->getAvailableSources() as $src) {
                     $srcCandidates = $src->fetchCandidates($tenantId, 500, ['sort' => $sort]);
                     $candidates = array_merge($candidates, $srcCandidates);
@@ -123,9 +120,6 @@ class FeedSessionItemGenerator
             }
 
             if (empty($candidates)) {
-                if ($ownsTransaction) {
-                    $conn->commit();
-                }
                 return;
             }
 
@@ -142,9 +136,6 @@ class FeedSessionItemGenerator
             );
 
             if (empty($validCandidates)) {
-                if ($ownsTransaction) {
-                    $conn->commit();
-                }
                 return;
             }
 
@@ -162,18 +153,10 @@ class FeedSessionItemGenerator
             );
 
             $this->saveItems($em, $merged, $hasContentType);
-            if ($ownsTransaction) {
-                $conn->commit();
-            }
-        } catch (\Throwable $e) {
-            if ($ownsTransaction && $conn->inTransaction()) {
-                $conn->rollBack();
-            }
-            throw $e;
-        }
+        });
     }
 
-    private function buildContext(EntityManager $em, string $tenantId, int $userId, array $prefs): array
+    private function buildContext(EntityStoreInterface $em, string $tenantId, int $userId, array $prefs): array
     {
         $affinities = [];
         if ($userId > 0 && !empty($prefs['learn_from_behavior'])) {
@@ -198,7 +181,7 @@ class FeedSessionItemGenerator
         ];
     }
 
-    private function saveItems(EntityManager $em, array $merged, bool $hasContentType): void
+    private function saveItems(EntityStoreInterface $em, array $merged, bool $hasContentType): void
     {
         $now = date('Y-m-d H:i:s');
         $rowsToInsert = [];

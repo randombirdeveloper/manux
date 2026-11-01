@@ -10,15 +10,15 @@ use App\Plugins\AiAssistantPlugin\Services\OllamaProvider;
 use App\Plugins\AiAssistantPlugin\Services\OpenAiProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Tests\Support\FakeHttpClient;
+use Tests\Fixtures\HttpClientFake;
 
 final class AiProvidersTest extends TestCase
 {
-    private FakeHttpClient $http;
+    private HttpClientFake $http;
 
     protected function setUp(): void
     {
-        $this->http = new FakeHttpClient();
+        $this->http = new HttpClientFake();
     }
 
     public function testOpenAiProviderFormatsPayloadAndParsesResponse(): void

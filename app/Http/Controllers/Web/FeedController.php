@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Feed\FeedQueryService;
+use App\Modules\Discovery\Application\Service\FeedQueryService;
 use App\Core\Config;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;

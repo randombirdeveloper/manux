@@ -127,9 +127,13 @@ export class HeaderShortcuts {
       }
 
       if ((e.key === '/' && !isEditingText(e.target)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        if (window.SpotlightModal && typeof window.SpotlightModal.open === 'function') {
+          window.SpotlightModal.open();
+          return;
+        }
         const searchInputEl = document.getElementById('global-search-input');
         if (searchInputEl) {
-          e.preventDefault();
           searchInputEl.focus();
           searchInputEl.select();
         }

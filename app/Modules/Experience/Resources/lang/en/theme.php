@@ -26,6 +26,7 @@ return [
         'preview_expired' => 'The theme preview token is invalid or has expired.',
         'preview_invalid' => 'The selected preview theme does not satisfy the theme API v5 contract.',
         'provider_forbidden' => 'Themes cannot register PHP service providers.',
+        'pure_twig_required' => 'All view templates must use the Twig (.twig) engine; PHP view files are strictly forbidden.',
         'routes_forbidden' => 'Themes cannot register routes.',
         'scaffold_encode_failed' => 'The theme manifest could not be encoded.',
         'scaffold_exists' => 'A theme already exists at :path.',

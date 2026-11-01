@@ -8,9 +8,16 @@ use App\Security\PathSanitizer;
 
 final class ThemeCascadeResolver
 {
+    private static array $templateCache = [];
+
     public function __construct(
         private readonly ThemeManifestRepository $repository
     ) {
+    }
+
+    public static function clearCache(): void
+    {
+        self::$templateCache = [];
     }
 
     public function resolveHierarchy(ThemeManifest $activeTheme, ThemeManifest $baseTheme): array
@@ -39,32 +46,29 @@ final class ThemeCascadeResolver
     public function resolveTemplate(string $template, ThemeContext $context): string
     {
         $safeTemplate = PathSanitizer::sanitizePath($template);
+        $cacheKey = $context->theme->basePath . ':' . $context->baseTheme->basePath . ':' . $safeTemplate;
+        if (isset(self::$templateCache[$cacheKey])) {
+            return self::$templateCache[$cacheKey];
+        }
+
         if ($this->isSystemTemplate($safeTemplate)) {
             foreach ([$context->baseTheme->templateDirectory(), $context->baseTheme->basePath] as $directory) {
-                foreach (['twig', 'php'] as $extension) {
-                    $path = "{$directory}/{$safeTemplate}.{$extension}";
-                    if (is_file($path)) {
-                        return $path;
-                    }
+                $path = "{$directory}/{$safeTemplate}.twig";
+                if (is_file($path)) {
+                    return self::$templateCache[$cacheKey] = $path;
                 }
             }
-            return $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
+            return self::$templateCache[$cacheKey] = $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
         }
 
         foreach ($context->templateDirectories() as $directory) {
             $twigPath = "{$directory}/{$safeTemplate}.twig";
             if (is_file($twigPath)) {
-                return $twigPath;
-            }
-            if (str_starts_with($directory, $context->baseTheme->basePath)) {
-                $phpPath = "{$directory}/{$safeTemplate}.php";
-                if (is_file($phpPath)) {
-                    return $phpPath;
-                }
+                return self::$templateCache[$cacheKey] = $twigPath;
             }
         }
 
-        return $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
+        return self::$templateCache[$cacheKey] = $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
     }
 
     public function resolvePluginTemplate(
@@ -93,8 +97,6 @@ final class ThemeCascadeResolver
                 foreach ([
                     "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
                     "{$activeDirectory}/{$safeView}.twig",
-                    "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
-                    "{$activeDirectory}/{$safeView}.php",
                 ] as $candidate) {
                     if (is_file($candidate)) {
                         return $candidate;
@@ -109,9 +111,7 @@ final class ThemeCascadeResolver
                 foreach ([
                     "{$parentDirectory}/templates/plugins/{$pluginId}/{$safeRelative}.twig",
                     "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
-                    "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
                     "{$parentDirectory}/{$safeView}.twig",
-                    "{$parentDirectory}/{$safeView}.php",
                 ] as $candidate) {
                     if (is_file($candidate)) {
                         return $candidate;
@@ -120,13 +120,9 @@ final class ThemeCascadeResolver
             }
         }
 
-        foreach ([
-            "{$sourceDirectory}/{$safeRelative}.twig",
-            "{$sourceDirectory}/{$safeRelative}.php",
-        ] as $candidate) {
-            if (is_file($candidate)) {
-                return $candidate;
-            }
+        $candidate = "{$sourceDirectory}/{$safeRelative}.twig";
+        if (is_file($candidate)) {
+            return $candidate;
         }
 
         return null;

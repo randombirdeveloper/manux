@@ -15,7 +15,7 @@ use App\Domain\Entities\ThreadSubscription;
 use App\Domain\Entities\Vote;
 use App\Domain\Repositories\BookmarkRepositoryInterface;
 use App\Domain\Repositories\SubscriptionRepositoryInterface;
-use App\Domain\Repositories\VoteRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 use App\Exceptions\ValidationException;
 use PHPUnit\Framework\TestCase;
 

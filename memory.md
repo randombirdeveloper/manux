@@ -1,8 +1,8 @@
 # memory.md — Kapsamlı Proje Hafızası ve Kanonik İndeks
 
-Bu dosya, **Manux (Enterprise Dockerized PHP Forum Framework)** projesindeki **tüm dosyaların tam yollarını, mimari sorumluluklarını, sınıflarını, arayüzlerini, `BackedEnum` sabitlerini, bağımlılıklarını, metot imzalarını, veritabanı tablolarını, HTTP rotalarını, CLI komutlarını, Twig V5 şablonlarını, frontend varlıklarını, çeviri sözlüklerini ve testlerini** modüler bölümler halinde organize eden **Kanonik Proje Hafızası Giriş Kapısı**dır.
+Bu dosya, **Manux** projesindeki **tüm dosyaların tam yollarını, mimari sorumluluklarını, sınıflarını, arayüzlerini, `BackedEnum` sabitlerini, bağımlılıklarını, metot imzalarını, veritabanı tablolarını, HTTP rotalarını, CLI komutlarını, Twig V5 şablonlarını, frontend varlıklarını, çeviri sözlüklerini ve testlerini** modüler bölümler halinde organize eden **Kanonik Proje Hafızası Giriş Kapısı**dır.
 
-> **ZORUNLU KURAL (`agents.md`)**: Her yapay zeka ajanı herhangi bir işleme, dosya aramasına veya kod değişikliğine başlamadan önce bu fihriste ve ilgili modüler hafıza dokümanlarına bakmak zorundadır. Projeyi her seferinde baştan sona taramak yasaktır; hangi dosyanın ne işe yaradığı, hangi modülde/katmanda bulunduğu ve hangi metotlara/sabitlere sahip olduğu doğrudan bu hafızadan tespit edilmelidir.
+> **ZORUNLU KURAL ([`AGENTS.md`](AGENTS.md) & [`docs/agents/`](docs/agents/))**: Her yapay zeka ajanı herhangi bir işleme, dosya aramasına veya kod değişikliğine başlamadan önce bu fihriste ve ilgili modüler hafıza dokümanlarına bakmak zorundadır. Projeyi her seferinde baştan sona taramak yasaktır; hangi dosyanın ne işe yaradığı, hangi modülde/katmanda bulunduğu ve hangi metotlara/sabitlere sahip olduğu doğrudan bu hafızadan tespit edilmelidir.
 
 ---
 

@@ -7,6 +7,9 @@
     --page-transition-text: #F1F5F9;
     --page-transition-border: #2B3443;
     --page-transition-backdrop: rgba(13, 16, 22, 0.96);
+    --page-transition-out: 140ms;
+    --page-transition-in: 320ms;
+    --page-transition-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after {
@@ -27,6 +30,9 @@ html.dark {
     --page-transition-text: #F1F5F9;
     --page-transition-border: #2B3443;
     --page-transition-backdrop: rgba(13, 16, 22, 0.96);
+    --page-transition-out: 140ms;
+    --page-transition-in: 320ms;
+    --page-transition-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.midnight {
@@ -127,6 +133,16 @@ body.is-page-transitioning #main-content {
     transition: none;
 }
 
+#main-content.htmx-swapping,
+#main-content.page-content-leaving,
+body.is-page-transitioning #main-content.htmx-swapping,
+body.is-page-transitioning #main-content.page-content-leaving {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity var(--page-transition-out, 140ms) cubic-bezier(0.4, 0, 1, 1),
+                transform var(--page-transition-out, 140ms) cubic-bezier(0.4, 0, 1, 1);
+}
+
 #main-content.page-content-pending,
 body.is-page-assets-pending #main-content {
     opacity: 0;
@@ -138,7 +154,7 @@ body.is-page-assets-pending #main-content {
 @keyframes mainContentEnter {
     from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(8px);
     }
     to {
         opacity: 1;
@@ -147,12 +163,17 @@ body.is-page-assets-pending #main-content {
 }
 
 .page-content-swapping {
-    animation: mainContentEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: mainContentEnter var(--page-transition-in, 320ms) var(--page-transition-ease, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    #main-content.htmx-swapping,
+    #main-content.page-content-leaving,
+    body.is-page-transitioning #main-content.htmx-swapping,
+    body.is-page-transitioning #main-content.page-content-leaving,
     .page-content-swapping {
         animation: none !important;
+        transition: none !important;
         transform: none !important;
     }
     #main-content.page-content-pending,
@@ -192,19 +213,24 @@ body.is-page-assets-pending #main-content {
 }
 
 .spa-center-loader__spinner {
-    width: 68px;
-    height: 68px;
+    width: 56px;
+    height: 56px;
     display: block;
-    border: 3px solid var(--color-border, var(--page-transition-border));
+    box-sizing: border-box;
+    border: 3.5px solid var(--page-transition-border, rgba(255, 255, 255, 0.15));
     border-top-color: var(--color-primary, #6366f1);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--color-surface, var(--page-transition-surface)) 94%, transparent);
-    box-shadow: 0 12px 30px -4px color-mix(in srgb, var(--page-transition-background) 55%, transparent), 0 0 20px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #6366f1) 40%, transparent));
-    animation: spaCenterLoaderSpin 0.85s linear infinite;
+    background: transparent;
+    animation: spaCenterLoaderSpin 0.75s linear infinite !important;
+    transform-origin: center center;
+    will-change: transform;
 }
 
 @keyframes spaCenterLoaderSpin {
-    to {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
         transform: rotate(360deg);
     }
 }
@@ -257,6 +283,9 @@ html[data-page-state="loading"] body.site-shell > :not(#spa-progress-bar):not(#s
     #spa-progress-bar.is-finished,
     .spa-progress-bar.is-finished {
         transition: none !important;
+    }
+    .spa-center-loader__spinner {
+        animation: spaCenterLoaderSpin 1.2s linear infinite !important;
     }
 }
 

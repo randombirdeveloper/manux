@@ -55,6 +55,20 @@ final class AppBootCoordinator
 
     public function boot(Container $container, ?Router $router = null): ExtensionRuntimeSnapshot
     {
+        \App\Core\I18n\UniversalCatalog::getDefaultInstance()->markExtensionInitialized();
+        $viewRegistry = \App\Core\View\ViewRegistry::getDefaultInstance();
+        $viewRegistry->markExtensionManaged();
+        $routeCatalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+        $routeCatalog->markExtensionManaged();
+        $translationRegistry = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance();
+        $translationRegistry->markExtensionManaged();
+        $adminNavRegistry = \App\Navigation\AdminNavigationRegistry::getDefaultInstance();
+        $adminNavRegistry->markExtensionManaged();
+        $container->instance(\App\Core\View\ViewRegistry::class, $viewRegistry);
+        $container->instance(\App\Core\Routing\RouteCatalog::class, $routeCatalog);
+        $container->instance(\App\Core\I18n\TranslationSourceRegistry::class, $translationRegistry);
+        $container->instance(\App\Core\I18n\UniversalCatalog::class, \App\Core\I18n\UniversalCatalog::getDefaultInstance());
+        $container->instance(\App\Navigation\AdminNavigationRegistry::class, $adminNavRegistry);
         $snapshot = $this->coordinator->boot($container);
         $stateRepo = $this->stateRepository;
         if ($stateRepo === null && $container->hasBindingOrInstance(ExtensionStateRepositoryInterface::class)) {
@@ -99,11 +113,26 @@ final class AppBootCoordinator
             $themeManager->applyPreviewToken($previewToken);
         }
         $container->instance(\App\View\ThemeManager::class, $themeManager);
+        $twigAdapter = $container->hasBindingOrInstance(\App\Adapters\Template\TwigTemplateAdapter::class)
+            ? $container->get(\App\Adapters\Template\TwigTemplateAdapter::class)
+            : new \App\Adapters\Template\TwigTemplateAdapter(debug: false, sandboxed: true);
+        if ($twigAdapter instanceof \App\Adapters\Template\TwigTemplateAdapter) {
+            $container->instance(\App\Adapters\Template\TwigTemplateAdapter::class, $twigAdapter);
+            $container->instance(\Framework\Contracts\TemplateRendererInterface::class, $twigAdapter);
+        }
+        $viewResolver = $container->hasBindingOrInstance(\App\Core\View\ViewResolver::class)
+            ? $container->get(\App\Core\View\ViewResolver::class)
+            : new \App\Core\View\ViewResolver($viewRegistry);
+        if ($viewResolver instanceof \App\Core\View\ViewResolver) {
+            $container->instance(\App\Core\View\ViewResolver::class, $viewResolver);
+        }
         $themeDefaults = $container->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
             ? $container->get(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
             : null;
         $container->instance(\App\View\TemplateEngine::class, new \App\View\TemplateEngine(
             themeManager: $themeManager,
+            viewResolver: $viewResolver instanceof \App\Core\View\ViewResolver ? $viewResolver : null,
+            twig: $twigAdapter instanceof \App\Adapters\Template\TwigTemplateAdapter ? $twigAdapter : null,
             themeDefaultsService: $themeDefaults instanceof \App\Modules\Experience\Application\Service\ThemeDefaultsService ? $themeDefaults : null
         ));
 

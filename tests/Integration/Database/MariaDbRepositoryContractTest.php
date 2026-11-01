@@ -44,7 +44,7 @@ final class MariaDbRepositoryContractTest extends TestCase
         $connection = $this->connection();
         $pdo = $connection->getPdo();
         $this->purge($pdo);
-        $legacyDirectory = sys_get_temp_dir() . '/forumm-mariadb-legacy-' . bin2hex(random_bytes(6));
+        $legacyDirectory = sys_get_temp_dir() . '/manux-mariadb-legacy-' . bin2hex(random_bytes(6));
         mkdir($legacyDirectory, 0775, true);
         foreach (glob(dirname(__DIR__, 3) . '/database/migrations/*.php') ?: [] as $migration) {
             $name = basename($migration);

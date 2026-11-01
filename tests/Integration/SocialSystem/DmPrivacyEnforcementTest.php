@@ -15,8 +15,8 @@ use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
 use App\Http\Controllers\Api\V1\DmChatApiController;
 use App\Http\Psr7Request;
-use App\Infrastructure\Persistence\PdoUserFriendshipRepository;
-use App\Infrastructure\Persistence\PdoUserPrivacySettingRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFriendshipRepository;
+use App\Infrastructure\Persistence\EntityManagerUserPrivacySettingRepository;
 use App\Infrastructure\Services\DefaultDirectMessageManager;
 use PHPUnit\Framework\TestCase;
 
@@ -27,8 +27,8 @@ final class DmPrivacyEnforcementTest extends TestCase
     private EntityManager $em;
     private DefaultDirectMessageManager $manager;
     private DmChatApiController $controller;
-    private PdoUserPrivacySettingRepository $privacyRepo;
-    private PdoUserFriendshipRepository $friendshipRepo;
+    private EntityManagerUserPrivacySettingRepository $privacyRepo;
+    private EntityManagerUserFriendshipRepository $friendshipRepo;
 
     protected function setUp(): void
     {
@@ -42,12 +42,12 @@ final class DmPrivacyEnforcementTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->privacyRepo = new PdoUserPrivacySettingRepository($this->connection);
-        $this->friendshipRepo = new PdoUserFriendshipRepository($this->connection);
+        $this->privacyRepo = new EntityManagerUserPrivacySettingRepository($this->em);
+        $this->friendshipRepo = new EntityManagerUserFriendshipRepository($this->em);
         $this->container->singleton(UserPrivacySettingRepositoryInterface::class, fn () => $this->privacyRepo);
         $this->container->singleton(UserFriendshipRepositoryInterface::class, fn () => $this->friendshipRepo);
-        $this->container->singleton(PdoUserPrivacySettingRepository::class, fn () => $this->privacyRepo);
-        $this->container->singleton(PdoUserFriendshipRepository::class, fn () => $this->friendshipRepo);
+        $this->container->singleton(EntityManagerUserPrivacySettingRepository::class, fn () => $this->privacyRepo);
+        $this->container->singleton(EntityManagerUserFriendshipRepository::class, fn () => $this->friendshipRepo);
 
         $this->manager = new DefaultDirectMessageManager($this->connection, null, $this->em);
         $this->container->singleton(DirectMessageManagerInterface::class, fn () => $this->manager);

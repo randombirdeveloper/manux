@@ -94,7 +94,7 @@ final class ForumOverviewProviderBootTest extends TestCase
     public function testProviderBootFlowRegistersServicesAndComponentsWithoutAttachCall(): void
     {
         $provider = new ForumOverviewPluginServiceProvider();
-        $pluginDir = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin';
+        $pluginDir = \App\Core\Path::plugin('ForumOverviewPlugin');
 
         $regContext = new ExtensionRegistrationContext($this->container, 'forum_overview', $pluginDir);
         $provider->register($regContext);
@@ -146,7 +146,7 @@ final class ForumOverviewProviderBootTest extends TestCase
     public function testTenantAndRoleFiltersArePreserved(): void
     {
         $provider = new ForumOverviewPluginServiceProvider();
-        $pluginDir = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin';
+        $pluginDir = \App\Core\Path::plugin('ForumOverviewPlugin');
 
         $regContext = new ExtensionRegistrationContext($this->container, 'forum_overview', $pluginDir);
         $provider->register($regContext);

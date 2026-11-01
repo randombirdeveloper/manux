@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Manux\Extension\GraphQLApi;
 
 use App\Application\Contracts\GraphQLExecutorInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\I18n\Translator;
 use App\Shared\Application\Bus\CommandBusInterface;
 use Psr\Http\Message\ServerRequestInterface;

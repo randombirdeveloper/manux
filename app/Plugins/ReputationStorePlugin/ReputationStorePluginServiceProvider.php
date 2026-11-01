@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class ReputationStorePluginServiceProvider implements FeatureProviderInterface
+final class ReputationStorePluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'reputation_store',
+                routeName: 'admin.reputation_store',
+                labelKey: 'plugins.reputation_store.admin_title',
+                iconClass: 'fa-store',
+                group: AdminNavGroup::SYSTEM,
+                order: 27,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'reputation_store',
+                parentKey: 'system_tools_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('reputation_store', FeatureType::PLUGIN, self::class, 100);
@@ -29,9 +50,9 @@ final class ReputationStorePluginServiceProvider implements FeatureProviderInter
         $context->singleton(\App\Plugins\ReputationStorePlugin\Services\ReputationStoreService::class, function () use ($context) {
             return new \App\Plugins\ReputationStorePlugin\Services\ReputationStoreService(
                 $context->get(\App\Plugins\ReputationStorePlugin\Repositories\ReputationStoreRepositoryInterface::class),
-                $context->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\UserRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\BadgeRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\BadgeRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\UserBadgeRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\UserBadgeRepositoryInterface::class) : null
+                $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface::class) ? $context->get(\App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface::class) ? $context->get(\App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface::class) : null
             );
         });
         $context->singleton(\App\Plugins\ReputationStorePlugin\Controllers\ReputationStoreController::class, function () use ($context) {
@@ -65,6 +86,9 @@ final class ReputationStorePluginServiceProvider implements FeatureProviderInter
     public function boot(RuntimeContext $context): void
     {
         ReputationStorePlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -81,20 +105,10 @@ final class ReputationStorePluginServiceProvider implements FeatureProviderInter
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('ReputationStorePlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('reputation_store', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'reputation_store',
+            \App\Core\Path::plugin('ReputationStorePlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

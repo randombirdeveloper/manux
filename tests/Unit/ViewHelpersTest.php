@@ -32,11 +32,6 @@ class ViewHelpersTest extends TestCase
         self::assertStringContainsString('120', $html);
         self::assertStringContainsString('+12%', $html);
         self::assertStringContainsString('stat-card', $html);
-
-        $htmlAlias = renderStatCard('Sales', 50, 'fa-solid fa-cart', '-5%', 'down');
-        self::assertStringContainsString('Sales', $htmlAlias);
-        self::assertStringContainsString('50', $htmlAlias);
-        self::assertStringContainsString('-5%', $htmlAlias);
     }
 
     public function testRenderStatusCardAndEmptyState(): void

@@ -1,19 +1,5 @@
-{% set siteName = (siteName ?? __('admin.common.default_site_name')) %}
-{% set siteDesc = (siteDesc ?? '') %}
-{% set siteKeywords = (siteKeywords ?? '') %}
-{% set siteAuthor = (siteAuthor ?? '') %}
-{% set headPartial = themeManager.resolveTemplate('admin/partials/head') %}
-{% set sidebarPartial = themeManager.resolveTemplate('admin/partials/sidebar') %}
-{% set headerPartial = themeManager.resolveTemplate('admin/partials/header') %}
-{% set mybbHeaderPartial = themeManager.resolveTemplate('admin/partials/mybb-header') %}
-{% set footerPartial = themeManager.resolveTemplate('admin/partials/footer') %}
-{% set customizerPartial = themeManager.resolveTemplate('admin/partials/theme-customizer') %}
-{% set scriptsPartial = themeManager.resolveTemplate('admin/partials/scripts') %}
-{% set safeAccentClass = in_array(defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-' ~ defaultAccent : 'accent-crimson' %}
-{% set safeModeClass = defaultMode == 'light' ? 'light' : ('dark ' ~ (defaultMode in ['midnight', 'ocean'] ? defaultMode : '')) %}
-{% set activeRouteName = (activeRoute ?? '') %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(session_get('locale') ?? locale ?? 'tr') }}" class="{{ safeModeClass }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(defaultMode) }}" data-theme-accent="{{ sanitize(defaultAccent) }}" data-font-preset="{{ sanitize(defaultFont ?? 'modern') }}" data-default-mode="{{ sanitize(defaultMode) }}" data-default-accent="{{ sanitize(defaultAccent) }}" data-default-font="{{ sanitize(defaultFont ?? 'modern') }}">
+<html lang="{{ sanitize(currentLocale ?? locale ?? 'tr') }}" class="{{ safeModeClass }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(defaultMode) }}" data-theme-accent="{{ sanitize(defaultAccent) }}" data-font-preset="{{ sanitize(defaultFont ?? 'modern') }}" data-default-mode="{{ sanitize(defaultMode) }}" data-default-accent="{{ sanitize(defaultAccent) }}" data-default-font="{{ sanitize(defaultFont ?? 'modern') }}">
 <head{% if spaAdminEnabled %} hx-head="merge"{% endif %}>
     {{ file_include(headPartial, _context) }}
 </head>

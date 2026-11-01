@@ -15,6 +15,7 @@ return [
     'database_driver_mismatch' => 'The database driver configuration has conflicting environment settings.',
     'database_locked' => 'Database operation timed out due to high concurrency lock',
     'entity_metadata_missing' => 'Persistence metadata is missing for :entity.',
+    'error' => 'Error',
     'fatal_error' => 'A fatal system error was encountered',
     'forbidden' => 'You do not have permission to perform this operation',
     'general' => 'An error occurred while processing the request.',

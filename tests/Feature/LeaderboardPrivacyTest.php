@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Application\Gamification\LeaderboardQueryService;
+use App\Modules\Engagement\Application\Service\LeaderboardQueryService;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;

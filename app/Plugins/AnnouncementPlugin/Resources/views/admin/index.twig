@@ -20,66 +20,20 @@
                 <h2 class="text-sm font-bold text-white">{{ htmlspecialchars(__('admin.modules.announcements.create_banner')) }}</h2>
             </div>
             <form method="POST" action="{{ htmlspecialchars(route('admin.announcements.create')) }}" class="admin-announcements-form">
-                <input type="hidden" name="_token" value="{{ htmlspecialchars(csrf_token()) }}">
+                {{ csrf_field() }}
 
-                <div class="form-group">
-                    <label for="announcement_title" class="form-label form-label--required">
-                        {{ htmlspecialchars(__('admin.modules.announcements.banner_title')) }}
-                        <span class="sr-only">({{ htmlspecialchars(__('admin.common.required') ?? 'zorunlu') }})</span>
-                    </label>
-                    <input type="text" id="announcement_title" name="title" required placeholder="{{ htmlspecialchars(__('admin.modules.announcements.banner_title')) }}" class="admin-input" aria-required="true">
-                </div>
+                {{ admin_field('text', 'title', {'id': 'announcement_title', 'label': __('admin.modules.announcements.banner_title'), 'placeholder': __('admin.modules.announcements.banner_title'), 'required': true}) }}
 
-                <div class="form-group">
-                    <label for="announcement_content" class="form-label form-label--required">
-                        {{ htmlspecialchars(__('admin.modules.announcements.banner_content')) }}
-                        <span class="sr-only">({{ htmlspecialchars(__('admin.common.required') ?? 'zorunlu') }})</span>
-                    </label>
-                    <textarea id="announcement_content" name="content" required rows="3" placeholder="{{ htmlspecialchars(__('admin.modules.announcements.banner_content')) }}" class="admin-input" aria-required="true"></textarea>
-                </div>
+                {{ admin_field('textarea', 'content', {'id': 'announcement_content', 'label': __('admin.modules.announcements.banner_content'), 'placeholder': __('admin.modules.announcements.banner_content'), 'rows': 3, 'required': true}) }}
 
                 <div class="admin-announcement-select-grid">
-                    <div class="form-group">
-                        <label for="announcement_type" class="form-label">{{ htmlspecialchars(__('admin.modules.announcements.banner_type')) }}</label>
-                        <select id="announcement_type" name="type" class="admin-input" data-searchable="false">
-                            <option value="info" data-icon="fa-circle-info" selected>{{ htmlspecialchars(__('admin.modules.announcements.type_info')) }}</option>
-                            <option value="warning" data-icon="fa-triangle-exclamation">{{ htmlspecialchars(__('admin.modules.announcements.type_warning')) }}</option>
-                            <option value="danger" data-icon="fa-circle-exclamation">{{ htmlspecialchars(__('admin.modules.announcements.type_danger')) }}</option>
-                            <option value="success" data-icon="fa-circle-check">{{ htmlspecialchars(__('admin.modules.announcements.type_success')) }}</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="announcement_target_audience" class="form-label">{{ htmlspecialchars(__('admin.modules.announcements.target_audience')) }}</label>
-                        <select id="announcement_target_audience" name="target_audience" class="admin-input" data-searchable="false">
-                            <option value="all" data-icon="fa-users" selected>{{ htmlspecialchars(__('admin.modules.announcements.audience_all')) }}</option>
-                            <option value="guests" data-icon="fa-user-slash">{{ htmlspecialchars(__('admin.modules.announcements.audience_guests')) }}</option>
-                            <option value="members" data-icon="fa-user-check">{{ htmlspecialchars(__('admin.modules.announcements.audience_members')) }}</option>
-                        </select>
-                    </div>
+                    {{ admin_field('select', 'type', {'id': 'announcement_type', 'label': __('admin.modules.announcements.banner_type'), 'value': 'info', 'custom': false, 'options': {'info': __('admin.modules.announcements.type_info'), 'warning': __('admin.modules.announcements.type_warning'), 'danger': __('admin.modules.announcements.type_danger'), 'success': __('admin.modules.announcements.type_success')}}) }}
+                    {{ admin_field('select', 'target_audience', {'id': 'announcement_target_audience', 'label': __('admin.modules.announcements.target_audience'), 'value': 'all', 'custom': false, 'options': {'all': __('admin.modules.announcements.audience_all'), 'guests': __('admin.modules.announcements.audience_guests'), 'members': __('admin.modules.announcements.audience_members')}}) }}
                 </div>
 
                 <div class="admin-announcements-switches">
-                    <label class="admin-toggle-row" for="announcement_is_active">
-                        <div class="admin-toggle-text">
-                            <div class="admin-toggle-label text-sm font-semibold text-white">{{ htmlspecialchars(__('admin.modules.announcements.active_label')) }}</div>
-                            <div class="admin-field-help">{{ htmlspecialchars(__('admin.modules.announcements.active_help')) }}</div>
-                        </div>
-                        <span class="admin-toggle">
-                            <input type="checkbox" name="is_active" id="announcement_is_active" value="1" checked class="admin-toggle__input">
-                            <span class="admin-toggle__track" aria-hidden="true"></span>
-                        </span>
-                    </label>
-
-                    <label class="admin-toggle-row" for="announcement_is_dismissable">
-                        <div class="admin-toggle-text">
-                            <div class="admin-toggle-label text-sm font-semibold text-white">{{ htmlspecialchars(__('admin.modules.announcements.dismissable_label')) }}</div>
-                            <div class="admin-field-help">{{ htmlspecialchars(__('admin.modules.announcements.dismissable_help')) }}</div>
-                        </div>
-                        <span class="admin-toggle">
-                            <input type="checkbox" name="is_dismissable" id="announcement_is_dismissable" value="1" checked class="admin-toggle__input">
-                            <span class="admin-toggle__track" aria-hidden="true"></span>
-                        </span>
-                    </label>
+                    {{ admin_field('toggle', 'is_active', {'id': 'announcement_is_active', 'label': __('admin.modules.announcements.active_label'), 'help': __('admin.modules.announcements.active_help'), 'checked': true}) }}
+                    {{ admin_field('toggle', 'is_dismissable', {'id': 'announcement_is_dismissable', 'label': __('admin.modules.announcements.dismissable_label'), 'help': __('admin.modules.announcements.dismissable_help'), 'checked': true}) }}
                 </div>
 
                 <button type="submit" class="admin-btn admin-btn-primary w-full">

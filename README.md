@@ -1,4 +1,4 @@
-# Mangaforum (Manux Enterprise Framework)
+# Manux
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.3%2B%20%7C%208.4-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Architecture](https://img.shields.io/badge/Architecture-Hexagonal%20%2F%20DDD%20%2F%20CQRS-blue)](docs/memory/01_architecture.md)
@@ -8,15 +8,15 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR%20%7C%20DE-orange)](lang/)
 
-Enterprise-grade, high-performance, modular PHP Forum Framework built on **Domain-Driven Design (DDD)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Transactional Outbox Pattern**, **Multi-tenancy**, and **Twig V5 / HTMX** reactive presentation.
+High-performance, modular platform built on **Domain-Driven Design (DDD)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Transactional Outbox Pattern**, **Multi-tenancy**, and **Twig V5 / HTMX** reactive presentation.
 
 ---
 
 ## 🌟 Executive Overview
 
-**Mangaforum (Manux)** is designed for modern, high-traffic discussion platforms, manga & anime community portals, content networks, and enterprise community hubs.
+**Manux** is designed for modern, high-traffic discussion platforms, manga & anime community portals, content networks, and community hubs.
 
-Unlike legacy forum engines, Mangaforum enforces strict architectural boundaries:
+Unlike legacy engines, Manux enforces strict architectural boundaries:
 - **Zero Raw SQL & Direct PDO in Domain/Application**: 100% type-safe `EntityManager`, `QueryBuilder`, and port abstractions.
 - **Strict Invariants**: Zero comments, zero hardcoded user-facing strings (multilingual dictionary keys across English, Turkish, and German), and zero magic strings via standard `BackedEnum` usage.
 - **High Concurrency & Resilience**: Redis caching, Redlock distributed locking, circuit breakers, asynchronous event queues via Transactional Outbox, and cursor-based (`KeysetCursor`) pagination.
@@ -110,8 +110,8 @@ The application core is divided into 9 self-contained DDD Bounded Contexts under
 1. Clone repository and initialize environment:
 
 ```bash
-git clone https://github.com/randombirdeveloper/mangaforum.git
-cd mangaforum
+git clone https://github.com/randombirdeveloper/manux.git
+cd manux
 cp .env.example .env
 ```
 
@@ -181,7 +181,7 @@ make package        # Build standalone distribution archive
 
 ## 🧪 Testing & Quality Assurance
 
-Mangaforum maintains strict automated quality gates:
+Manux maintains strict automated quality gates:
 
 ```bash
 # Run PHPUnit test suites
@@ -250,10 +250,10 @@ npm run test:e2e
 
 ## 🔒 Security & Disclosure
 
-If you discover a security vulnerability within Mangaforum, please submit a report through GitHub Security Advisories or contact the core maintainers. Vulnerabilities are addressed with the highest priority following coordinated disclosure practices.
+If you discover a security vulnerability within Manux, please submit a report through GitHub Security Advisories or contact the core maintainers. Vulnerabilities are addressed with the highest priority following coordinated disclosure practices.
 
 ---
 
 ## 📄 License
 
-Mangaforum is open-source software licensed under the [MIT License](LICENSE).
+Manux is open-source software licensed under the [MIT License](LICENSE).

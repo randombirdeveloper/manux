@@ -74,6 +74,20 @@ final class AppRouteInstaller implements ContributionInstallerInterface
 
     public function uninstall(string $extensionId): void
     {
+        $routes = $this->installedRoutes[$extensionId] ?? [];
+        $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+        foreach ($routes as $route) {
+            $method = (string)($route['method'] ?? '');
+            $path = (string)($route['path'] ?? '');
+            $name = isset($route['name']) ? (string)$route['name'] : '';
+            if ($method !== '' && $path !== '') {
+                $this->router->removeRoute($method, $path);
+            }
+            if ($name !== '') {
+                $catalog->unregisterExtensionRoute($name);
+            }
+        }
+        $this->collisionDetector->removeByOwner($extensionId);
         unset($this->installedRoutes[$extensionId]);
     }
 

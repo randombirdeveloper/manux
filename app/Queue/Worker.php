@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queue;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Application\Contracts\QueueWorkerHeartbeatInterface;
 use App\Domain\Entities\FailedJob;
 use App\Logging\Logger;

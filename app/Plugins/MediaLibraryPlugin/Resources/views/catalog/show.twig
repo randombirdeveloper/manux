@@ -4,11 +4,11 @@
 {% set relatedCards = relatedCards ?? [] %}
 {% set similarItems = similarItems ?? [] %}
 {% set isLoggedIn = (isLoggedIn ?? false) %}
-{% set referer = (server_get('HTTP_REFERER') ?? '') %}
+{% set referer = (referer ?? '') %}
 {% set fromList = str_contains(referer, '/collections/') or str_contains(referer, '/tier-lists/') or str_contains(referer, '/lists') %}
 {% set backUrl = fromList ? referer : (true ? route('media.catalog') : '/media/catalog') %}
 {% set backLabel = fromList ? __('media.discovery.back_to_discovery') : __('media.meta.back_to_catalog') %}
-{% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/media/catalog'}) : '/login' %}
+{% set loginUrl = (loginUrl ?? (true ? route('login') : '/login')) %}
 {% if not (item == null) %}
 {% set releaseYear = item.getReleaseYear() %}
 {% set originCode = item.getCountryOfOrigin() %}

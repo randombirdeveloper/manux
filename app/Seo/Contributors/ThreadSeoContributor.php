@@ -77,7 +77,7 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
             );
 
             $breadcrumbs = [
-                ['name' => (string)\App\Core\Config::get('app.name', 'Manux Forum'), 'url' => $context->baseUrl . '/'],
+                ['name' => (string)\App\Core\Config::get('app.name', 'Manux'), 'url' => $context->baseUrl . '/'],
             ];
             if (!empty($threadData['category_name']) || !empty($threadData['category_id'])) {
                 $catName = localized_value((string)($threadData['category_name'] ?? ''), $context->locale);
@@ -125,7 +125,7 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
             $catId = (int)($catData['id'] ?? 0);
             $catUrl = $catId > 0 ? route('categories.show', ['id' => $catId]) : route('categories.index');
             $breadcrumbs = [
-                ['name' => (string)\App\Core\Config::get('app.name', 'Manux Forum'), 'url' => $context->baseUrl . '/'],
+                ['name' => (string)\App\Core\Config::get('app.name', 'Manux'), 'url' => $context->baseUrl . '/'],
                 ['name' => $name, 'url' => $catUrl],
             ];
             $breadcrumbSchema = $this->structuredDataBuilder->buildBreadcrumbs($breadcrumbs, $context->baseUrl);

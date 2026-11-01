@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\View\PageBuilder;
 
-use App\Application\Contracts\PageLayoutRepositoryInterface as ApplicationPageLayoutRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
 
-class LayoutManager implements PageLayoutRepositoryInterface, ApplicationPageLayoutRepositoryInterface
+class LayoutManager implements PageLayoutRepositoryInterface
 {
     private PageLayoutRepositoryInterface $repository;
 
@@ -17,8 +16,6 @@ class LayoutManager implements PageLayoutRepositoryInterface, ApplicationPageLay
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(PageLayoutRepositoryInterface::class)) {
             $this->repository = app(PageLayoutRepositoryInterface::class);
-        } elseif (function_exists('app') && app()->has(ApplicationPageLayoutRepositoryInterface::class)) {
-            $this->repository = app(ApplicationPageLayoutRepositoryInterface::class);
         } else {
             $this->repository = new class () implements PageLayoutRepositoryInterface {
                 public function saveLayout(string $name, string $slug, array $layoutData, string $routePattern = '', string $tenantId = 'default', int $authorId = 0): int

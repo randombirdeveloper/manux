@@ -6,10 +6,9 @@ namespace App\Modules\Engagement\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\UserBadge;
-use App\Domain\Repositories\UserBadgeRepositoryInterface as LegacyUserBadgeRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface;
 
-class DatabaseUserBadgeRepository implements UserBadgeRepositoryInterface, LegacyUserBadgeRepositoryInterface
+class DatabaseUserBadgeRepository implements UserBadgeRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

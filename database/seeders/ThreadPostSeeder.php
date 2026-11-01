@@ -36,7 +36,7 @@ class ThreadPostSeeder extends Seeder
 
         $threadsData = [
             [
-                'title' => 'Manux Forum Platformuna Hoş Geldiniz!',
+                'title' => 'Manux Platformuna Hoş Geldiniz!',
                 'slug' => 'manux-forum-platformuna-hos-geldiniz',
                 'category_id' => (int)$announcementsCat->id,
                 'user_id' => (int)$admin->id,

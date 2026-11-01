@@ -27,7 +27,7 @@ final class CookieConsentService
             'show_floating_trigger' => '1',
             'third_party_gate_enabled' => '1',
             'hosting_law_5651_enabled' => '1',
-            'data_controller_name' => (string)config('app.name', 'Manux Forum'),
+            'data_controller_name' => (string)config('app.name', 'Manux'),
             'data_controller_email' => 'kvkk@example.com',
             'data_controller_address' => 'İstanbul, Türkiye',
             'data_controller_kep' => 'forum@hs01.kep.tr',

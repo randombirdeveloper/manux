@@ -8,13 +8,7 @@
     <div class="p-6">
         <form method="POST" action="{{ sanitize(route('admin.media.providers')) }}" class="space-y-4 max-w-xl">
             {{ csrf_field()|raw }}
-            <div>
-                <label class="block text-sm font-medium mb-1">
-                    {{ sanitize(__('media.provider.mal')) }} {{ sanitize(__('media.admin.client_id')) }}
-                </label>
-                <input type="text" name="media_mal_client_id" value="{{ sanitize(malClientId) }}" class="admin-input w-full" placeholder="{{ sanitize(__('media.admin.enter_client_id')) }}" />
-                <p class="text-xs text-gray-400 mt-1">{{ sanitize(__('media.admin.mal_desc')) }}</p>
-            </div>
+            {{ admin_field('text', 'media_mal_client_id', {'label': __('media.provider.mal') ~ ' ' ~ __('media.admin.client_id'), 'value': malClientId, 'placeholder': __('media.admin.enter_client_id'), 'help': __('media.admin.mal_desc')}) }}
             <div>
                 <button type="submit" class="admin-btn admin-btn-primary">
                     {{ sanitize(__('media.common.save')) }}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Enums\SystemCapability;
 use App\Security\PermissionRegistry;
 use BackedEnum;

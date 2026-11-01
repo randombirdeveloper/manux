@@ -24,6 +24,8 @@ interface OutboxRepositoryInterface
 
     public function complete(int $id, string $claimToken): bool;
 
+    public function completeBatch(array $claims): int;
+
     public function fail(
         int $id,
         string $claimToken,
@@ -35,6 +37,8 @@ interface OutboxRepositoryInterface
     public function recordConsumerAck(int|string $tenantId, string $eventId, string $consumerKey): bool;
 
     public function isConsumerAcked(int|string $tenantId, string $eventId, string $consumerKey): bool;
+
+    public function getAckedConsumersForEvents(int|string $tenantId, array $eventIds): array;
 
     public function markProcessed(int $id): void;
 

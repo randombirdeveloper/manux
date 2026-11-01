@@ -1,28 +1,5 @@
-{% set config = config ?? [] %}
-{% set theme = (theme ?? 'default') %}
-{% set mode = (mode ?? 'dark') %}
-{% set accent = (accent ?? 'crimson') %}
-{% set preview = (preview is not empty) %}
-{% set canBypass = (can_bypass is not empty) %}
-{% set siteName = (true ? config('app.name', 'Manux') : 'Manux') %}
-{% set title = (config['title'] ?? __('maintenance.default_heading')) %}
-{% set message = (config['message'] ?? __('maintenance.default_message')) %}
-{% set contactEmail = (true ? config('app.contact_email', '') : '') %}
-{% set logoSrc = (true ? config('app.logo', '') : '') %}
-{% set csrfToken = true ? csrf_token() : '' %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
-{% set overlayOpacity = (config['overlay_opacity'] ?? 0.82) %}
-{% set animSpeed = (config['animation_speed'] ?? 'normal') %}
-{% set sakuraEnabled = (config['sakura_enabled'] is not defined) or (config['sakura_enabled'] is not empty) %}
-{% set estimatedEndAt = (config['estimated_end_at'] is not empty) ? config['estimated_end_at'] : null %}
-{% set countdownLabels = {'days': {'id': 'val-days', 'lbl': __('maintenance.countdown.days')}, 'hours': {'id': 'val-hours', 'lbl': __('maintenance.countdown.hours')}, 'minutes': {'id': 'val-mins', 'lbl': __('maintenance.countdown.minutes')}, 'seconds': {'id': 'val-secs', 'lbl': __('maintenance.countdown.seconds')}} %}
-{% set modeOptions = {'dark': {'icon': 'fa-moon', 'lbl': __('maintenance.modes.dark')}, 'light': {'icon': 'fa-sun', 'lbl': __('maintenance.modes.light')}, 'midnight': {'icon': 'fa-star', 'lbl': __('maintenance.modes.midnight')}, 'ocean': {'icon': 'fa-water', 'lbl': __('maintenance.modes.ocean')}} %}
-{% set accentOptions = {'crimson': __('maintenance.accents.crimson'), 'emerald': __('maintenance.accents.emerald'), 'indigo': __('maintenance.accents.indigo'), 'amber': __('maintenance.accents.amber'), 'cyan': __('maintenance.accents.cyan')} %}
-{% set bgModeOptions = {'auto': __('maintenance.bg_modes.auto'), 'scrolling': __('maintenance.bg_modes.scrolling'), 'static': __('maintenance.bg_modes.static'), 'solid': __('maintenance.bg_modes.solid')} %}
-{% set dataSaverAttached = extension_active('data_saver') %}
-{% set dataSaverLevels = {'off': __('maintenance.data_saver_levels.off'), 'low': __('maintenance.data_saver_levels.low'), 'medium': __('maintenance.data_saver_levels.medium'), 'high': __('maintenance.data_saver_levels.high'), 'auto': __('maintenance.data_saver_levels.auto')} %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="{{ preview ? 'true' : 'false' }}" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }} accent-{{ sanitize(accent) }}">
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="{{ preview ? 'true' : 'false' }}" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ themeModeClass }} {{ safeAccentClass }}">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">

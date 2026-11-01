@@ -33,19 +33,10 @@ final class ThreadSubscriptionsPluginServiceProvider implements FeatureProviderI
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('ThreadSubscriptionsPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('thread_subscriptions', $locale, $group, [], $file);
-                }
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'thread_subscriptions',
+            \App\Core\Path::plugin('ThreadSubscriptionsPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

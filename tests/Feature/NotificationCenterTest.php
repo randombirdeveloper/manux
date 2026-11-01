@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Application\Notifications\NotificationCommandService;
-use App\Application\Notifications\NotificationQueryService;
+use App\Modules\Messaging\Application\Service\NotificationCommandService;
+use App\Modules\Messaging\Application\Service\NotificationQueryService;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;

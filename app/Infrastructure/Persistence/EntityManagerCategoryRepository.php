@@ -6,10 +6,9 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
-use App\Domain\Repositories\CategoryRepositoryInterface as LegacyCategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
-class EntityManagerCategoryRepository implements CategoryRepositoryInterface, LegacyCategoryRepositoryInterface
+class EntityManagerCategoryRepository implements CategoryRepositoryInterface
 {
     private ?EntityStoreInterface $em;
 

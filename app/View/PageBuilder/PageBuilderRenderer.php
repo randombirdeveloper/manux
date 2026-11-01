@@ -194,14 +194,15 @@ class PageBuilderRenderer
         $contextData['has_stats_rendered'] = $hasStatsWidget || !empty($contextData['has_stats_rendered']);
 
         $sections = $layoutData['sections'] ?? [];
+        $leadBlockHtml = $leadHtml !== '' ? trim(\App\Core\FileLoader::capture('theme.default.ui.page_builder', ['builderMode' => 'lead', 'leadHtml' => $leadHtml])) : '';
         if (empty($sections)) {
-            $contentHtml = $leadHtml !== '' ? "<div class='container my-6'>{$leadHtml}</div>" : '';
+            $contentHtml = $leadBlockHtml;
         } else {
             $contentHtml = '';
             foreach ($sections as $index => $section) {
                 $contentHtml .= $this->builderEngine->renderSection($section, $contextData);
-                if ($index === 0 && $leadHtml !== '') {
-                    $contentHtml .= "<div class='container my-6'>{$leadHtml}</div>";
+                if ($index === 0 && $leadBlockHtml !== '') {
+                    $contentHtml .= $leadBlockHtml;
                 }
             }
         }
@@ -222,12 +223,8 @@ class PageBuilderRenderer
         return $this->renderLayoutData($layoutData, $slug, $contextData, $layout);
     }
 
-    public function renderPageType(
-        string|PageType $pageType,
-        array $contextData = [],
-        ?string $specificKey = null,
-        ?string $layout = 'main'
-    ): string {
+    public function renderPageType(string|PageType $pageType, array $contextData = [], ?string $specificKey = null, ?string $layout = 'main'): string
+    {
         $typeStr = $pageType instanceof PageType ? $pageType->value : (string)$pageType;
         $tenantId = (string)($contextData['tenant_id'] ?? ($_SESSION['tenant_id'] ?? 'default'));
         $themeName = $this->templateEngine->getThemeManager()->getActiveTheme();
@@ -250,7 +247,6 @@ class PageBuilderRenderer
         if (empty($saved) || empty($saved['layout_data']['sections'])) {
             return null;
         }
-
         return $this->renderLayoutData($saved['layout_data'], $slug, $contextData, null);
     }
 

@@ -19,10 +19,10 @@ final class OpenApiExporter implements ExporterInterface
         string $version = '3.0.0',
         ?string $description = null
     ) {
-        $translatedTitle = function_exists('__') ? __('api.documentation.title') : null;
-        $this->title = $title ?? ($translatedTitle && $translatedTitle !== 'api.documentation.title' ? $translatedTitle : 'Forum API');
+        $translatedTitle = function_exists('__') ? __('api.documentation.title', [], 'en') : null;
+        $this->title = $title ?? ($translatedTitle && $translatedTitle !== 'api.documentation.title' ? $translatedTitle : 'Manux API');
         $this->version = $version;
-        $this->description = $description ?? 'Enterprise Forum Platform API Specification';
+        $this->description = $description ?? 'Manux API Specification';
     }
 
     public function export(RouteCatalog $catalog): array
@@ -113,7 +113,7 @@ final class OpenApiExporter implements ExporterInterface
                 ],
                 'responses' => [
                     'Problem' => [
-                        'description' => function_exists('__') ? __('api.documentation.problem_response') : 'Problem Details RFC7807 Error Response',
+                        'description' => function_exists('__') ? __('api.documentation.problem_response', [], 'en') : 'Problem Details RFC7807 Error Response',
                         'content' => [
                             'application/problem+json' => [
                                 'schema' => [
@@ -273,7 +273,7 @@ final class OpenApiExporter implements ExporterInterface
         $successList = $customResponses['success'] ?? [200];
         foreach ($successList as $status) {
             $responses[(string)$status] = [
-                'description' => function_exists('__') ? __('api.documentation.successful_response') : 'Successful operation',
+                'description' => function_exists('__') ? __('api.documentation.successful_response', [], 'en') : 'Successful operation',
             ];
         }
 

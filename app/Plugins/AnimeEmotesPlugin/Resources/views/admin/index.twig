@@ -117,7 +117,7 @@
                                         </a>
                                         <form action="{{ sanitize(route('admin.anime_emotes.delete', {'id': emote.id})) }}" method="POST" class="inline" data-confirm="{{ sanitize(__('anime_emotes.delete_confirm_title')) }}" {{ confirmation_dataset(route('admin.anime_emotes.delete', {'id': emote.id}), 'DELETE') }}>
                                             {{ csrf_field()|raw }}
-                                            <input type="hidden" name="_method" value="DELETE" />
+                                            {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
                                             <button type="submit" class="btn btn--ghost btn--xs text-danger hover:text-red-400" title="{{ sanitize(__('anime_emotes.delete')) }}">
                                                 <i class="fa-solid fa-trash-can text-xs"></i>
                                             </button>

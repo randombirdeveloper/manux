@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Forum;
 
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\View\Components\AbstractComponent;
 
 class ActiveMembersComponent extends AbstractComponent

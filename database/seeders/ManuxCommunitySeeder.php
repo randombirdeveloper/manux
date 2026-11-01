@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Database\DatabaseInspectionService;
 use App\Database\EntityManager;
+use App\Database\Query\QueryBuilder;
 use App\Database\Seeder;
 use App\Domain\Entities\User;
 use PDO;
@@ -21,24 +23,23 @@ final class ManuxCommunitySeeder extends Seeder
         if (!$pdo instanceof PDO) {
             throw new RuntimeException('seed.errors.pdo_required');
         }
+        $inspection = new DatabaseInspectionService($em->getConnection());
 
-        $existing = $pdo->prepare('SELECT id FROM categories WHERE slug = :slug LIMIT 1');
-        $existing->execute(['slug' => 'manux-merkezi']);
-        if ($existing->fetchColumn() !== false) {
+        if ($this->qb($pdo)->table('categories')->where('slug', 'manux-merkezi')->exists()) {
             $this->seedSettings($pdo);
             return;
         }
 
         $categoryIds = $this->seedCategories($pdo);
-        $threadIds = $this->seedThreads($pdo, (int)$admin->id, $categoryIds);
-        if ($this->tableExists($pdo, 'media_items')) {
+        $threadIds = $this->seedThreads($pdo, $inspection, (int)$admin->id, $categoryIds);
+        if ($inspection->hasTable('media_items')) {
             $this->seedMedia($pdo, (int)$admin->id);
         }
-        if ($this->tableExists($pdo, 'blog_posts')) {
+        if ($inspection->hasTable('blog_posts')) {
             $this->seedBlog($pdo, (int)$admin->id);
         }
-        if ($this->tableExists($pdo, 'site_seo_settings')) {
-            $this->seedSeo($pdo, $categoryIds, $threadIds);
+        if ($inspection->hasTable('site_seo_settings')) {
+            $this->seedSeo($pdo, $inspection, $categoryIds, $threadIds);
         }
         $this->seedSettings($pdo);
     }
@@ -49,6 +50,7 @@ final class ManuxCommunitySeeder extends Seeder
         if (!$pdo instanceof PDO) {
             throw new RuntimeException('seed.errors.pdo_required');
         }
+        $inspection = new DatabaseInspectionService($em->getConnection());
 
         $tables = [
             'activity_items', 'ai_summaries', 'announcements', 'attachments', 'audit_logs',
@@ -81,16 +83,17 @@ final class ManuxCommunitySeeder extends Seeder
             'site_seo_settings',
         ];
 
-        $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
+        $inspection->setForeignKeyChecks(false);
         try {
             foreach ($tables as $table) {
-                $pdo->exec('TRUNCATE TABLE `' . $table . '`');
+                if ($inspection->hasTable($table)) {
+                    $this->qb($pdo)->table($table)->delete();
+                }
             }
-            $stmt = $pdo->prepare('DELETE FROM users WHERE id <> :admin_id');
-            $stmt->execute(['admin_id' => $adminId]);
-            $pdo->exec('ALTER TABLE users AUTO_INCREMENT = ' . ($adminId + 1));
+            $this->qb($pdo)->table('users')->where('id', '!=', $adminId)->delete();
+            $inspection->resetAutoIncrement('users', $adminId + 1);
         } finally {
-            $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
+            $inspection->setForeignKeyChecks(true);
         }
         $em->clear();
     }
@@ -129,14 +132,12 @@ final class ManuxCommunitySeeder extends Seeder
             'creative_art' => ['cizim-yaratici-tasarim', 'community', 'fa-palette', '#d946ef', 53, 0, '/assets/images/community/categories/death-note.webp', '/assets/images/community/categories/death-note-banner.webp'],
         ];
 
-        $sql = 'INSERT INTO categories (name, slug, description, parent_id, icon, icon_type, layout_type, order_position, is_active, access_type, image, banner_image, is_qa_mode, is_popular, auto_close_after_days, created_at, updated_at) VALUES (:name, :slug, :description, :parent_id, :icon, :icon_type, :layout_type, :order_position, 1, :access_type, :image, :banner_image, 0, :is_popular, 0, :created_at, :updated_at)';
-        $stmt = $pdo->prepare($sql);
         $ids = [];
         $now = date('Y-m-d H:i:s');
         foreach ($items as $key => [$slug, $parentKey, $icon, $color, $order, $popular, $image, $banner]) {
             $nameKey = 'manux_seed.categories.' . $key . '.name';
             $descriptionKey = 'manux_seed.categories.' . $key . '.description';
-            $stmt->execute([
+            $ids[$key] = (int)$this->qb($pdo)->table('categories')->insertGetId([
                 'name' => $this->localized($nameKey),
                 'slug' => $slug,
                 'description' => $this->localized($descriptionKey),
@@ -145,21 +146,21 @@ final class ManuxCommunitySeeder extends Seeder
                 'icon_type' => 'fontawesome',
                 'layout_type' => $parentKey === null ? 'large' : 'compact',
                 'order_position' => $order,
+                'is_active' => 1,
                 'access_type' => 'whitelist',
                 'image' => $image,
                 'banner_image' => $banner,
+                'is_qa_mode' => 0,
                 'is_popular' => $popular,
+                'auto_close_after_days' => 0,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            $idStmt = $pdo->prepare('SELECT id FROM categories WHERE slug = :slug LIMIT 1');
-            $idStmt->execute(['slug' => $slug]);
-            $ids[$key] = (int)$idStmt->fetchColumn();
         }
         return $ids;
     }
 
-    private function seedThreads(PDO $pdo, int $adminId, array $categories): array
+    private function seedThreads(PDO $pdo, DatabaseInspectionService $inspection, int $adminId, array $categories): array
     {
         $items = [
             'rules' => ['manux-forum-kurallari', 'hub', true, true, 680, '/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
@@ -178,11 +179,7 @@ final class ManuxCommunitySeeder extends Seeder
             'offtopic' => ['serbest-sohbet-ve-gunluk-kahve-kosesi', 'off_topic', true, false, 450, '/assets/images/community/categories/spirited-away-banner.webp'],
             'tech' => ['anime-ve-manga-takibi-icin-cihaz-ve-uygulamalar', 'tech_gaming', false, false, 320, '/assets/images/community/categories/code-geass-banner.webp'],
         ];
-        $threadStmt = $pdo->prepare('INSERT INTO threads (category_id, user_id, title, slug, is_locked, is_pinned, views, content, publication_status, published_at, created_at, updated_at) VALUES (:category_id, :user_id, :title, :slug, :is_locked, :is_pinned, :views, :content, :publication_status, :published_at, :created_at, :updated_at)');
-        $postStmt = $pdo->prepare('INSERT INTO posts (thread_id, user_id, content, content_format, created_at, updated_at) VALUES (:thread_id, :user_id, :content, :content_format, :created_at, :updated_at)');
-        $seoStmt = $this->tableExists($pdo, 'thread_seo_metadata')
-            ? $pdo->prepare('INSERT INTO thread_seo_metadata (thread_id, meta_title, meta_description, meta_keywords, og_image, created_at, updated_at) VALUES (:thread_id, :title, :description, :keywords, :og_image, :created_at, :updated_at)')
-            : null;
+        $hasThreadSeo = $inspection->hasTable('thread_seo_metadata');
         $ids = [];
         $now = date('Y-m-d H:i:s');
         foreach ($items as $key => [$slug, $categoryKey, $pinned, $locked, $views, $ogImage]) {
@@ -190,29 +187,54 @@ final class ManuxCommunitySeeder extends Seeder
             $contentKey = 'manux_seed.threads.' . $key . '.content';
             $title = $this->localized($titleKey);
             $content = $this->localized($contentKey);
-            $threadStmt->execute(['category_id' => $categories[$categoryKey], 'user_id' => $adminId, 'title' => $title, 'slug' => $slug, 'is_locked' => (int)$locked, 'is_pinned' => (int)$pinned, 'views' => $views, 'content' => $content, 'publication_status' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
-            $idStmt = $pdo->prepare('SELECT id FROM threads WHERE slug = :slug LIMIT 1');
-            $idStmt->execute(['slug' => $slug]);
-            $threadId = (int)$idStmt->fetchColumn();
+            $threadId = (int)$this->qb($pdo)->table('threads')->insertGetId([
+                'category_id' => $categories[$categoryKey],
+                'user_id' => $adminId,
+                'title' => $title,
+                'slug' => $slug,
+                'is_locked' => (int)$locked,
+                'is_pinned' => (int)$pinned,
+                'views' => $views,
+                'content' => $content,
+                'publication_status' => 'published',
+                'published_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
             $ids[$key] = $threadId;
-            $postCheck = $pdo->prepare('SELECT COUNT(*) FROM posts WHERE thread_id = :thread_id');
-            $postCheck->execute(['thread_id' => $threadId]);
-            if ((int)$postCheck->fetchColumn() === 0) {
-                $postStmt->execute(['thread_id' => $threadId, 'user_id' => $adminId, 'content' => $content, 'content_format' => 'html', 'created_at' => $now, 'updated_at' => $now]);
+            if (!$this->qb($pdo)->table('posts')->where('thread_id', $threadId)->exists()) {
+                $this->qb($pdo)->table('posts')->insert([
+                    'thread_id' => $threadId,
+                    'user_id' => $adminId,
+                    'content' => $content,
+                    'content_format' => 'html',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
             }
-            $titleValues = $this->translatedValues($titleKey);
-            foreach ($titleValues as &$tVal) {
-                $tVal .= ' | Manux';
+            if ($hasThreadSeo) {
+                $titleValues = $this->translatedValues($titleKey);
+                foreach ($titleValues as &$tVal) {
+                    $tVal .= ' | Manux';
+                }
+                unset($tVal);
+                $metaTitle = $this->encodeTranslations($titleValues);
+                $descValues = $this->translatedValues($contentKey);
+                foreach ($descValues as &$dVal) {
+                    $dVal = mb_substr(strip_tags($dVal), 0, 155);
+                }
+                unset($dVal);
+                $metaDesc = $this->encodeTranslations($descValues);
+                $this->qb($pdo)->table('thread_seo_metadata')->insert([
+                    'thread_id' => $threadId,
+                    'meta_title' => $metaTitle,
+                    'meta_description' => $metaDesc,
+                    'meta_keywords' => $this->localized('manux_seed.seo.keywords'),
+                    'og_image' => $ogImage,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
             }
-            unset($tVal);
-            $metaTitle = $this->encodeTranslations($titleValues);
-            $descValues = $this->translatedValues($contentKey);
-            foreach ($descValues as &$dVal) {
-                $dVal = mb_substr(strip_tags($dVal), 0, 155);
-            }
-            unset($dVal);
-            $metaDesc = $this->encodeTranslations($descValues);
-            $seoStmt?->execute(['thread_id' => $threadId, 'title' => $metaTitle, 'description' => $metaDesc, 'keywords' => $this->localized('manux_seed.seo.keywords'), 'og_image' => $ogImage, 'created_at' => $now, 'updated_at' => $now]);
         }
         return $ids;
     }
@@ -247,7 +269,6 @@ final class ManuxCommunitySeeder extends Seeder
             ['manga','56166','Overgeared',80.17,315,'manhwa',null,'/assets/media/posters/manga_56166.jpg',null,2020,'KR',7.98,null,147727,117460,null],
             ['manga','54688','Eleceed',82.28,318,'manhwa',null,'/assets/media/posters/manga_54688.jpg','/assets/media/banners/eleceed.webp',2018,'KR',8.69,null,147171,106929,null],
         ];
-        $stmt = $pdo->prepare('INSERT INTO media_items (tenant_id,type,format,status,season_year,title_romaji,title_english,cover_image,banner_image,episodes,chapters,average_score,popularity,is_adult,mal_id,kitsu_id,anilist_id,extra_meta,created_at,updated_at) VALUES (:tenant_id,:type,:format,:status,:season_year,:title,:title_english,:cover,:banner,:episodes,:chapters,:average_score,:popularity,0,:mal_id,:kitsu_id,:anilist_id,:extra_meta,:created_at,:updated_at)');
         $ids = ['anime' => [], 'manga' => []];
         $now = date('Y-m-d H:i:s');
         foreach ($items as [$type,$kitsuId,$title,$score,$rank,$format,$progress,$cover,$banner,$year,$country,$malScore,$imdbScore,$malId,$anilistId,$imdbId]) {
@@ -265,10 +286,28 @@ final class ManuxCommunitySeeder extends Seeder
                 'kitsu_url' => 'https://kitsu.app/' . $type . '/' . $kitsuId,
                 'anilist_url' => $anilistId !== null ? 'https://anilist.co/' . $type . '/' . $anilistId : null,
             ];
-            $stmt->execute(['tenant_id' => self::TENANT,'type' => $type,'format' => $format,'status' => 'finished','season_year' => $year,'title' => $title,'title_english' => $title,'cover' => $cover,'banner' => $banner,'episodes' => $type === 'anime' ? $progress : null,'chapters' => $type === 'manga' ? $progress : null,'average_score' => $score,'popularity' => $rank,'mal_id' => $malId,'kitsu_id' => $kitsuId,'anilist_id' => $anilistId,'extra_meta' => json_encode($extraMeta, JSON_UNESCAPED_SLASHES),'created_at' => $now,'updated_at' => $now]);
-            $idStmt = $pdo->prepare('SELECT id FROM media_items WHERE kitsu_id=:kitsu_id AND type=:type LIMIT 1');
-            $idStmt->execute(['kitsu_id' => $kitsuId,'type' => $type]);
-            $ids[$type][$kitsuId] = (int)$idStmt->fetchColumn();
+            $ids[$type][$kitsuId] = (int)$this->qb($pdo)->table('media_items')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'type' => $type,
+                'format' => $format,
+                'status' => 'finished',
+                'season_year' => $year,
+                'title_romaji' => $title,
+                'title_english' => $title,
+                'cover_image' => $cover,
+                'banner_image' => $banner,
+                'episodes' => $type === 'anime' ? $progress : null,
+                'chapters' => $type === 'manga' ? $progress : null,
+                'average_score' => $score,
+                'popularity' => $rank,
+                'is_adult' => 0,
+                'mal_id' => $malId,
+                'kitsu_id' => $kitsuId,
+                'anilist_id' => $anilistId,
+                'extra_meta' => json_encode($extraMeta, JSON_UNESCAPED_SLASHES),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
         $this->seedMediaLists($pdo, $adminId, $ids, $now);
         return $ids;
@@ -280,20 +319,52 @@ final class ManuxCommunitySeeder extends Seeder
             ['anime','populer-anime-seckisi','manux_seed.lists.anime_title','manux_seed.lists.anime_description'],
             ['manga','populer-manga-manhwa-seckisi','manux_seed.lists.manga_title','manux_seed.lists.manga_description'],
         ];
-        $listStmt = $pdo->prepare('INSERT INTO media_custom_lists (tenant_id,user_id,title,slug,description,visibility,is_ranked,entries_count,cover_image_path,cover_entry_id,created_at,updated_at) VALUES (:tenant_id,:user_id,:title,:slug,:description,:visibility,1,:entries_count,:cover_image_path,:cover_entry_id,:created_at,:updated_at)');
-        $itemStmt = $pdo->prepare('INSERT INTO media_custom_list_items (list_id,media_item_id,position,notes,created_at) VALUES (:list_id,:media_item_id,:position,:notes,:created_at)');
-        $projectionStmt = $pdo->prepare('INSERT INTO media_list_discovery_index (tenant_id,list_kind,list_id,owner_user_id,title,slug,description,visibility,cover_image_path,cover_entry_id,entries_count,anime_count,manga_count,like_count,created_at,updated_at) VALUES (:tenant_id,:list_kind,:list_id,:owner_user_id,:title,:slug,:description,:visibility,:cover_image_path,:cover_entry_id,:entries_count,:anime_count,:manga_count,0,:created_at,:updated_at)');
         foreach ($definitions as [$type,$slug,$titleKey,$descriptionKey]) {
             $entryIds = array_values($ids[$type]);
-            $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$entryIds[0])->fetch(PDO::FETCH_ASSOC);
+            $coverImage = $this->qb($pdo)->table('media_items')->where('id', (int)$entryIds[0])->value('cover_image');
             $title = $this->localized($titleKey);
             $description = $this->localized($descriptionKey);
-            $listStmt->execute(['tenant_id' => self::TENANT,'user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','entries_count' => count($entryIds),'cover_image_path' => null,'cover_entry_id' => $entryIds[0],'created_at' => $now,'updated_at' => $now]);
-            $listId = (int)$pdo->lastInsertId();
+            $listId = (int)$this->qb($pdo)->table('media_custom_lists')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'user_id' => $adminId,
+                'title' => $title,
+                'slug' => $slug,
+                'description' => $description,
+                'visibility' => 'public',
+                'is_ranked' => 1,
+                'entries_count' => count($entryIds),
+                'cover_image_path' => null,
+                'cover_entry_id' => $entryIds[0],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
             foreach ($entryIds as $position => $mediaId) {
-                $itemStmt->execute(['list_id' => $listId,'media_item_id' => $mediaId,'position' => $position + 1,'notes' => null,'created_at' => $now]);
+                $this->qb($pdo)->table('media_custom_list_items')->insert([
+                    'list_id' => $listId,
+                    'media_item_id' => $mediaId,
+                    'position' => $position + 1,
+                    'notes' => null,
+                    'created_at' => $now,
+                ]);
             }
-            $projectionStmt->execute(['tenant_id' => self::TENANT,'list_kind' => 'collection','list_id' => $listId,'owner_user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => $coverRow['cover_image'] ?? null,'cover_entry_id' => $entryIds[0],'entries_count' => count($entryIds),'anime_count' => $type === 'anime' ? count($entryIds) : 0,'manga_count' => $type === 'manga' ? count($entryIds) : 0,'created_at' => $now,'updated_at' => $now]);
+            $this->qb($pdo)->table('media_list_discovery_index')->insert([
+                'tenant_id' => self::TENANT,
+                'list_kind' => 'collection',
+                'list_id' => $listId,
+                'owner_user_id' => $adminId,
+                'title' => $title,
+                'slug' => $slug,
+                'description' => $description,
+                'visibility' => 'public',
+                'cover_image_path' => is_string($coverImage) ? $coverImage : null,
+                'cover_entry_id' => $entryIds[0],
+                'entries_count' => count($entryIds),
+                'anime_count' => $type === 'anime' ? count($entryIds) : 0,
+                'manga_count' => $type === 'manga' ? count($entryIds) : 0,
+                'like_count' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
 
         $tierDefinitions = [
@@ -301,8 +372,6 @@ final class ManuxCommunitySeeder extends Seeder
             ['manga','populer-manhwa-manga-tier-listesi','manux_seed.lists.manga_tier_title','manux_seed.lists.manga_tier_description', [['60854','54114','56452'],['56632','54597','58485'],['54688','25436','57618'],['23815','58010','56166','54173']]],
         ];
         $tierRows = [['id' => 's','label' => 'S','color' => '#ff7f7f'],['id' => 'a','label' => 'A','color' => '#ffbf7f'],['id' => 'b','label' => 'B','color' => '#ffff7f'],['id' => 'c','label' => 'C','color' => '#7fff7f']];
-        $templateStmt = $pdo->prepare('INSERT INTO media_tier_templates (tenant_id,created_by,title,slug,description,category,default_tiers_json,entry_pool_json,status,approved_by,approved_at,usage_count,created_at,updated_at) VALUES (:tenant_id,:created_by,:title,:slug,:description,:category,:tiers,:pool,:status,:approved_by,:approved_at,1,:created_at,:updated_at)');
-        $tierStmt = $pdo->prepare('INSERT INTO media_tier_lists (tenant_id,user_id,template_id,title,slug,description,visibility,cover_image_path,cover_entry_id,tiers_json,created_at,updated_at) VALUES (:tenant_id,:user_id,:template_id,:title,:slug,:description,:visibility,:cover_image_path,:cover_entry_id,:tiers_json,:created_at,:updated_at)');
         foreach ($tierDefinitions as [$type,$slug,$titleKey,$descriptionKey,$groups]) {
             $rows = [];
             $pool = [];
@@ -313,12 +382,55 @@ final class ManuxCommunitySeeder extends Seeder
             }
             $title = $this->localized($titleKey);
             $description = $this->localized($descriptionKey);
-            $templateStmt->execute(['tenant_id' => self::TENANT,'created_by' => $adminId,'title' => $title,'slug' => $slug . '-sablon','description' => $description,'category' => $type,'tiers' => json_encode($tierRows, JSON_UNESCAPED_UNICODE),'pool' => json_encode($pool),'status' => 'approved','approved_by' => $adminId,'approved_at' => $now,'created_at' => $now,'updated_at' => $now]);
-            $templateId = (int)$pdo->lastInsertId();
-            $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$pool[0])->fetch(PDO::FETCH_ASSOC);
-            $tierStmt->execute(['tenant_id' => self::TENANT,'user_id' => $adminId,'template_id' => $templateId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => null,'cover_entry_id' => $pool[0],'tiers_json' => json_encode(['rows' => $rows,'pool' => []], JSON_UNESCAPED_UNICODE),'created_at' => $now,'updated_at' => $now]);
-            $tierId = (int)$pdo->lastInsertId();
-            $projectionStmt->execute(['tenant_id' => self::TENANT,'list_kind' => 'tier','list_id' => $tierId,'owner_user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => $coverRow['cover_image'] ?? null,'cover_entry_id' => $pool[0],'entries_count' => count($pool),'anime_count' => $type === 'anime' ? count($pool) : 0,'manga_count' => $type === 'manga' ? count($pool) : 0,'created_at' => $now,'updated_at' => $now]);
+            $templateId = (int)$this->qb($pdo)->table('media_tier_templates')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'created_by' => $adminId,
+                'title' => $title,
+                'slug' => $slug . '-sablon',
+                'description' => $description,
+                'category' => $type,
+                'default_tiers_json' => json_encode($tierRows, JSON_UNESCAPED_UNICODE),
+                'entry_pool_json' => json_encode($pool),
+                'status' => 'approved',
+                'approved_by' => $adminId,
+                'approved_at' => $now,
+                'usage_count' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $coverImage = $this->qb($pdo)->table('media_items')->where('id', (int)$pool[0])->value('cover_image');
+            $tierId = (int)$this->qb($pdo)->table('media_tier_lists')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'user_id' => $adminId,
+                'template_id' => $templateId,
+                'title' => $title,
+                'slug' => $slug,
+                'description' => $description,
+                'visibility' => 'public',
+                'cover_image_path' => null,
+                'cover_entry_id' => $pool[0],
+                'tiers_json' => json_encode(['rows' => $rows,'pool' => []], JSON_UNESCAPED_UNICODE),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $this->qb($pdo)->table('media_list_discovery_index')->insert([
+                'tenant_id' => self::TENANT,
+                'list_kind' => 'tier',
+                'list_id' => $tierId,
+                'owner_user_id' => $adminId,
+                'title' => $title,
+                'slug' => $slug,
+                'description' => $description,
+                'visibility' => 'public',
+                'cover_image_path' => is_string($coverImage) ? $coverImage : null,
+                'cover_entry_id' => $pool[0],
+                'entries_count' => count($pool),
+                'anime_count' => $type === 'anime' ? count($pool) : 0,
+                'manga_count' => $type === 'manga' ? count($pool) : 0,
+                'like_count' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
     }
 
@@ -330,13 +442,21 @@ final class ManuxCommunitySeeder extends Seeder
             'manga' => ['manga-dosyalari','#0ea5e9',2],
             'manhwa' => ['manhwa-webtoon','#14b8a6',3],
         ];
-        $categoryStmt = $pdo->prepare('INSERT INTO blog_categories (tenant_id,parent_id,name,slug,description,color,display_order,created_at,updated_at) VALUES (:tenant_id,NULL,:name,:slug,:description,:color,:display_order,:created_at,:updated_at)');
         $categoryIds = [];
         foreach ($categoryData as $key => [$slug,$color,$order]) {
             $nameKey = 'manux_seed.blog_categories.'.$key.'.name';
             $descriptionKey = 'manux_seed.blog_categories.'.$key.'.description';
-            $categoryStmt->execute(['tenant_id' => self::TENANT,'name' => $this->localized($nameKey),'slug' => $slug,'description' => $this->localized($descriptionKey),'color' => $color,'display_order' => $order,'created_at' => $now,'updated_at' => $now]);
-            $categoryIds[$key] = (int)$pdo->lastInsertId();
+            $categoryIds[$key] = (int)$this->qb($pdo)->table('blog_categories')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'parent_id' => null,
+                'name' => $this->localized($nameKey),
+                'slug' => $slug,
+                'description' => $this->localized($descriptionKey),
+                'color' => $color,
+                'display_order' => $order,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
         $covers = [
             'evangelion' => '/assets/images/community/categories/neon-genesis-evangelion.webp',
@@ -354,10 +474,6 @@ final class ManuxCommunitySeeder extends Seeder
             'eleceed' => ['eleceed-hiz-mizah-bulunmus-aile','manhwa',410],
             'northern_blade' => ['legend-of-the-northern-bladede-sessiz-guc','manhwa',465],
         ];
-        $postStmt = $pdo->prepare('INSERT INTO blog_posts (tenant_id,author_id,slug,status,reading_time,comment_status,view_count,created_at,updated_at,published_at) VALUES (:tenant_id,:author_id,:slug,:status,:reading_time,:comment_status,:view_count,:created_at,:updated_at,:published_at)');
-        $revisionStmt = $pdo->prepare('INSERT INTO blog_post_revisions (post_id,revision_number,author_id,reviewer_id,title,excerpt,content,cover_image_path,status,version,is_ai_generated,created_at,updated_at,reviewed_at) VALUES (:post_id,1,:author_id,:reviewer_id,:title,:excerpt,:content,:cover_image_path,:status,1,0,:created_at,:updated_at,:reviewed_at)');
-        $pivotStmt = $pdo->prepare('INSERT INTO blog_revision_categories (revision_id,category_id) VALUES (:revision_id,:category_id)');
-        $updateStmt = $pdo->prepare('UPDATE blog_posts SET current_revision_id=:current_revision_id,published_revision_id=:published_revision_id,live_revision_id=:live_revision_id WHERE id=:post_id');
         foreach ($posts as $key => [$slug,$category,$views]) {
             $titleKey = 'manux_seed.blogs.'.$key.'.title';
             $excerptKey = 'manux_seed.blogs.'.$key.'.excerpt';
@@ -377,16 +493,47 @@ final class ManuxCommunitySeeder extends Seeder
             }
             $content = $this->encodeTranslations($contentValues);
             $readingTime = max(2, (int)ceil(str_word_count(strip_tags($contentValues['tr'])) / 180));
-            $postStmt->execute(['tenant_id' => self::TENANT,'author_id' => $adminId,'slug' => $slug,'status' => 'published','reading_time' => $readingTime,'comment_status' => 'open','view_count' => $views,'created_at' => $now,'updated_at' => $now,'published_at' => $now]);
-            $postId = (int)$pdo->lastInsertId();
-            $revisionStmt->execute(['post_id' => $postId,'author_id' => $adminId,'reviewer_id' => $adminId,'title' => $this->localized($titleKey),'excerpt' => $this->localized($excerptKey),'content' => $content,'cover_image_path' => $covers[$key],'status' => 'approved','created_at' => $now,'updated_at' => $now,'reviewed_at' => $now]);
-            $revisionId = (int)$pdo->lastInsertId();
-            $pivotStmt->execute(['revision_id' => $revisionId,'category_id' => $categoryIds[$category]]);
-            $updateStmt->execute(['current_revision_id' => $revisionId,'published_revision_id' => $revisionId,'live_revision_id' => $revisionId,'post_id' => $postId]);
+            $postId = (int)$this->qb($pdo)->table('blog_posts')->insertGetId([
+                'tenant_id' => self::TENANT,
+                'author_id' => $adminId,
+                'slug' => $slug,
+                'status' => 'published',
+                'reading_time' => $readingTime,
+                'comment_status' => 'open',
+                'view_count' => $views,
+                'created_at' => $now,
+                'updated_at' => $now,
+                'published_at' => $now,
+            ]);
+            $revisionId = (int)$this->qb($pdo)->table('blog_post_revisions')->insertGetId([
+                'post_id' => $postId,
+                'revision_number' => 1,
+                'author_id' => $adminId,
+                'reviewer_id' => $adminId,
+                'title' => $this->localized($titleKey),
+                'excerpt' => $this->localized($excerptKey),
+                'content' => $content,
+                'cover_image_path' => $covers[$key],
+                'status' => 'approved',
+                'version' => 1,
+                'is_ai_generated' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+                'reviewed_at' => $now,
+            ]);
+            $this->qb($pdo)->table('blog_revision_categories')->insert([
+                'revision_id' => $revisionId,
+                'category_id' => $categoryIds[$category],
+            ]);
+            $this->qb($pdo)->table('blog_posts')->where('id', $postId)->update([
+                'current_revision_id' => $revisionId,
+                'published_revision_id' => $revisionId,
+                'live_revision_id' => $revisionId,
+            ]);
         }
     }
 
-    private function seedSeo(PDO $pdo, array $categoryIds, array $threadIds): void
+    private function seedSeo(PDO $pdo, DatabaseInspectionService $inspection, array $categoryIds, array $threadIds): void
     {
         $now = date('Y-m-d H:i:s');
         $descriptionKey = 'manux_seed.seo.' . 'description';
@@ -399,17 +546,29 @@ final class ManuxCommunitySeeder extends Seeder
             ['forum','manux_seed.seo.forum_title','/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
             ['blog','manux_seed.seo.blog_title','/assets/images/community/categories/death-note-banner.webp'],
             ['media.library','manux_seed.seo.library_title','/assets/media/banners/solo_leveling.webp'],
-            ['media.tierlists','manux_seed.seo.tierlists_title','/assets/images/community/categories/jujutsu-kaisen-banner.webp'],
+            ['media.tierlists','manux_seed.seo.tierlists_title','/assets/images/community/categories/jujutsu-kaisen.webp'],
         ];
-        $stmt = $pdo->prepare('INSERT INTO site_seo_settings (page_identifier,meta_title,meta_description,meta_keywords,og_title,og_description,og_image,og_type,twitter_card,robots,structured_data,created_at,updated_at) VALUES (:page_identifier,:meta_title,:meta_description,:meta_keywords,:og_title,:og_description,:og_image,:og_type,:twitter_card,:robots,:structured_data,:created_at,:updated_at)');
         foreach ($pages as [$identifier,$titleKey,$image]) {
             $title = $this->localized($titleKey);
-            $stmt->execute(['page_identifier' => $identifier,'meta_title' => $title,'meta_description' => $description,'meta_keywords' => $keywords,'og_title' => $title,'og_description' => $description,'og_image' => $image,'og_type' => 'website','twitter_card' => 'summary_large_image','robots' => 'index, follow','structured_data' => json_encode(['@context' => 'https://schema.org','@type' => 'WebSite','name' => 'Manux','description' => $structuredDescription], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),'created_at' => $now,'updated_at' => $now]);
+            $this->qb($pdo)->table('site_seo_settings')->insert([
+                'page_identifier' => $identifier,
+                'meta_title' => $title,
+                'meta_description' => $description,
+                'meta_keywords' => $keywords,
+                'og_title' => $title,
+                'og_description' => $description,
+                'og_image' => $image,
+                'og_type' => 'website',
+                'twitter_card' => 'summary_large_image',
+                'robots' => 'index, follow',
+                'structured_data' => json_encode(['@context' => 'https://schema.org','@type' => 'WebSite','name' => 'Manux','description' => $structuredDescription], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
-        if ($this->tableExists($pdo, 'category_seo_metadata')) {
-            $categoryStmt = $pdo->prepare('INSERT INTO category_seo_metadata (category_id,meta_title,meta_description,meta_keywords,og_image,robots_control,created_at,updated_at) VALUES (:category_id,:meta_title,:meta_description,:keywords,:og_image,:robots_control,:created_at,:updated_at)');
+        if ($inspection->hasTable('category_seo_metadata')) {
             foreach ($categoryIds as $categoryId) {
-                $category = $pdo->query('SELECT name,description,banner_image FROM categories WHERE id=' . (int)$categoryId)->fetch(PDO::FETCH_ASSOC);
+                $category = $this->qb($pdo)->table('categories')->select('name', 'description', 'banner_image')->where('id', (int)$categoryId)->first() ?? [];
                 $nameValues = json_decode((string)($category['name'] ?? ''), true);
                 if (is_array($nameValues)) {
                     foreach ($nameValues as &$nameValue) {
@@ -418,7 +577,16 @@ final class ManuxCommunitySeeder extends Seeder
                     unset($nameValue);
                 }
                 $categoryTitle = is_array($nameValues) ? $this->encodeTranslations($nameValues) : (string)($category['name'] ?? '') . ' | Manux';
-                $categoryStmt->execute(['category_id' => $categoryId,'meta_title' => $categoryTitle,'meta_description' => $category['description'] ?? $description,'keywords' => $keywords,'og_image' => $category['banner_image'] ?? null,'robots_control' => 'index, follow','created_at' => $now,'updated_at' => $now]);
+                $this->qb($pdo)->table('category_seo_metadata')->insert([
+                    'category_id' => $categoryId,
+                    'meta_title' => $categoryTitle,
+                    'meta_description' => $category['description'] ?? $description,
+                    'meta_keywords' => $keywords,
+                    'og_image' => $category['banner_image'] ?? null,
+                    'robots_control' => 'index, follow',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
             }
         }
     }
@@ -439,24 +607,26 @@ final class ManuxCommunitySeeder extends Seeder
             'default_locale' => 'tr',
             'social_links_data' => (string)json_encode($links, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ];
-        $findStmt = $pdo->prepare('SELECT key_name FROM system_settings WHERE key_name=:key_name LIMIT 1');
-        $insertStmt = $pdo->prepare('INSERT INTO system_settings (key_name,value_text,updated_at) VALUES (:key_name,:value_text,:updated_at)');
-        $updateStmt = $pdo->prepare('UPDATE system_settings SET value_text=:value_text,updated_at=:updated_at WHERE key_name=:key_name');
         foreach ($settings as $key => $value) {
-            $data = ['key_name' => $key,'value_text' => $value,'updated_at' => date('Y-m-d H:i:s')];
-            $findStmt->execute(['key_name' => $key]);
-            ($findStmt->fetchColumn() === false ? $insertStmt : $updateStmt)->execute($data);
+            $now = date('Y-m-d H:i:s');
+            if ($this->qb($pdo)->table('system_settings')->where('key_name', $key)->exists()) {
+                $this->qb($pdo)->table('system_settings')->where('key_name', $key)->update([
+                    'value_text' => $value,
+                    'updated_at' => $now,
+                ]);
+            } else {
+                $this->qb($pdo)->table('system_settings')->insert([
+                    'key_name' => $key,
+                    'value_text' => $value,
+                    'updated_at' => $now,
+                ]);
+            }
         }
     }
 
-    private function tableExists(PDO $pdo, string $table): bool
+    private function qb(PDO $pdo): QueryBuilder
     {
-        try {
-            $pdo->query('SELECT 1 FROM `' . $table . '` WHERE 1=0');
-            return true;
-        } catch (\Throwable) {
-            return false;
-        }
+        return new QueryBuilder($pdo);
     }
 
     private function localized(string $key): string

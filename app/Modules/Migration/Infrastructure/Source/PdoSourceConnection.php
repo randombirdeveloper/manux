@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Migration\Infrastructure\Source;
 
+use App\Database\Connection;
+use App\Database\DatabaseInspectionService;
+use App\Database\Query\QueryBuilder;
 use App\Modules\Migration\Domain\Contract\SourceConnectionInterface;
 use PDO;
 use RuntimeException;
@@ -97,45 +100,55 @@ final class PdoSourceConnection implements SourceConnectionInterface
 
     public function getTables(): array
     {
-        $driver = $this->getPdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $rows = $this->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
-            return array_column($rows, 'name');
-        }
-
-        $rows = $this->query("SHOW TABLES");
-        $tables = [];
-        foreach ($rows as $row) {
-            $tables[] = (string)reset($row);
-        }
-        return $tables;
+        $inspector = new DatabaseInspectionService(new Connection($this->getPdo()));
+        return $inspector->getTableNames();
     }
 
     public function getTableColumns(string $tableName): array
     {
-        $driver = $this->getPdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $rows = $this->query("PRAGMA table_info(" . $this->quoteIdentifier($tableName) . ")");
-            return array_column($rows, 'name');
-        }
-
-        $rows = $this->query("SHOW COLUMNS FROM " . $this->quoteIdentifier($tableName));
-        return array_column($rows, 'Field');
+        $inspector = new DatabaseInspectionService(new Connection($this->getPdo()));
+        return array_keys($inspector->getTableColumns($tableName));
     }
 
     public function getRowCount(string $tableName, ?string $where = null, array $params = []): int
     {
-        $sql = "SELECT COUNT(*) FROM " . $this->quoteIdentifier($tableName);
-        if ($where !== null && trim($where) !== '') {
-            $sql .= " WHERE {$where}";
+        if ($where === null || trim($where) === '') {
+            return (new QueryBuilder(new Connection($this->getPdo())))
+                ->table($tableName)
+                ->count();
         }
+        $sql = "SELECT COUNT(*) FROM " . $this->quoteIdentifier($tableName) . " WHERE {$where}";
         return (int)$this->fetchValue($sql, $params);
     }
 
     public function getSampleRows(string $tableName, int $limit = 5): array
     {
         $lim = max(1, min(100, $limit));
-        return $this->query("SELECT * FROM " . $this->quoteIdentifier($tableName) . " LIMIT {$lim}");
+        return (new QueryBuilder(new Connection($this->getPdo())))
+            ->table($tableName)
+            ->limit($lim)
+            ->get();
+    }
+
+    public function findColumnValue(string $tableName, string $keyColumn, string|int $keyValue, string $valueColumn): mixed
+    {
+        $row = (new QueryBuilder(new Connection($this->getPdo())))
+            ->table($tableName)
+            ->select([$valueColumn])
+            ->where($keyColumn, '=', $keyValue)
+            ->first();
+        return is_array($row) ? ($row[$valueColumn] ?? null) : null;
+    }
+
+    public function readKeysetBatch(string $tableName, string $primaryKey, int $afterId, int $limit): array
+    {
+        $lim = max(1, $limit);
+        return (new QueryBuilder(new Connection($this->getPdo())))
+            ->table($tableName)
+            ->where($primaryKey, '>', $afterId)
+            ->orderBy($primaryKey, 'ASC')
+            ->limit($lim)
+            ->get();
     }
 
     public function getTablePrefix(): string

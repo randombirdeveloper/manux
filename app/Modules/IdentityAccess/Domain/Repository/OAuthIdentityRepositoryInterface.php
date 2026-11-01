@@ -10,6 +10,10 @@ interface OAuthIdentityRepositoryInterface
 {
     public function findByProvider(string $provider, string $providerUserId): ?OAuthIdentity;
 
+    public function findByProviderIdentity(string $provider, string $providerUserId): ?OAuthIdentity;
+
+    public function findByUserAndProvider(int $userId, string $provider): ?OAuthIdentity;
+
     public function findByUser(int $userId): array;
 
     public function save(OAuthIdentity $identity): void;

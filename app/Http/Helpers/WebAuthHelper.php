@@ -67,9 +67,7 @@ final class WebAuthHelper
             if (function_exists('app')) {
                 $container = app();
                 $repo = null;
-                if ($container->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
-                    $repo = $container->get(\App\Domain\Repositories\UserRepositoryInterface::class);
-                } elseif ($container->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
+                if ($container->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
                     $repo = $container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
                 }
                 if ($repo !== null) {
@@ -94,7 +92,7 @@ final class WebAuthHelper
         return '';
     }
 
-    public static function hasCapability(\App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
+    public static function hasCapability(\Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
     {
         $resolvedUserId = $userId ?? self::getUserId();
         if ($resolvedUserId === null || $resolvedUserId <= 0) {

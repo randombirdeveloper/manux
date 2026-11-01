@@ -31,7 +31,6 @@ final class CoreIsolationBoundaryTest extends TestCase
         'app/Database/Repositories/DatabaseRememberLoginTokenRepository.php' => ['App\\Modules\\IdentityAccess\\Domain\\Repository\\'],
         'app/Events/Subscribers/ReputationSubscriber.php' => ['App\\Modules\\Forum\\Domain\\Event\\'],
         'app/Events/Subscribers/SearchIndexSubscriber.php' => ['App\\Modules\\Forum\\Domain\\Event\\'],
-        'app/Events/ThreadCreatedEvent.php' => ['App\\Modules\\Forum\\Domain\\Event\\'],
     ];
 
     public function testCoreDirectoriesContainNoPluginDependencies(): void

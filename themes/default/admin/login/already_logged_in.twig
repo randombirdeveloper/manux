@@ -1,20 +1,5 @@
-{% set headPartial = themeManager.resolveTemplate('admin/partials/head') %}
-{% set posterWallPartial = themeManager.resolveTemplate('admin/partials/admin_login_poster_wall') %}
-{% set appearanceMenuPartial = themeManager.resolveTemplate('admin/partials/admin_login_appearance_menu') %}
-{% set siteName = (siteName ?? (true ? config('app.name', 'Manux') : __('admin.common.default_site_name'))) %}
-{% set logoSrc = (true ? config('app.logo', '') : '') %}
-{% set adminDashboardUrl = (redirectUrl ?? '') %}
-{% if adminDashboardUrl == '' %}
-{% set adminDashboardUrl = true ? route('admin.dashboard') : (true ? admin_url() : '') %}
-{% endif %}
-{% set styleScope = 'admin_login' %}
-{% set safeAccentClass = 'accent-'  ~  sanitize(loginConfig.themeAccent) %}
-{% set opacityDecimal = number_format(loginConfig.overlayOpacity / 100, 2, '.', '') %}
-{% set cardSurfaceClass = loginConfig.cardSurface == 'opaque' ? 'admin-login-card--opaque' : 'admin-login-card--glass' %}
-{% set cardCornerClass = loginConfig.cardCorners == 'soft' ? 'admin-login-card--soft' : 'admin-login-card--rounded' %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" class="mode-{{ sanitize(loginConfig.themeMode) }} {{ loginConfig.themeMode == 'light' ? 'light' : 'dark' }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(loginConfig.themeMode) }}" data-theme-accent="{{ sanitize(loginConfig.themeAccent) }}" data-card-width="{{ loginConfig.cardWidth }}" data-overlay-opacity="{{ opacityDecimal }}" data-anim-speed="{{ sanitize(loginConfig.animationSpeed) }}" hidden>
+<html lang="{{ sanitize(currentLocale) }}" class="mode-{{ sanitize(loginConfig.themeMode) }} {{ themeModeClass }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(loginConfig.themeMode) }}" data-theme-accent="{{ sanitize(loginConfig.themeAccent) }}" data-card-width="{{ loginConfig.cardWidth }}" data-overlay-opacity="{{ opacityDecimal }}" data-anim-speed="{{ sanitize(loginConfig.animationSpeed) }}" hidden>
 <head>
     {{ file_include(headPartial, array_merge(_context, {'styleScope': 'admin_login'})) }}
     <meta http-equiv="refresh" content="5;url={{ sanitize(adminDashboardUrl) }}">

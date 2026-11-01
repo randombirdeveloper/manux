@@ -1,6 +1,6 @@
 {
-    "name": "forum/enterprise-framework",
-    "description": "Enterprise Dockerized PHP MVC/DDD Forum Framework",
+    "name": "manux/manux",
+    "description": "Manux",
     "type": "project",
     "license": "MIT",
     "autoload": {

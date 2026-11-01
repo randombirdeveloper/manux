@@ -65,8 +65,8 @@ class DiscoveryFeedAlgorithmTest extends TestCase
         $this->sessionManager = new FeedSessionManager($this->em, null, $this->preferenceService);
 
         $this->rbac = $this->createMock(\App\Auth\RbacEngine::class);
-        $this->rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, \App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $perm) {
-            $slug = $perm instanceof \App\Contracts\Security\PermissionKeyInterface ? $perm->key() : ($perm instanceof \BackedEnum ? (string)$perm->value : (string)$perm);
+        $this->rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $perm) {
+            $slug = $perm instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $perm->key() : ($perm instanceof \BackedEnum ? (string)$perm->value : (string)$perm);
             return ($slug === 'feed.discover.view' || $slug === \App\Domain\Enums\SystemCapability::FEED_DISCOVER_VIEW->value) && in_array($roleId, [1, 4], true);
         });
 

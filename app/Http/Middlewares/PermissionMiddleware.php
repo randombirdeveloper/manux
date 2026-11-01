@@ -28,14 +28,14 @@ final class PermissionMiddleware implements MiddlewareInterface
     private Translator $translator;
 
     public function __construct(
-        \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $permission,
+        \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $permission,
         ?PrincipalAuthorizationInterface $authorization = null,
         ?RbacEngine $rbac = null,
         ?Translator $translator = null
     ) {
         $this->permission = class_exists(\App\Security\PermissionRegistry::class)
             ? \App\Security\PermissionRegistry::getInstance()->normalize($permission)
-            : ($permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission));
+            : ($permission instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission));
         $container = Container::getInstance();
         $this->authorization = $authorization ?? ($container->has(PrincipalAuthorizationInterface::class)
             ? $container->get(PrincipalAuthorizationInterface::class)

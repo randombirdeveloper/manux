@@ -81,9 +81,9 @@ final class VBulletin34SourceAdapter implements MigrationSourceAdapterInterface
 
         if ($settingTable !== null) {
             try {
-                $rows = $source->query("SELECT `value` FROM `{$settingTable}` WHERE `varname` = 'templateversion' LIMIT 1");
-                if (!empty($rows[0]['value'])) {
-                    $version = (string)$rows[0]['value'];
+                $val = $source->findColumnValue($settingTable, 'varname', 'templateversion', 'value');
+                if ($val !== null && $val !== '') {
+                    $version = (string)$val;
                 }
             } catch (\Throwable) {
                 $version = '4.2.x';

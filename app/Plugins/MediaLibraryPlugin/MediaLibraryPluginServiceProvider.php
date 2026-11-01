@@ -68,10 +68,19 @@ use App\Plugins\MediaLibraryPlugin\Infrastructure\Providers\MangaDexProviderAdap
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Providers\MangaUpdatesProviderAdapter;
 use App\Settings\SettingsSchemaManager;
 use App\View\TemplateEngine;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\PermissionContributorInterface;
 
-final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface
+final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new \App\Navigation\AdminNavItem('media', 'admin.media', 'admin.modules.media.title', 'fa-images', \App\Domain\Enums\AdminNavGroup::CONTENT, 30, \App\Domain\Enums\SystemCapability::SETTINGS_VIEW->value, 'media_library', 'content_tools'),
+            new \App\Navigation\AdminNavItem('media_presets', 'admin.media.presets', 'admin.modules.media.presets_title', 'fa-wand-magic-sparkles', \App\Domain\Enums\AdminNavGroup::CONTENT, 35, \App\Domain\Enums\SystemCapability::SETTINGS_VIEW->value, 'media_library', 'content_tools'),
+        ];
+    }
+
     public function permissions(): iterable
     {
         return MediaLibraryPermission::cases();
@@ -244,15 +253,10 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('MediaLibraryPlugin', "Resources/lang/{$locale}/media.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('media_library', $locale, 'media', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'media_library',
+            \App\Core\Path::plugin('MediaLibraryPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array
@@ -264,25 +268,16 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
     {
         $viewDir = \App\Core\Path::plugin('MediaLibraryPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [
-                new ViewSource('media_library', 'plugin.media', $viewDir, [
-                    'catalog',
-                    'library',
-                    'collections',
-                    'tierlists',
-                    'templates',
-                    'search',
-                    'admin',
-                    'lists',
-                ]),
-            ];
+            return [new ViewSource('media_library', 'plugin.media', $viewDir, ['catalog', 'library', 'collections', 'tierlists', 'templates', 'search', 'admin', 'lists'])];
         }
-
         return [];
     }
 
     public function boot(RuntimeContext $context): void
     {
+        foreach ($this->menuItems() as $item) {
+            \App\Navigation\AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
         (new MediaLibraryPlugin())->boot(\App\Core\Container::getInstance());
     }
 }

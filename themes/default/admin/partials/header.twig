@@ -18,7 +18,7 @@
     </div>
 
     <div class="admin-header__right">
-        {% set currentAdminLocale = current_locale() ?: (session_get('locale') ?? 'tr') %}
+        {% set currentAdminLocale = currentAdminLocale ?? (current_locale() ?: 'tr') %}
 {% set supportedAdminLangs = supported_languages(currentAdminLocale) %}
 {% set currentAdminLang = supportedAdminLangs[currentAdminLocale] ?? current_language() %}
         <div class="relative" id="header-language-container">
@@ -115,9 +115,9 @@
             <i class="fa-solid fa-palette text-base"></i>
         </button>
 
-        {% set rawCurrentUsername = (session_get('user')['username'] ?? session_get('user')['user_name'] ?? session_get('username') ?? session_get('user_name') ?? session_get('admin_username') ?? __('admin.header.default_user_name')) %}
+        {% set rawCurrentUsername = (currentUsername ?? __('admin.header.default_user_name')) %}
 {% set currentUsername = sanitize(rawCurrentUsername) %}
-{% set currentEmail = sanitize((session_get('user')['email'] ?? '')) %}
+{% set currentEmail = sanitize(currentEmail ?? '') %}
 {% set userInitials = sanitize(mb_strtoupper(mb_substr(rawCurrentUsername, 0, 2, 'UTF-8'), 'UTF-8')) %}
 {% set rawAvatarUrl = true ? current_user_avatar() : current_user_avatar() %}
 {% set userAvatarUrl = sanitize(rawAvatarUrl) %}

@@ -49,16 +49,23 @@ class SocialSharePlugin
     public static function setAttached(bool $attached): void
     {
         self::$attached = $attached;
+        $themeHooks = \App\View\Theme\ThemeHookEngine::getInstance();
+        $themeHooks->removeByOwner('social_share');
+        if ($attached) {
+            $themeHooks->addHook('thread_share_dropdown', static function (string $url = '', string $title = ''): string {
+                return self::render($url, $title);
+            }, 10, 'social_share');
+        }
     }
 
     public function detach(): void
     {
-        self::$attached = false;
+        self::setAttached(false);
     }
 
     public function attach(): void
     {
-        self::$attached = true;
+        self::setAttached(true);
     }
 
     public static function isAttached(): bool

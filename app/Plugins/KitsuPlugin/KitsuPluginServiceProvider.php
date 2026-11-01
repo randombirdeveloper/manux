@@ -37,15 +37,10 @@ final class KitsuPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('KitsuPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('kitsu', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'kitsu',
+            \App\Core\Path::plugin('KitsuPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

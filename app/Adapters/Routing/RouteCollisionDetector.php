@@ -27,6 +27,21 @@ final class RouteCollisionDetector
         $this->registeredEndpoints[$endpointKey] = $owner;
     }
 
+    public function removeByOwner(string $owner): void
+    {
+        foreach ($this->registeredNames as $name => $registeredOwner) {
+            if ($registeredOwner === $owner) {
+                unset($this->registeredNames[$name]);
+            }
+        }
+
+        foreach ($this->registeredEndpoints as $endpointKey => $registeredOwner) {
+            if ($registeredOwner === $owner) {
+                unset($this->registeredEndpoints[$endpointKey]);
+            }
+        }
+    }
+
     public function reset(): void
     {
         $this->registeredNames = [];

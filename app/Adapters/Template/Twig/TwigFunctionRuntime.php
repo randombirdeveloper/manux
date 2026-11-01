@@ -29,231 +29,232 @@ final class TwigFunctionRuntime
         $merged = array_merge($context, $data);
         unset($merged['_parent']);
         ob_start();
-        if (function_exists('extend_layout')) {
-            extend_layout($layout, $merged, $content);
-        }
+        extend_layout($layout, $merged, $content);
         return (string)ob_get_clean();
     }
     public function trans(string $key, array $replace = [], ?string $locale = null): string
     {
-        return function_exists('__') ? __($key, $replace, $locale) : $key;
+        return __($key, $replace, $locale);
     }
     public function transChoice(string $key, int|float $number, array $replace = [], ?string $locale = null): string
     {
-        return function_exists('trans_choice') ? trans_choice($key, $number, $replace, $locale) : (string)$number;
+        return trans_choice($key, $number, $replace, $locale);
     }
     public function localized(mixed $value, ?string $locale = null): string
     {
-        return function_exists('localized_value') ? localized_value(is_scalar($value) || is_array($value) ? $value : '', $locale) : (is_scalar($value) ? (string)$value : '');
+        return localized_value(is_scalar($value) || is_array($value) ? $value : '', $locale);
     }
     public function formatDate(mixed $date, string $fallback = ''): string
     {
         $raw = is_scalar($date) ? (string)$date : '';
-        return $raw === '' ? $fallback : (function_exists('format_localized_date') ? format_localized_date($raw) : substr($raw, 0, 10));
+        return $raw === '' ? $fallback : format_localized_date($raw);
     }
     public function formatLocalizedDate(mixed $dateTime, ?string $locale = null): string
     {
-        $raw = is_scalar($dateTime) ? (string)$dateTime : '';
-        return function_exists('format_localized_date') ? format_localized_date($raw, $locale) : $raw;
+        return format_localized_date(is_scalar($dateTime) ? (string)$dateTime : '', $locale);
     }
     public function formatDateRole(mixed $dateTime, string $role = 'date_time', ?string $locale = null, ?string $timezone = null, ?array $options = null): string
     {
-        return function_exists('format_date_role') ? format_date_role($dateTime, $role, $locale, $timezone, $options) : (string)$dateTime;
+        return format_date_role($dateTime, $role, $locale, $timezone, $options);
     }
     public function formatDateSemantic(mixed $dateTime, string $role = 'date_time', ?string $locale = null, ?string $timezone = null, ?array $options = null): string
     {
-        return function_exists('format_date_semantic') ? format_date_semantic($dateTime, $role, $locale, $timezone, $options) : (string)$dateTime;
+        return format_date_semantic($dateTime, $role, $locale, $timezone, $options);
     }
     public function route(string $name, array $params = [], ?string $locale = null): string
     {
-        return function_exists('route') ? route($name, $params, $locale) : '/' . ltrim($name, '/');
+        return route($name, $params, $locale);
+    }
+    public function hasRoute(string $name): bool
+    {
+        return has_route($name);
     }
     public function routePath(string $name, array $params = [], ?string $locale = null): string
     {
-        return function_exists('route_path') ? route_path($name, $params, $locale) : '/' . ltrim($name, '/');
+        return route_path($name, $params, $locale);
     }
     public function threadUrl(object|array|int|null $thread = null, array $queryParams = [], ?string $anchor = null, ?string $locale = null): string
     {
-        return $thread === null ? '#' : (function_exists('thread_url') ? thread_url($thread, $queryParams, $anchor, $locale) : '#');
+        return $thread === null ? '#' : thread_url($thread, $queryParams, $anchor, $locale);
     }
     public function siteUrl(string $path = ''): string
     {
-        return function_exists('site_url') ? site_url($path) : '/' . ltrim($path, '/');
+        return site_url($path);
     }
     public function adminUrl(string $path = ''): string
     {
-        return function_exists('admin_url') ? admin_url($path) : '/' . $this->adminPrefix() . '/' . ltrim($path, '/');
+        return admin_url($path);
     }
     public function adminPrefix(): string
     {
-        return function_exists('admin_prefix') ? admin_prefix() : 'admin';
+        return admin_prefix();
     }
     public function endpointUrl(string $key, array $params = []): string
     {
-        return function_exists('endpoint_url') ? endpoint_url($key, $params) : '/' . ltrim($key, '/');
+        return endpoint_url($key, $params);
     }
     public function endpointResolve(string $key, array $params = []): string
     {
-        return function_exists('endpoint_resolve') ? endpoint_resolve($key, $params) : '/' . ltrim($key, '/');
+        return endpoint_resolve($key, $params);
     }
     public function serviceEndpoint(string $key, array $params = [], ?int $tenantId = null): string
     {
-        return function_exists('service_endpoint') ? service_endpoint($key, $params, $tenantId) : $key;
+        return service_endpoint($key, $params, $tenantId);
     }
     public function universal(string $key, array $replace = []): mixed
     {
-        return function_exists('universal') ? universal($key, $replace) : $key;
+        return universal($key, $replace);
     }
     public function asset(string $path): string
     {
-        return function_exists('asset') ? asset($path) : '/' . ltrim($path, '/');
+        return asset($path);
     }
     public function assetIntegrity(string $path): string
     {
-        return function_exists('asset_integrity') ? asset_integrity($path) : '';
+        return asset_integrity($path);
     }
     public function themeAsset(string $path, ?string $theme = null): string
     {
-        return function_exists('theme_asset') ? theme_asset($path, $theme) : '/' . ltrim($path, '/');
+        return theme_asset($path, $theme);
     }
     public function themeAssetIntegrity(string $path, ?string $theme = null): string
     {
-        return function_exists('theme_asset_integrity') ? theme_asset_integrity($path, $theme) : '';
+        return theme_asset_integrity($path, $theme);
     }
     public function csrfToken(): string
     {
-        return function_exists('csrf_token') ? (string)csrf_token() : '';
+        return csrf_token();
     }
     public function csrfField(): string
     {
-        return function_exists('csrf_field') ? (string)csrf_field() : '';
+        return csrf_field();
     }
     public function confirmationDataset(string $endpoint, string $method = 'POST'): string
     {
-        return function_exists('confirmation_dataset') ? confirmation_dataset($endpoint, $method) : '';
+        return confirmation_dataset($endpoint, $method);
     }
     public function cspNonce(): string
     {
-        return function_exists('csp_nonce') ? csp_nonce() : '';
+        return csp_nonce();
     }
     public function svgIcon(string $name, string $class = '', array $attributes = []): string
     {
-        return function_exists('svg_icon') ? svg_icon($name, $class, $attributes) : '';
+        return svg_icon($name, $class, $attributes);
     }
     public function svgSprite(): string
     {
-        return function_exists('svg_sprite') ? svg_sprite() : '';
+        return svg_sprite();
     }
     public function faIcon(?string $icon, string $default = 'fa-folder'): string
     {
-        return function_exists('normalize_fa_icon') ? normalize_fa_icon($icon, $default) : ($icon !== null && $icon !== '' ? $icon : $default);
+        return normalize_fa_icon($icon, $default);
     }
     public function isFaIcon(?string $icon): bool
     {
-        return function_exists('is_fa_icon') ? is_fa_icon($icon) : true;
+        return is_fa_icon($icon);
     }
     public function pluginActive(string $pluginId): bool
     {
-        return function_exists('extension_active') ? extension_active($pluginId) : false;
+        return extension_active($pluginId);
     }
     public function pluginUrl(string $pluginName, string $routeName, array $params = []): ?string
     {
-        return function_exists('plugin_url') ? plugin_url($pluginName, $routeName, $params) : null;
+        return plugin_url($pluginName, $routeName, $params);
     }
     public function pluginLink(string $pluginName, string $routeName, string $label, array $attributes = [], array $params = []): string
     {
-        return function_exists('plugin_link') ? plugin_link($pluginName, $routeName, $label, $attributes, $params) : '';
+        return plugin_link($pluginName, $routeName, $label, $attributes, $params);
     }
     public function statusCard(array $props = [], ?bool $minimal = null): string
     {
-        return function_exists('render_status_card') ? render_status_card($props, $minimal) : '';
+        return render_status_card($props, $minimal);
     }
     public function statCard(string $title, string|int $value, string $icon, string $trend = '', string $trendType = 'up', string $valueColorClass = 'text-white'): string
     {
-        return function_exists('render_stat_card') ? render_stat_card($title, $value, $icon, $trend, $trendType, $valueColorClass) : '';
+        return render_stat_card($title, $value, $icon, $trend, $trendType, $valueColorClass);
     }
     public function renderFormInput(array $props = []): string
     {
-        return function_exists('render_form_input') ? render_form_input($props) : '';
+        return render_form_input($props);
     }
     public function renderFormTextarea(array $props = []): string
     {
-        return function_exists('render_form_textarea') ? render_form_textarea($props) : '';
+        return render_form_textarea($props);
     }
     public function renderFormCheckbox(array $props = []): string
     {
-        return function_exists('render_form_checkbox') ? render_form_checkbox($props) : '';
+        return render_form_checkbox($props);
     }
     public function renderFormRadio(array $props = []): string
     {
-        return function_exists('render_form_radio') ? render_form_radio($props) : '';
+        return render_form_radio($props);
     }
     public function renderFormSelect(array $props = []): string
     {
-        return function_exists('render_form_select') ? render_form_select($props) : '';
+        return render_form_select($props);
     }
     public function renderAdminField(string $type, string $name, array $options = []): string
     {
-        return function_exists('render_admin_field') ? render_admin_field($type, $name, $options) : '';
+        return render_admin_field($type, $name, $options);
     }
     public function renderBlogCoverPlaceholder(int|string $id = 0, string $title = '', string $size = 'normal'): string
     {
-        return function_exists('render_blog_cover_placeholder') ? render_blog_cover_placeholder($id, $title, $size) : '';
+        return render_blog_cover_placeholder($id, $title, $size);
     }
     public function socialLinks(): array
     {
-        return function_exists('social_links') ? social_links() : [];
+        return social_links();
     }
     public function renderSocialLinks(string $variant = 'footer'): string
     {
-        return function_exists('render_social_links') ? render_social_links($variant) : '';
+        return render_social_links($variant);
     }
     public function headerConfig(?string $key = null, mixed $default = null): mixed
     {
-        return function_exists('header_config') ? header_config($key, $default) : $default;
+        return header_config($key, $default);
     }
     public function footerConfig(): mixed
     {
-        return function_exists('footer_config') ? footer_config() : null;
+        return footer_config();
     }
     public function currentUserId(): ?int
     {
-        return function_exists('current_user_id') ? current_user_id() : null;
+        return current_user_id();
     }
     public function isLoggedIn(): bool
     {
-        return function_exists('is_logged_in') ? is_logged_in() : false;
+        return is_logged_in();
     }
     public function currentUserAvatar(?int $userId = null): string
     {
-        return function_exists('current_user_avatar') ? current_user_avatar($userId) : '';
+        return current_user_avatar($userId);
     }
     public function unreadNotificationsCount(?int $userId = null): int
     {
-        return function_exists('unread_notifications_count') ? unread_notifications_count($userId) : 0;
+        return unread_notifications_count($userId);
     }
     public function currentUserHasCapability(mixed $capability, ?int $userId = null): bool
     {
-        return function_exists('current_user_has_capability') ? current_user_has_capability($capability, $userId) : false;
+        return current_user_has_capability($capability, $userId);
     }
     public function currentLocale(): string
     {
-        return function_exists('current_locale') ? current_locale() : 'tr';
+        return current_locale();
     }
     public function currentLanguage(): array
     {
-        return function_exists('current_language') ? current_language() : [];
+        return current_language();
     }
     public function supportedLanguages(?string $currentLocale = null, ?string $currentRouteName = null, array $routeParams = []): array
     {
-        return function_exists('supported_languages') ? supported_languages($currentLocale, $currentRouteName, $routeParams) : [];
+        return supported_languages($currentLocale, $currentRouteName, $routeParams);
     }
     public function supportedLocales(): array
     {
-        return function_exists('supported_locales') ? supported_locales() : ['tr', 'en'];
+        return supported_locales();
     }
     public function languageSwitchUrl(string $code, ?string $currentQuery = null): string
     {
-        return function_exists('language_switch_url') ? language_switch_url($code, $currentQuery) : '#';
+        return language_switch_url($code, $currentQuery);
     }
 }

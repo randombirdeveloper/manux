@@ -1,10 +1,3 @@
-{% set settings = settings ?? {} %}
-{% set controllerName = settings['data_controller_name'] ?? config('app.name', 'Manux Forum') %}
-{% set controllerEmail = settings['data_controller_email'] ?? 'kvkk@example.com' %}
-{% set controllerKep = settings['data_controller_kep'] ?? 'forum@hs01.kep.tr' %}
-{% set controllerAddress = settings['data_controller_address'] ?? 'İstanbul, Türkiye' %}
-{% set show5651 = (settings['hosting_law_5651_enabled'] ?? '1') == '1' %}
-
 <div class="site-container kvkk-legal-page">
     {{ render_partial('plugin.cookie_consent::partials/legal_nav', {'activeLegalTab': 'kvkk'}) }}
 

@@ -1,7 +1,7 @@
-{% set currentUserId = (currentUserId ?? (true ? (current_user_id() ?? 0) : (session_get('user_id') ?? 0))) %}
-{% set currentUsername = (currentUsername ?? (session_get('username') ?? (session_get('user')['username'] ?? 'user'))) %}
+{% set currentUserId = (currentUserId ?? (current_user_id() ?? 0)) %}
+{% set currentUsername = (currentUsername ?? 'user') %}
 {% set unreadCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
-{% set pageNavigation = navigation ?? (true ? shared_get('navigation', []) : []) %}
+{% set pageNavigation = navigation ?? [] %}
 {% if not is_array(pageNavigation) %}
 {% set pageNavigation = [] %}
 {% endif %}
@@ -25,6 +25,7 @@
     <a href="{{ sanitize(route('search.results')) }}"
        class="mobile-bottom-bar-item {{ isSearch ? 'active' : '' }}"
        data-nav-target="search"
+       data-action="open-spotlight"
        {{ isSearch ? 'aria-current="page"' : '' }}
        aria-label="{{ sanitize(__('components.bottom_bar.search')) }}">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>

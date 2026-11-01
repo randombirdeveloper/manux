@@ -1,22 +1,10 @@
-{% set statusCode = (statusCode ?? 500) %}
-{% set title = (title ?? (pageTitle ?? __('messages.server_error'))) %}
-{% set message = (message ?? (pageContent ?? __('errors.internal_error'))) %}
-{% set timestamp = (timestamp ?? date('Y-m-d H:i:s T')) %}
-{% set requestUri = (requestUri ?? (server_get('REQUEST_URI') ?? '/')) %}
-{% set correlationId = (correlationId ?? ('ERR-'  ~  strtoupper(substr(hash('sha256', time()), 0, 12)))) %}
-{% set debugDetails = debugDetails ?? null %}
-{% set rawErrorPayload = implode(PHP_EOL, [__('admin.error_page.status_code')  ~  ': '  ~  statusCode, __('admin.error_page.title_label')  ~  ': '  ~  title, __('admin.error_page.message_label')  ~  ': '  ~  message, __('admin.error_page.timestamp')  ~  ': '  ~  timestamp, __('admin.error_page.request_uri')  ~  ': '  ~  requestUri, __('admin.common.correlation_id')  ~  ': '  ~  correlationId]) %}
-{% set rawTracePayload = debugDetails != null
-    ? __('admin.error_page.file')  ~  ': '  ~  debugDetails['file']  ~  ':'  ~  debugDetails['line']
-         ~  PHP_EOL  ~  PHP_EOL  ~  __('admin.error_page.technical_details')  ~  ':'  ~  PHP_EOL  ~  debugDetails['raw']
-    : '' %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="false" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }} accent-{{ sanitize(accent) }}">
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="false" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ themeModeClass }} {{ safeAccentClass }}">
 <head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>{{ sanitize(title  ~  ' — '  ~  siteName) }}</title>
+    <title>{{ sanitize(fullPageTitle) }}</title>
     {% do style_loader().clear().load(['outfit', 'fontawesome', 'error_page_css', 'admin_theme_bootstrap_js', 'error_page_js']) %}
     {{ style_loader().renderStyles() }}
     {{ style_loader().renderScripts(false) }}

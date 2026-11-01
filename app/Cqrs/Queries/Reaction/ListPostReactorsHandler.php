@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Queries\Reaction;
 
-use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 
 final class ListPostReactorsHandler
 {

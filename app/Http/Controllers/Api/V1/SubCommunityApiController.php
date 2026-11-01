@@ -24,7 +24,7 @@ final class SubCommunityApiController extends ApiController
     ) {
         parent::__construct();
         $this->communityService = $communityService ?? ($this->resolveOptionalService(CommunityService::class) ?: new CommunityService());
-        $this->users = $users ?? ($this->resolveOptionalService(UserRepositoryInterface::class) ?: $this->resolveService(\App\Domain\Repositories\UserRepositoryInterface::class));
+        $this->users = $users ?? ($this->resolveOptionalService(UserRepositoryInterface::class) ?: $this->resolveService(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class));
         $this->rbac = $rbac ?? ($this->resolveOptionalService(RbacEngine::class) ?: new RbacEngine());
     }
 

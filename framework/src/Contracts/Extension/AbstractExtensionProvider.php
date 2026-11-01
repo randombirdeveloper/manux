@@ -13,4 +13,8 @@ abstract class AbstractExtensionProvider implements ExtensionProviderInterface
     public function boot(RuntimeContext $context): void
     {
     }
+
+    public function detach(RuntimeContext $context): void
+    {
+    }
 }

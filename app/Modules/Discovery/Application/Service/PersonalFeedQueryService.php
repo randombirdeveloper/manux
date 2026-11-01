@@ -6,8 +6,6 @@ namespace App\Modules\Discovery\Application\Service;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Core\FeatureFlags;
-use App\Database\Connection;
-use App\Database\EntityManager;
 use App\Domain\Entities\Thread;
 use App\Domain\Repositories\CommunityFeatureRepositoryInterface;
 use App\Infrastructure\Persistence\DatabaseCommunityFeatureRepository;
@@ -17,26 +15,13 @@ final class PersonalFeedQueryService
     private EntityStoreInterface $entityStore;
     private CommunityFeatureRepositoryInterface $featureRepo;
     private FeedScoringEngine $scoringEngine;
-    private ?Connection $connection;
 
     public function __construct(
-        EntityStoreInterface|Connection|null $entityStoreOrConnection = null,
+        ?object $entityStoreOrConnection = null,
         ?CommunityFeatureRepositoryInterface $featureRepo = null,
         ?FeedScoringEngine $scoringEngine = null
     ) {
-        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
-            $this->entityStore = $entityStoreOrConnection;
-            $this->connection = function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : null;
-        } elseif ($entityStoreOrConnection instanceof Connection) {
-            $this->connection = $entityStoreOrConnection;
-            $this->entityStore = new EntityManager($entityStoreOrConnection);
-        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
-            $this->entityStore = app(EntityStoreInterface::class);
-            $this->connection = app()->has(Connection::class) ? app(Connection::class) : null;
-        } else {
-            $this->entityStore = new EntityManager();
-            $this->connection = null;
-        }
+        $this->entityStore = DatabaseCommunityFeatureRepository::resolveEntityStore($entityStoreOrConnection);
 
         $this->featureRepo = $featureRepo ?? (function_exists('app') && app()->has(CommunityFeatureRepositoryInterface::class)
             ? app(CommunityFeatureRepositoryInterface::class)
@@ -152,13 +137,17 @@ final class PersonalFeedQueryService
         $threadIds = array_keys($threadMeta);
         $items = [];
 
-        if ($this->connection !== null) {
-            $threadRows = (new \App\Database\Query\QueryBuilder($this->connection))
-                ->table('threads')
+        $threadRows = [];
+        try {
+            $threadRows = $this->entityStore->query('threads')
                 ->whereIn('id', $threadIds)
                 ->where('is_locked', 0)
                 ->get();
+        } catch (\Throwable) {
+            $threadRows = [];
+        }
 
+        if (!empty($threadRows)) {
             foreach ($threadRows as $row) {
                 $tId = (int)$row['id'];
                 $meta = $threadMeta[$tId] ?? ['feed_reason' => 'recommended', 'feed_activity_at' => (string)($row['updated_at'] ?? '')];

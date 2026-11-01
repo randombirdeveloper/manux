@@ -1,21 +1,3 @@
-{% set user = user ?? null %}
-{% set userId = (userId ?? (user.id ?? 0)) %}
-{% set userThreads = is_array(threads ?? null) ? threads : (is_array(userThreads ?? null) ? userThreads : []) %}
-{% set userPosts = is_array(posts ?? null) ? posts : (is_array(userPosts ?? null) ? userPosts : []) %}
-{% set userFollowers = is_array(followers ?? null) ? followers : (is_array(userFollowers ?? null) ? userFollowers : []) %}
-{% set userFriends = is_array(friends ?? null) ? friends : (is_array(userFriends ?? null) ? userFriends : []) %}
-{% set followerCount = (followerCount ?? count(userFollowers)) %}
-{% set friendCount = (friendCount ?? count(userFriends)) %}
-{% set canViewFriends = (canViewFriends is not empty) %}
-{% set showVisitorsTab = (showVisitorsTab is not empty) %}
-{% set visitorCount = (visitorCount ?? 0) %}
-{% set externalMediaAccounts = is_array(externalMediaAccounts ?? null) ? externalMediaAccounts : [] %}
-{% set externalMediaCount = (externalMediaCount ?? count(externalMediaAccounts)) %}
-{% set activeTab = (activeTab ?? 'threads') %}
-{% set allowedTabs = ['threads', 'posts', 'lists', 'followers', 'friends', 'visitors', 'about'] %}
-{% if not in_array(activeTab, allowedTabs, true) %}
-{% set activeTab = 'threads' %}
-{% endif %}
 <div class="tabs" data-profile-user-id="{{ userId }}">
     <div class="profile-tabs-track" id="profile-tabs-track" data-profile-tabs-track>
         <button type="button" class="profile-tabs-nav-btn profile-tabs-nav-btn--prev" data-profile-tabs-nav="prev" aria-label="{{ sanitize(__('theme.pagination.previous')) }}" aria-controls="profile-tabs-nav" disabled>

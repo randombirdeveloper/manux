@@ -10,7 +10,7 @@ use App\Application\Services\ForumNavigationProvider;
 use App\Core\Container;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Infrastructure\Services\DefaultSpotlightSearchProvider;
 use App\View\SlotRegistry;
 use PHPUnit\Framework\TestCase;

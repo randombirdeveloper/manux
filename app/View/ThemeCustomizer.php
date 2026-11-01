@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\View;
 
-use App\Application\Contracts\ThemeCustomizationRepositoryInterface as ApplicationThemeCustomizationRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
 
-class ThemeCustomizer implements ThemeCustomizationRepositoryInterface, ApplicationThemeCustomizationRepositoryInterface
+class ThemeCustomizer implements ThemeCustomizationRepositoryInterface
 {
     private ThemeCustomizationRepositoryInterface $repository;
 
@@ -17,8 +16,6 @@ class ThemeCustomizer implements ThemeCustomizationRepositoryInterface, Applicat
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(ThemeCustomizationRepositoryInterface::class)) {
             $this->repository = app(ThemeCustomizationRepositoryInterface::class);
-        } elseif (function_exists('app') && app()->has(ApplicationThemeCustomizationRepositoryInterface::class)) {
-            $this->repository = app(ApplicationThemeCustomizationRepositoryInterface::class);
         } else {
             $this->repository = new class () implements ThemeCustomizationRepositoryInterface {
                 public function getCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): array

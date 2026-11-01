@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\Query\QueryBuilder;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
 
 final class FeedBlogDetailsFetcher
 {
     public function fetch(
-        Connection $conn,
+        EntityStoreInterface $em,
         array $blogPostIds,
         string $tenantId
     ): array {
@@ -19,14 +19,13 @@ final class FeedBlogDetailsFetcher
         }
 
         try {
-            (new QueryBuilder($conn))->table('blog_posts')->limit(1)->get();
+            $em->query('blog_posts')->limit(1)->get();
         } catch (\Throwable) {
             return [];
         }
 
         $now = date('Y-m-d H:i:s');
-        $qb = (new QueryBuilder($conn))
-            ->table('blog_posts', 'p')
+        $qb = $em->query('blog_posts', 'p')
             ->join('blog_post_revisions', 'r.id', '=', 'p.published_revision_id', 'r')
             ->leftJoin('users', 'u.id', '=', 'p.author_id', 'u')
             ->leftJoin('blog_revision_categories', 'rc.revision_id', '=', 'r.id', 'rc')
@@ -54,14 +53,14 @@ final class FeedBlogDetailsFetcher
             ->where('r.status', 'approved')
             ->whereNotNull('p.published_revision_id')
             ->whereNull('p.deleted_at')
-            ->where(function (QueryBuilder $q) use ($now): void {
+            ->where(function (QueryBuilderInterface $q) use ($now): void {
                 $q->whereNull('p.published_at')->orWhere('p.published_at', '<=', $now);
             });
 
         if ($tenantId !== 'default') {
             $qb->where('p.tenant_id', $tenantId);
         } else {
-            $qb->where(function (QueryBuilder $q): void {
+            $qb->where(function (QueryBuilderInterface $q): void {
                 $q->where('p.tenant_id', 'default')
                   ->orWhereNull('p.tenant_id')
                   ->orWhere('p.tenant_id', '');

@@ -47,6 +47,11 @@ final class DefaultTotpGateway implements TwoFactorTotpGateway
         return false;
     }
 
+    public function getCode(string $secret, ?int $timeSlice = null): string
+    {
+        return $this->calculateTotp($secret, $timeSlice ?? (int)floor(time() / 30));
+    }
+
     private function calculateTotp(string $secret, int $timeSlice): string
     {
         $secretKey = $this->base32Decode($secret);

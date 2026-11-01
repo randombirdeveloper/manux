@@ -56,6 +56,13 @@ if (!function_exists('extension_active')) {
             }
         }
 
+        if ($container->has(ExtensionRuntimeSnapshot::class)) {
+            $snapshot = $container->get(ExtensionRuntimeSnapshot::class);
+            if ($snapshot instanceof ExtensionRuntimeSnapshot) {
+                return $snapshot->isExtensionActive($normalizedId);
+            }
+        }
+
         return false;
     }
 }
@@ -70,10 +77,7 @@ if (!function_exists('plugin_active')) {
 if (!function_exists('plugin_url')) {
     function plugin_url(string $pluginName, string $routeName, array $params = []): ?string
     {
-        if (!plugin_active($pluginName)) {
-            return null;
-        }
-        return function_exists('route') ? route($routeName, $params) : null;
+        return plugin_active($pluginName) ? route($routeName, $params) : null;
     }
 }
 
@@ -83,12 +87,16 @@ if (!function_exists('plugin_link')) {
         if (!plugin_active($pluginName)) {
             return '';
         }
-        $url = function_exists('route') ? route($routeName, $params) : '#';
+        $url = sanitize(function_exists('route') ? route($routeName, $params) : $routeName);
         $attrStr = '';
         foreach ($attributes as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
-        return "<a href='{$url}'{$attrStr}>{$label}</a>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.plugin_link', [
+            'url' => $url,
+            'attrStr' => $attrStr,
+            'label' => sanitize($label),
+        ]));
     }
 }
 
@@ -103,13 +111,6 @@ if (!function_exists('render_slot')) {
     function render_slot(string $slotName, array $context = []): string
     {
         return \App\View\SlotRegistry::render($slotName, $context);
-    }
-}
-
-if (!function_exists('register_slot')) {
-    function register_slot(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = []): void
-    {
-        \App\View\SlotRegistry::register($slotName, $componentOrCallback, $priority, $props);
     }
 }
 
@@ -142,7 +143,7 @@ if (!function_exists('unread_notifications_count')) {
 }
 
 if (!function_exists('current_user_has_capability')) {
-    function current_user_has_capability(\App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
+    function current_user_has_capability(\Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
     {
         return \App\Http\Helpers\WebAuthHelper::hasCapability($capability, $userId);
     }

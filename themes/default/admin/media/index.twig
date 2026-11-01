@@ -13,7 +13,7 @@
         </div>
         <div class="admin-page-hero__actions">
             <form method="POST" action="{{ sanitize(route('admin.media.clean')) }}">
-                <input type="hidden" name="_token" value="{{ sanitize(csrf_token()) }}">
+                {{ csrf_field() }}
                 <button type="submit" class="admin-btn admin-btn--secondary">
                     <i class="fa-solid fa-broom text-brand-600"></i>
                     <span>{{ sanitize(__('admin.modules.media.clean_orphans')) }}</span>

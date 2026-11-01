@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\SpotlightSearchProviderInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\RoleRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\I18n\Translator;
 use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
 use App\Infrastructure\Persistence\EntityManagerRoleRepository;

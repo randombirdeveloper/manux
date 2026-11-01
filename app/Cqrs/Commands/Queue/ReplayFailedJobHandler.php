@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Queue;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Queue\QueueInterface;
 

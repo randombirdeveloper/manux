@@ -123,8 +123,28 @@ final class OverviewDataService
     ): string {
         $settings = $customSettings ?? $this->getSettings($tenantKey);
         $snapshot = $this->getSnapshot($tenantKey, $visitorRoleId, $settings, $skipCache);
+        $version = $this->cacheSubscriber->getTenantVersion($tenantKey);
+        $settingsHash = md5($settings->toJson());
+        $dataHash = md5((string)json_encode($snapshot->all()));
+        $slotSignature = $this->resolveAvatarSlotSignature();
+        $htmlCacheKey = "forum_overview_html_{$tenantKey}_r{$visitorRoleId}_l{$locale}_i{$instanceKey}_h{$settingsHash}_d{$dataHash}_s{$slotSignature}_v{$version}";
+        $canCacheHtml = !$skipCache
+            && $settings->cacheTtlSeconds > 0
+            && $this->cache !== null
+            && $slotSignature !== null;
 
-        return $this->templateEngine->render('plugin.forum_overview::public/shell', [
+        if ($canCacheHtml) {
+            try {
+                $cachedHtml = $this->cache->get($htmlCacheKey);
+                if (is_string($cachedHtml) && $cachedHtml !== '') {
+                    return $cachedHtml;
+                }
+            } catch (Throwable) {
+                $cachedHtml = null;
+            }
+        }
+
+        $html = $this->templateEngine->render('plugin.forum_overview::public/shell', [
             'settings' => $settings,
             'snapshot' => $snapshot,
             'avatarProvider' => $this->avatarProvider,
@@ -133,6 +153,37 @@ final class OverviewDataService
             'templateEngine' => $this->templateEngine,
             'instanceKey' => $instanceKey,
         ]);
+
+        if ($canCacheHtml && $html !== '') {
+            try {
+                $this->cache->set($htmlCacheKey, $html, $settings->cacheTtlSeconds);
+            } catch (Throwable) {
+                $htmlCacheKey = '';
+            }
+        }
+
+        return $html;
+    }
+
+    private function resolveAvatarSlotSignature(): ?string
+    {
+        $slots = \App\View\SlotRegistry::getSlots()['user.avatar'] ?? [];
+        if ($slots === []) {
+            return 'none';
+        }
+
+        $parts = [];
+        foreach ($slots as $priority => $items) {
+            foreach ($items as $item) {
+                $handler = $item['handler'] ?? ($item['template'] ?? null);
+                if (!is_string($handler)) {
+                    return null;
+                }
+                $parts[] = $priority . ':' . $handler;
+            }
+        }
+
+        return md5(implode('|', $parts));
     }
 
     public function getAvatarProvider(): OverviewAvatarProviderInterface

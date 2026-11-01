@@ -16,11 +16,32 @@ use App\Plugins\UserBlockPlugin\Controllers\AdminBlockSettingsController;
 use App\Plugins\UserBlockPlugin\Controllers\UserBlockApiController;
 use App\Plugins\UserBlockPlugin\Services\UserBlockManager;
 use App\Settings\SettingsSchemaManager;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class UserBlockPluginServiceProvider implements FeatureProviderInterface
+final class UserBlockPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'blocks',
+                routeName: 'admin.blocks.settings',
+                labelKey: 'plugins.user_block.title',
+                iconClass: 'fa-user-slash',
+                group: AdminNavGroup::MEMBERS,
+                order: 40,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'user_block',
+                parentKey: 'members_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('user_block', FeatureType::PLUGIN, self::class, 100);
@@ -53,6 +74,9 @@ final class UserBlockPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         UserBlockPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -69,20 +93,10 @@ final class UserBlockPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('UserBlockPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('user_block', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'user_block',
+            \App\Core\Path::plugin('UserBlockPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

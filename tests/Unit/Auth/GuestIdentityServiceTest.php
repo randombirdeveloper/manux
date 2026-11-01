@@ -6,7 +6,7 @@ namespace Tests\Unit\Auth;
 
 use App\Auth\GuestIdentityService;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
 

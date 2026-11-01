@@ -164,6 +164,20 @@ describe('Category List Collapse & Single/Double Views', () => {
     expect(commGrid.classList.contains('category-grid--cols-1')).toBe(true);
     expect(commGrid.classList.contains('category-grid--cols-2')).toBe(false);
   });
+
+  it('applies --category-accent on .category-card[data-category-color] and color on .category-card__icon[data-category-color]', () => {
+    const card = document.querySelector('#cat-body-test-community .category-card');
+    card.setAttribute('data-category-color', '#ef4444');
+    const icon = document.createElement('span');
+    icon.className = 'category-card__icon';
+    icon.setAttribute('data-category-color', '#3b82f6');
+    card.appendChild(icon);
+
+    applyStoredStates(document);
+
+    expect(card.style.getPropertyValue('--category-accent')).toBe('#ef4444');
+    expect(['#3b82f6', 'rgb(59, 130, 246)']).toContain(icon.style.getPropertyValue('color'));
+  });
 });
 
 describe('Category Archive Filter & Search Toolbar', () => {

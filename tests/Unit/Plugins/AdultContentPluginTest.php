@@ -7,7 +7,7 @@ namespace Tests\Unit\Plugins;
 use App\Application\Services\ContentAccessService;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use DateTime;
 use PHPUnit\Framework\TestCase;
 

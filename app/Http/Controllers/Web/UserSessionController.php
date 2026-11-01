@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Auth\UserSessionService;
+use App\Modules\IdentityAccess\Application\Service\UserSessionService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -23,7 +23,11 @@ final class UserSessionController
     {
         $userId = $this->resolveUserId();
         if ($userId <= 0) {
-            return new Psr7Response(403, ['Content-Type' => 'text/html'], __('errors.forbidden'));
+            $html = $this->view->render('errors/403', [
+                'pageTitle' => $this->translator->trans('errors.forbidden'),
+                'message' => $this->translator->trans('auth.forbidden'),
+            ]);
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
         }
 
         $currentHash = hash('sha256', (string)session_id());

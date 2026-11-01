@@ -5,25 +5,36 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Core\Env;
+use App\Domain\Enums\DatabaseDriver;
 use App\Exceptions\DatabaseConnectionException;
 use PDO;
 
 final class PdoConnectionFactory
 {
-    public static function create(string $driver, array $config): PDO|MemoryPdo
+    public static function create(string|DatabaseDriver $driver, array $config): PDO|MemoryPdo
     {
-        if ($driver === 'memory') {
+        $resolved = $driver instanceof DatabaseDriver
+            ? $driver
+            : (DatabaseDriver::tryFromValue($driver) ?? DatabaseDriver::MARIADB);
+
+        if ($resolved->isInMemory()) {
             return new MemoryPdo(':memory:');
         }
 
-        if ($driver === 'sqlite') {
-            return self::createSqlite($config);
+        if ($resolved->isFallbackDriver()) {
+            return self::createFallbackSqlite($config);
         }
 
-        return self::createPdoMysql($driver, $config);
+        $driverName = is_string($driver) ? $driver : $resolved->value;
+        return self::createPdoMysql($driverName, $config);
     }
 
-    private static function createSqlite(array $config): PDO
+    public static function createFallbackMemoryPdo(): PDO
+    {
+        return self::createFallbackSqlite(['database' => ':memory:']);
+    }
+
+    private static function createFallbackSqlite(array $config): PDO
     {
         $path = $config['database'] ?? Env::string('DB_SQLITE_DATABASE', ':memory:');
         $dsn = ($path === ':memory:' || $path === '') ? 'sqlite::memory:' : "sqlite:{$path}";

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'title' => 'Geçiş Merkezi',
-    'subtitle' => 'Eski forum platformlarından Manux Forum mimarisine kesintisiz veri aktarımı ve doğrulama motoru.',
+    'subtitle' => 'Eski forum platformlarından Manux mimarisine kesintisiz veri aktarımı ve doğrulama motoru.',
     'new_migration' => 'Yeni Geçiş Başlat',
     'runs_history' => 'Geçiş Geçmişi ve Oturumlar',
     'run_uuid' => 'Oturum Kimliği (UUID)',

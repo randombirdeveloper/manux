@@ -96,8 +96,11 @@ final class PluginViewOwnershipTest extends TestCase
             $files = [];
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($viewsDir, \FilesystemIterator::SKIP_DOTS));
             foreach ($iterator as $file) {
-                if ($file->isFile() && $file->getExtension() === 'twig') {
-                    $files[] = $file->getPathname();
+                if ($file->isFile()) {
+                    self::assertNotSame('php', strtolower($file->getExtension()), $file->getPathname());
+                    if ($file->getExtension() === 'twig') {
+                        $files[] = $file->getPathname();
+                    }
                 }
             }
 

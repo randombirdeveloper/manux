@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\View\Composers;
 
 use App\Core\Container;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 

@@ -11,7 +11,9 @@ use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
 use Framework\Contracts\Extension\ExtensionType;
+use Framework\Engine\BootCoordinator;
 use Framework\Engine\ExtensionAutoloader;
+use Framework\Engine\ExtensionDependencyGuard;
 use Framework\Engine\ExtensionStateResolver;
 use Framework\Engine\ManifestDiscoveryService;
 
@@ -139,10 +141,16 @@ final class PluginAdminService
         if ($manifest === null) {
             return;
         }
+        $manifestMap = $this->loadAllDiscoveredManifests();
+        $resolver = new ExtensionStateResolver($this->stateStore);
+        $resolvedSnapshot = $resolver->resolve(array_values($manifestMap), ExtensionScope::global());
+        (new ExtensionDependencyGuard())->assertCanAttach($manifest, $resolvedSnapshot->getActiveIds(), $manifestMap);
+
         $snapshot = $this->stateStore->read(ExtensionScope::global());
         $overrides = $snapshot->getOverrides();
         $overrides[$manifest->getId()] = true;
         $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
+        \App\Navigation\AdminNavigationRegistry::getDefaultInstance()->reloadExtension($manifest->getId());
         ExtensionAutoloader::getInstance()->clearCache();
     }
 
@@ -156,11 +164,56 @@ final class PluginAdminService
         if ($manifest === null) {
             return;
         }
+
+        $extId = $manifest->getId();
+        $manifestMap = $this->loadAllDiscoveredManifests();
+        $resolver = new ExtensionStateResolver($this->stateStore);
+        $resolvedSnapshot = $resolver->resolve(array_values($manifestMap), ExtensionScope::global());
+        $activeManifests = [];
+        foreach ($resolvedSnapshot->getActiveIds() as $activeId) {
+            if (isset($manifestMap[$activeId])) {
+                $activeManifests[] = $manifestMap[$activeId];
+            }
+        }
+        (new ExtensionDependencyGuard())->assertNoAttachedDependents($extId, $activeManifests);
+
         $snapshot = $this->stateStore->read(ExtensionScope::global());
         $overrides = $snapshot->getOverrides();
-        $overrides[$manifest->getId()] = false;
+        $overrides[$extId] = false;
         $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
         ExtensionAutoloader::getInstance()->clearCache();
+    }
+
+    private function teardownRuntimeContributions(string $extensionId): void
+    {
+        $container = \App\Core\Container::getInstance();
+        if ($container->hasBindingOrInstance(BootCoordinator::class)) {
+            $coordinator = $container->get(BootCoordinator::class);
+            if ($coordinator instanceof BootCoordinator) {
+                $coordinator->detach($extensionId, $container);
+            }
+        }
+        \App\Events\Hook::removeHooksByOwner($extensionId);
+        \App\View\Theme\ThemeHookEngine::getInstance()->removeByOwner($extensionId);
+        \App\View\SlotRegistry::unregisterOwner($extensionId);
+        \App\Navigation\AdminNavigationRegistry::getDefaultInstance()->removeByExtension($extensionId);
+        \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($extensionId);
+        \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()->unregisterFeature($extensionId);
+        ExtensionAutoloader::getInstance()->clearCache();
+    }
+
+    private function loadAllDiscoveredManifests(): array
+    {
+        $discovery = $this->discoveryService ?? new ManifestDiscoveryService(
+            (new ExtensionSourceFactory())->createSources()
+        );
+        $manifests = [];
+        foreach ($discovery->discover() as $manifest) {
+            if ($manifest instanceof ExtensionManifest) {
+                $manifests[$manifest->getId()] = $manifest;
+            }
+        }
+        return $manifests;
     }
 
     public function togglePlugin(string $name): ?array
@@ -179,6 +232,7 @@ final class PluginAdminService
         $manifest = $this->findManifest($name);
         $extensionId = $manifest?->getId() ?? $name;
         $this->disablePlugin($name);
+        $this->teardownRuntimeContributions($extensionId);
         $this->installer->uninstall($extensionId, $purgeData);
         ExtensionAutoloader::getInstance()->clearCache();
     }

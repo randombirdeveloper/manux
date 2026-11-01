@@ -11,6 +11,7 @@ use App\Database\Connection;
 use App\Database\LiveMigration\DataIntegrityVerifier;
 use App\Database\LiveMigration\SnapshotReplicator;
 use App\Database\MigrationRunner;
+use App\Domain\Enums\DatabaseDriver;
 use App\I18n\Translator;
 use Throwable;
 
@@ -35,8 +36,8 @@ final class DatabaseTransferCommand implements CommandInterface
 
     public function execute(array $args): int
     {
-        $from = 'sqlite';
-        $to = 'mariadb';
+        $from = DatabaseDriver::SQLITE->value;
+        $to = DatabaseDriver::MARIADB->value;
         $dryRun = false;
         $resume = false;
         $chunkSize = 500;

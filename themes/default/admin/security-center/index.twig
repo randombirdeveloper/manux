@@ -18,24 +18,9 @@
                 {{ sanitize(__('admin.modules.security_center.ban_ip')) }}
             </h3>
             <form method="POST" action="{{ sanitize(route('admin.security.ban')) }}" class="space-y-4">
-                <input type="hidden" name="_token" value="{{ sanitize(csrf_token()) }}">
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="ban_ip_address">
-                        <span>{{ sanitize(__('admin.modules.security_center.ip_address')) }}</span>
-                        <span class="admin-field-required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
-                    </label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
-                        <input type="text" id="ban_ip_address" name="ip_address" required placeholder="{{ sanitize(__('admin.modules.security_center.ip_address')) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
-                <div class="admin-field-group">
-                    <label class="admin-field-label" for="ban_reason">{{ sanitize(__('admin.modules.security_center.reason')) }}</label>
-                    <div class="admin-field-with-icon">
-                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-align-left"></i></span>
-                        <input type="text" id="ban_reason" name="reason" placeholder="{{ sanitize(__('admin.modules.security_center.reason')) }}" class="admin-field admin-field--with-icon">
-                    </div>
-                </div>
+                {{ csrf_field() }}
+                {{ admin_field('text', 'ip_address', {'id': 'ban_ip_address', 'label': __('admin.modules.security_center.ip_address'), 'placeholder': __('admin.modules.security_center.ip_address'), 'required': true, 'icon': 'fa-network-wired'}) }}
+                {{ admin_field('text', 'reason', {'id': 'ban_reason', 'label': __('admin.modules.security_center.reason'), 'placeholder': __('admin.modules.security_center.reason'), 'icon': 'fa-align-left'}) }}
                 <button type="submit" class="admin-btn admin-btn--danger w-full py-3">
                     <i class="fa-solid fa-shield-halved"></i>
                     {{ sanitize(__('admin.modules.security_center.ban_ip')) }}

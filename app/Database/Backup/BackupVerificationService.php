@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Database\Backup;
 
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
+use App\Database\PdoConnectionFactory;
 use PDO;
 
 final class BackupVerificationService
@@ -39,7 +41,7 @@ final class BackupVerificationService
             ];
         }
 
-        $verifyPdo = $targetPdo ?? new PDO('sqlite::memory:');
+        $verifyPdo = $targetPdo ?? PdoConnectionFactory::createFallbackMemoryPdo();
         $verifyPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         $sqlContent = (string)file_get_contents($tempDumpPath);
@@ -133,14 +135,7 @@ final class BackupVerificationService
             return [];
         }
 
-        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-            return $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
-        }
-
-        $stmt = $pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
-        return $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
+        return DialectFactory::fromPdo($pdo)->listTables($pdo);
     }
 
     private function getRowCount(mixed $pdo, string $table): int

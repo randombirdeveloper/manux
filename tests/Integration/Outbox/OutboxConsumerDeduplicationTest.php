@@ -12,7 +12,7 @@ use App\Domain\Entities\OutboxMessage;
 use App\Domain\Enums\OutboxStatus;
 use App\Events\EventDispatcher;
 use App\Events\EventRegistry;
-use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
 use App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository;
 use PHPUnit\Framework\TestCase;
 
@@ -32,7 +32,7 @@ class OutboxConsumerDeduplicationTest extends TestCase
         $this->repository = new DatabaseOutboxRepository($this->connection);
         $this->dispatcher = new EventDispatcher();
         $this->registry = new EventRegistry();
-        $this->registry->register('thread.created', ThreadCreatedEvent::class);
+        $this->registry->register('thread.created', ThreadCreated::class);
     }
 
     public function testConsumerAcknowledgementAndDeduplication(): void
@@ -52,7 +52,7 @@ class OutboxConsumerDeduplicationTest extends TestCase
     public function testOutboxProcessorDoesNotDuplicateAcknowledgedConsumersOnRetry(): void
     {
         $callCount = 0;
-        $this->dispatcher->listen(ThreadCreatedEvent::class, function (ThreadCreatedEvent $event) use (&$callCount) {
+        $this->dispatcher->listen(ThreadCreated::class, function (ThreadCreated $event) use (&$callCount) {
             $callCount++;
         });
 

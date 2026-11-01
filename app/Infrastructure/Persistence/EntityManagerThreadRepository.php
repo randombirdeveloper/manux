@@ -6,10 +6,9 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\ThreadRepositoryInterface as LegacyThreadRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 
-class EntityManagerThreadRepository implements ThreadRepositoryInterface, LegacyThreadRepositoryInterface
+class EntityManagerThreadRepository implements ThreadRepositoryInterface
 {
     private ?EntityStoreInterface $em;
 
@@ -78,6 +77,11 @@ class EntityManagerThreadRepository implements ThreadRepositoryInterface, Legacy
 
     public function incrementViews(int $threadId): void
     {
+        if ($this->em !== null) {
+            $this->em->increment(Thread::class, 'views', 1, ['id' => $threadId]);
+            return;
+        }
+
         $thread = $this->find($threadId);
         if ($thread) {
             $thread->views++;

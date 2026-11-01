@@ -7,11 +7,10 @@ namespace App\Modules\Experience\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
-use App\Application\Contracts\ThemeCustomizationRepositoryInterface as ApplicationThemeCustomizationRepositoryInterface;
 use App\Domain\Entities\ThemeCustomization;
 use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
 
-class DatabaseThemeCustomizationRepository implements ThemeCustomizationRepositoryInterface, ApplicationThemeCustomizationRepositoryInterface
+class DatabaseThemeCustomizationRepository implements ThemeCustomizationRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
     private static ?\WeakMap $cache = null;

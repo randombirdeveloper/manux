@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Events;
 
-use App\Shared\Domain\Event\DomainEventInterface;
 use DateTimeImmutable;
 
 final class PostReactedEvent implements DomainEventInterface
 {
     private DateTimeImmutable $occurredAt;
+    private bool $stopped = false;
 
     public function __construct(
         public readonly int $postId,
@@ -26,5 +26,20 @@ final class PostReactedEvent implements DomainEventInterface
     public function occurredAt(): DateTimeImmutable
     {
         return $this->occurredAt;
+    }
+
+    public function getEventName(): string
+    {
+        return 'post.reacted';
+    }
+
+    public function getOccurredOn(): DateTimeImmutable
+    {
+        return $this->occurredAt;
+    }
+
+    public function isPropagationStopped(): bool
+    {
+        return $this->stopped;
     }
 }

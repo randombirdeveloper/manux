@@ -20,8 +20,8 @@
   - **Ne İşe Yarar**: Geliştirici ve CI otomasyon komutlarını (`make test`, `make check`, `make phpstan`, `make migrate`, `make seed`, `make cs` vb.) tanımlar.
 - **`README.md`** (220 satır)
   - **Ne İşe Yarar**: Projenin detaylı tanıtımını, mimari özelliklerini, teknoloji yığınını, hızlı başlangıç adımlarını, Docker kurulumunu, eklenti kataloğunu ve geliştirici araçlarını içerir.
-- **`agents.md`** (104 satır)
-  - **Ne İşe Yarar**: Yapay zeka ajanları için zorunlu çalışma kurallarını (`memory.md` kontrol şartı, sıfır yorum, sıfır hardcoded metin, sıfır raw SQL, `BackedEnum` zorunluluğu, Clean Architecture) tanımlar.
+- **`AGENTS.md`**
+  - **Ne İşe Yarar**: Yapay zeka ajanları için İngilizce kanonik çalışma el kitabını (`memory.md` ve `graphify` kontrol şartı, 8 tartışmasız mimari kural, katman sınırları, çelişkili istek protokolü) ve `docs/agents/` altındaki 9 modüler kural kitabının ana indeksini tanımlar.
 - **`composer.json`** (58 satır)
   - **Ne İşe Yarar**: PHP paket bağımlılıklarını (PSR standartları, Twig, CommonMark, Symfony Mailer/HtmlSanitizer, PHPUnit, PHPStan) ve PSR-4 (`App\`, `Framework\`, `Database\Seeders\`, `Marketplace\`) otomatik yükleme kurallarını tanımlar.
 - **`composer.lock`** (6021 satır)
@@ -175,6 +175,8 @@
   - **Ne İşe Yarar**: PHP, JS, CSS ve Twig dosyalarında yorum satırı bulunup bulunmadığını denetleyen (`--check`) ve temizleyen sıfır-yorum kuralı aracıdır.
 
 #### `scripts/`
+- **`scripts/sync-vendor-assets.mjs`**
+  - **Ne İşe Yarar**: `htmx.org`, `htmx-ext-head-support`, `sweetalert2` ve `@fortawesome/fontawesome-free` npm paketlerinin dağıtım dosyalarını `public/assets/vendor/` altına kopyalar (`npm run vendor:sync`, `npm run build` içinde otomatik çalışır). Böylece htmx, SweetAlert2 ve Font Awesome CDN yerine aynı kökenden sunulur; `htmx_ext_head_support` için `StyleRegistry` içindeki SRI karması dosya sürümü değişince güncellenmelidir. Outfit fontu `public/assets/vendor/fonts/` altında kendi `@font-face` CSS'i ile barındırılır.
 - **`scripts/build-release.php`** (303 satır)
   - **Ne İşe Yarar**: Paylaşımlı barındırma (shared hosting) ZIP paketini, imzalı resmi eklenti paketlerini, SHA-256 sağlama toplamlarını (`checksums.sha256`), CycloneDX SBOM (`bom.json`) ve provenance dosyalarını üreten sürüm derleme betiğidir.
 - **`scripts/build-tokens.js`** (81 satır)
@@ -219,10 +221,30 @@
   - **Ne İşe Yarar**: Yüksek erişilebilirlik (HA) ortamında birden fazla PHP-FPM/uygulama düğümü arasında yük dengeleme (upstream load balancing) yapan Nginx yapılandırmasıdır.
 - **`docker/php/Dockerfile`** (76 satır)
   - **Ne İşe Yarar**: PHP 8.3 FPM, gerekli C uzantıları (`pdo_mysql`, `intl`, `gd`, `zip`, `redis`, `opcache`) ve Composer içeren uygulama imajı Dockerfile tanımıdır.
+- **`docker/php/php-fpm-dev.conf`** (7 satır)
+  - **Ne İşe Yarar**: Geliştirme ortamı PHP-FPM havuzunu (`pm.max_children = 16`) tanımlar; `docker-compose.yml` içinde `zz-dev-pool.conf` olarak bağlanır. Paralel isteklerin 5 işçilik varsayılan havuzda kuyruğa girmesini önler. `APP_DEBUG` değeri artık `.env` dosyasından okunur (`${APP_DEBUG:-true}`).
 - **`docker/php/php-dev.ini`** (28 satır)
   - **Ne İşe Yarar**: Geliştirme ortamı için hata raporlama ve OPcache dosya zaman damgası doğrulama ayarlarını içeren PHP yapılandırmasıdır.
 
 #### `docs/`
+- **`docs/agents/01_memory_and_context_protocol.md`**
+  - **Ne İşe Yarar**: Zorunlu `memory.md` (13 modüler hafıza dosyası) ve `graphify` bilgi grafiği keşif/senkronizasyon protokolünü tanımlar.
+- **`docs/agents/02_non_negotiable_invariants.md`**
+  - **Ne İşe Yarar**: Projenin istisnasız 8 temel mimari kuralını, ilgili PHPUnit/AST denetleyicilerini ve çelişkili kullanıcı taleplerinde uygulanacak bildirim protokolünü tanımlar.
+- **`docs/agents/03_architecture_and_ddd_boundaries.md`**
+  - **Ne İşe Yarar**: Clean Architecture katman topolojisini, `Framework\*` mikro-çekirdek izolasyonunu, 9 Bounded Context DDD modülünü, CQRS (`CommandBus`/`QueryBus`) ve Transactional Outbox kurallarını tanımlar.
+- **`docs/agents/04_code_quality_and_php_standards.md`**
+  - **Ne İşe Yarar**: PHP 8.3+ `declare(strict_types=1);`, PHPStan Level 8, SRP (dosya başına tek tip, maksimum 300 satır), `FileLoader` (`config/files.php`), `Path` soyutlaması ve sıfır sessiz `catch` kurallarını tanımlar.
+- **`docs/agents/05_database_orm_and_migrations.md`**
+  - **Ne İşe Yarar**: `EntityManager`, `QueryBuilder`, `RepositoryInterface`, sıfır Raw SQL/PDO, N+1 önleme (batch hydration), Keyset/Cursor sayfalama (`OFFSET` yasağı), çoklu kiracı izolasyonu ve migrasyon değişmezliği kurallarını tanımlar.
+- **`docs/agents/06_i18n_and_enums_standard.md`**
+  - **Ne İşe Yarar**: 3 dilli (`en`, `tr`, `de`) i18n sözlük/placeholder paritesini ve PHP 8.3+ `BackedEnum` (`fromValue`, `tryFromValue`, `values`, `PermissionKey`, `SystemCapability`) mühendislik standartlarını tanımlar.
+- **`docs/agents/07_http_routing_and_security.md`**
+  - **Ne İşe Yarar**: PSR-7/PSR-15 HTTP katmanı, Controller sınırları, isimlendirilmiş rota ve manifest senkronizasyonu (`routes.manifest.json`, `docs/openapi.yaml`, `docs/permission-matrix.json`), `DELETE`/`POST` semantiği, RBAC ve CSRF kurallarını tanımlar.
+- **`docs/agents/08_frontend_twig_and_plugins.md`**
+  - **Ne İşe Yarar**: Twig V5 şablon izolasyonu, katı CSP (sıfır inline `style`/`<script>`/`on*`), HTML5 `dataset` + SweetAlert2 (`confirmation_dataset`, `data-swal-*`) kontratı ve Manifest V4 eklenti yetenek/görünüm sahipliği kurallarını tanımlar.
+- **`docs/agents/09_workflow_and_quality_gates.md`**
+  - **Ne İşe Yarar**: Uçtan uca 8 adımlı geliştirme yaşam döngüsünü, `make check` ve CLI kalite kapısı komut matrisini, doğru/yanlış kod karşılaştırmalarını ve yasaklı pratikler kontrol listesini içerir.
 - **`docs/graphql/schema.graphql`** (111 satır)
   - **Ne İşe Yarar**: GraphQL API uç noktasının tip, sorgu (Query) ve mutasyon (Mutation) şema tanımıdır.
 - **`docs/inventory/api_endpoints_v1_v2_v3.json`** (3515 satır)

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Infrastructure\Documentation\OpenApiGenerator;
+use App\Core\Routing\Export\OpenApiExporter;
+use App\Core\Routing\RouteCatalog;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
 
@@ -17,7 +18,9 @@ class OpenApiDocumentationTest extends TestCase
 
         $content = file_get_contents($file);
         $registry = \App\Core\FileLoader::load('routes.registry');
-        $expected = (new OpenApiGenerator(new Translator('en')))->generate($registry);
+        $translator = new Translator('en');
+        $exporter = new OpenApiExporter($translator->trans('api.documentation.title', [], 'en'), '3.0.0');
+        $expected = $exporter->toYaml(RouteCatalog::fromRegistry($registry));
 
         $this->assertSame($expected, $content);
         $this->assertFileDoesNotExist(__DIR__ . '/../../openapi.yaml');

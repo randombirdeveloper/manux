@@ -6,10 +6,9 @@ namespace App\Modules\Engagement\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\UserQuestProgress;
-use App\Domain\Repositories\QuestProgressRepositoryInterface as LegacyQuestProgressRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\QuestProgressRepositoryInterface;
 
-class DatabaseQuestProgressRepository implements QuestProgressRepositoryInterface, LegacyQuestProgressRepositoryInterface
+class DatabaseQuestProgressRepository implements QuestProgressRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-return require dirname(__DIR__) . '/tr/research_blog.php';
+return \App\Core\FileLoader::load(\App\Core\Path::lang('tr/research_blog.php'));

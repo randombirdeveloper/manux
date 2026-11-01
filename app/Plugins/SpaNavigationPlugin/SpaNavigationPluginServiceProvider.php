@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class SpaNavigationPluginServiceProvider implements FeatureProviderInterface
+final class SpaNavigationPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'spa',
+                routeName: 'admin.spa',
+                labelKey: 'plugins.spa.title',
+                iconClass: 'fa-bolt',
+                group: AdminNavGroup::APPEARANCE,
+                order: 70,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'spa_navigation',
+                parentKey: 'appearance_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('spa_navigation', FeatureType::PLUGIN, self::class, 100);
@@ -31,6 +52,9 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
     public function boot(RuntimeContext $context): void
     {
         SpaNavigationPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\Theme\ThemeHookEngine::getInstance()->addHook('spa_scripts', function () use ($context): string {
             if (!SpaNavigationPlugin::isAttached()) {
@@ -46,10 +70,11 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
             }
 
             $engine = (string)$settings->getSetting('spa_navigation_engine', 'turbo');
-            $source = htmlspecialchars(asset('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
-            $integrity = htmlspecialchars(asset_integrity('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
-
-            return "<script src='{$source}' integrity='{$integrity}' crossorigin='anonymous' data-spa-engine='{$engine}' data-turbo-drive='true'></script>";
+            return trim(\App\Core\FileLoader::capture('plugin.spa_navigation.partials/scripts', [
+                'source' => asset('js/spa-navigation.js'),
+                'integrity' => asset_integrity('js/spa-navigation.js'),
+                'engine' => $engine,
+            ]));
         });
     }
 
@@ -67,20 +92,10 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SpaNavigationPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('spa_navigation', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'spa_navigation',
+            \App\Core\Path::plugin('SpaNavigationPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array
@@ -94,6 +109,7 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
         if (is_dir($viewDir)) {
             return [new ViewSource('spa_navigation', 'plugin.spa_navigation', $viewDir, [
   0 => 'admin/spa/index',
+  1 => 'partials/scripts',
 ])];
         }
 

@@ -18,12 +18,12 @@ class ApiPermissionMiddleware implements MiddlewareInterface
     private readonly string $permission;
 
     public function __construct(
-        \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $permission,
+        \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $permission,
         private readonly PrincipalAuthorizationInterface $authorization
     ) {
         $this->permission = class_exists(\App\Security\PermissionRegistry::class)
             ? \App\Security\PermissionRegistry::getInstance()->normalize($permission)
-            : ($permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission));
+            : ($permission instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission));
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

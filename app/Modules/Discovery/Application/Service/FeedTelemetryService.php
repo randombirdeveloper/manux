@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 
 class FeedTelemetryService
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private FeedPreferenceService $preferenceService;
 
     public function __construct(
-        ?EntityManager $em = null,
+        ?EntityStoreInterface $em = null,
         ?FeedPreferenceService $preferenceService = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->preferenceService = $preferenceService ?? new FeedPreferenceService($this->em);
     }
 

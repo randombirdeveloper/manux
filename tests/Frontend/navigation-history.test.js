@@ -91,7 +91,7 @@ describe('Navigation and History Ownership', () => {
 
   it('configures htmx with refreshOnHistoryMiss and historyCacheSize', () => {
     expect(window.htmx?.config?.refreshOnHistoryMiss).toBe(true);
-    expect(window.htmx?.config?.historyCacheSize).toBe(20);
+    expect(window.htmx?.config?.historyCacheSize).toBe(5);
   });
 
   it('rejects swap and falls back to full navigation if main-content response lacks main element', () => {

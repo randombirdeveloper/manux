@@ -9,6 +9,7 @@ use App\Core\Path;
 use App\Cqrs\Commands\PublishScheduledContentCommand;
 use App\Cqrs\Commands\PublishScheduledContentHandler;
 use App\Cqrs\Outbox\OutboxProcessor;
+use App\Modules\Forum\Application\Service\ThreadViewBufferService;
 use App\Queue\AckableQueueInterface;
 use App\Queue\QueueInterface;
 use App\Queue\Worker;
@@ -27,7 +28,8 @@ final class HostingTaskRunner
         private ?PublishScheduledContentHandler $scheduledContentHandler = null,
         private ?CounterCacheManager $counterCacheManager = null,
         ?string $lockFile = null,
-        ?string $heartbeatFile = null
+        ?string $heartbeatFile = null,
+        private ?ThreadViewBufferService $threadViewBuffer = null
     ) {
         $this->queue = $queue ?? (function_exists('app') && app()->has(QueueInterface::class) ? app(QueueInterface::class) : new FileQueueDriver());
         $this->lockFile = $lockFile ?? Path::storage('framework/hosting-cron.lock');
@@ -217,13 +219,24 @@ final class HostingTaskRunner
 
     private function flushCounters(): int
     {
+        $flushed = 0;
         try {
             $manager = $this->counterCacheManager
                 ?? (function_exists('app') && app()->has(CounterCacheManager::class) ? app(CounterCacheManager::class) : null);
-            return $manager instanceof CounterCacheManager ? $manager->flushToDatabase() : 0;
+            if ($manager instanceof CounterCacheManager) {
+                $flushed += $manager->flushToDatabase();
+            }
         } catch (Throwable) {
-            return 0;
+            $flushed += 0;
         }
+        try {
+            if ($this->threadViewBuffer instanceof ThreadViewBufferService) {
+                $flushed += $this->threadViewBuffer->flush();
+            }
+        } catch (Throwable) {
+            $flushed += 0;
+        }
+        return $flushed;
     }
 
     private function cleanExpiredSessions(): int

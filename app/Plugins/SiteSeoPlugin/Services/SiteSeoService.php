@@ -44,7 +44,9 @@ class SiteSeoService
         }
 
         $siteName = (string)\App\Core\Config::get('app.name', 'Manux');
-        $locale = function_exists('app') && app()->has('locale') ? (string)app('locale') : 'en';
+        $locale = function_exists('app') && app()->hasBindingOrInstance('locale') && is_string(app('locale'))
+            ? app('locale')
+            : \App\Domain\LocaleContext::get();
         $twitterCard = !empty($seo['twitter_card']) ? $seo['twitter_card'] : 'summary_large_image';
         $siteNameVal = !empty($seo['og_site_name']) ? $seo['og_site_name'] : $siteName;
         $localeVal = !empty($seo['og_locale']) ? $seo['og_locale'] : $locale;

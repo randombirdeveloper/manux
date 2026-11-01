@@ -6,10 +6,9 @@ namespace App\Modules\IdentityAccess\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\RolePermission;
-use App\Domain\Repositories\RolePermissionRepositoryInterface as LegacyRolePermissionRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\RolePermissionRepositoryInterface;
 
-class DatabaseRolePermissionRepository implements RolePermissionRepositoryInterface, LegacyRolePermissionRepositoryInterface
+class DatabaseRolePermissionRepository implements RolePermissionRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

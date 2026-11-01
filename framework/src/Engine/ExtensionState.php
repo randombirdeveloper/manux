@@ -11,4 +11,5 @@ enum ExtensionState: string
     case ACTIVE = 'active';
     case DISABLED = 'disabled';
     case ERROR = 'error';
+    case SAFE_MODE = 'safe_mode';
 }

@@ -14,9 +14,30 @@ use App\Core\Path;
 use App\Core\Routing\RouteFileLoader;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class MultiLanguageContentPluginServiceProvider implements FeatureProviderInterface
+final class MultiLanguageContentPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'multi_lang',
+                routeName: 'admin.plugins.multi_lang.settings',
+                labelKey: 'plugins.multi_lang.title',
+                iconClass: 'fa-earth-americas',
+                group: AdminNavGroup::SYSTEM,
+                order: 35,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'multi_lang_content',
+                parentKey: 'settings_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('multi_lang_content', FeatureType::PLUGIN, self::class, 100);
@@ -36,6 +57,9 @@ final class MultiLanguageContentPluginServiceProvider implements FeatureProvider
     public function boot(RuntimeContext $context): void
     {
         MultiLanguageContentPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\Theme\ThemeHookEngine::getInstance()->addHook('category_form_name_tabs', function (mixed $category = null, mixed $isEdit = false): string {
             if (!MultiLanguageContentPlugin::isAttached()) {
@@ -73,20 +97,10 @@ final class MultiLanguageContentPluginServiceProvider implements FeatureProvider
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = Path::plugin('MultiLanguageContentPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('multi_lang_content', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'multi_lang_content',
+            \App\Core\Path::plugin('MultiLanguageContentPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

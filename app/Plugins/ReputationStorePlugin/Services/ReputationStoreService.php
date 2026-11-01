@@ -6,9 +6,9 @@ namespace App\Plugins\ReputationStorePlugin\Services;
 
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\BadgeRepositoryInterface;
-use App\Domain\Repositories\UserBadgeRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Plugins\ReputationStorePlugin\Entities\DailyQuest;

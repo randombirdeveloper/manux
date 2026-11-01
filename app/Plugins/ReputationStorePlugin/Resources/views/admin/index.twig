@@ -30,7 +30,17 @@
                     <form action="{{ htmlspecialchars(route('admin.reputation_store.toggle', {'resource': 'quest', 'id': quest.id})) }}" method="POST">{{ csrf_field() }}<button class="admin-btn admin-btn--secondary" type="submit">{{ htmlspecialchars(quest.is_active ? __('admin.common.deactivate') : __('admin.common.activate')) }}</button></form>
                 </div>
             {% endfor %}
-            <form action="{{ htmlspecialchars(route('admin.reputation_store.quests.create')) }}" method="POST" class="space-y-3 pt-2 border-t border-dark-border">{{ csrf_field() }}<input name="name" required placeholder="{{ htmlspecialchars(__('plugins.reputation_store.name_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><input name="description" placeholder="{{ htmlspecialchars(__('plugins.reputation_store.description_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><input name="event" required placeholder="{{ htmlspecialchars(__('plugins.reputation_store.event_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><div class="grid grid-cols-2 gap-3"><input type="number" min="1" name="target" value="1" aria-label="{{ htmlspecialchars(__('plugins.reputation_store.target_field')) }}" class="rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><input type="number" min="0" name="reward" value="0" aria-label="{{ htmlspecialchars(__('plugins.reputation_store.reward_field')) }}" class="rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"></div><button type="submit" class="admin-btn admin-btn--primary"><i class="fa-solid fa-plus"></i> <span>{{ htmlspecialchars(__('plugins.reputation_store.add_quest')) }}</span></button></form>
+            <form action="{{ htmlspecialchars(route('admin.reputation_store.quests.create')) }}" method="POST" class="space-y-3 pt-2 border-t border-dark-border">
+                {{ csrf_field() }}
+                {{ admin_field('text', 'name', {'placeholder': __('plugins.reputation_store.name_field'), 'required': true}) }}
+                {{ admin_field('text', 'description', {'placeholder': __('plugins.reputation_store.description_field')}) }}
+                {{ admin_field('text', 'event', {'placeholder': __('plugins.reputation_store.event_field'), 'required': true}) }}
+                <div class="grid grid-cols-2 gap-3">
+                    {{ admin_field('number', 'target', {'label': __('plugins.reputation_store.target_field'), 'value': 1, 'min': 1}) }}
+                    {{ admin_field('number', 'reward', {'label': __('plugins.reputation_store.reward_field'), 'value': 0, 'min': 0}) }}
+                </div>
+                <button type="submit" class="admin-btn admin-btn--primary"><i class="fa-solid fa-plus"></i> <span>{{ htmlspecialchars(__('plugins.reputation_store.add_quest')) }}</span></button>
+            </form>
         </section>
         <section class="admin-panel p-6 space-y-4">
             <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -46,7 +56,14 @@
                     <form action="{{ htmlspecialchars(route('admin.reputation_store.toggle', {'resource': 'item', 'id': item.id})) }}" method="POST">{{ csrf_field() }}<button class="admin-btn admin-btn--secondary" type="submit">{{ htmlspecialchars(item.is_active ? __('admin.common.deactivate') : __('admin.common.activate')) }}</button></form>
                 </div>
             {% endfor %}
-            <form action="{{ htmlspecialchars(route('admin.reputation_store.items.create')) }}" method="POST" class="space-y-3 pt-2 border-t border-dark-border">{{ csrf_field() }}<input name="name" required placeholder="{{ htmlspecialchars(__('plugins.reputation_store.name_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><select name="type" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><option value="profile_frame">{{ htmlspecialchars(__('plugins.reputation_store.profile_frame')) }}</option><option value="badge">{{ htmlspecialchars(__('plugins.reputation_store.badge')) }}</option><option value="username_style">{{ htmlspecialchars(__('plugins.reputation_store.username_style')) }}</option><option value="hide_ads">{{ htmlspecialchars(__('plugins.reputation_store.hide_ads')) }}</option></select><input type="number" min="0" name="cost" value="0" aria-label="{{ htmlspecialchars(__('plugins.reputation_store.cost_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm"><textarea name="config" rows="3" aria-label="{{ htmlspecialchars(__('plugins.reputation_store.config_field')) }}" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-white text-sm font-mono">{}</textarea><button type="submit" class="admin-btn admin-btn--primary"><i class="fa-solid fa-plus"></i> <span>{{ htmlspecialchars(__('plugins.reputation_store.add_item')) }}</span></button></form>
+            <form action="{{ htmlspecialchars(route('admin.reputation_store.items.create')) }}" method="POST" class="space-y-3 pt-2 border-t border-dark-border">
+                {{ csrf_field() }}
+                {{ admin_field('text', 'name', {'placeholder': __('plugins.reputation_store.name_field'), 'required': true}) }}
+                {{ admin_field('select', 'type', {'value': 'profile_frame', 'custom': false, 'options': {'profile_frame': __('plugins.reputation_store.profile_frame'), 'badge': __('plugins.reputation_store.badge'), 'username_style': __('plugins.reputation_store.username_style'), 'hide_ads': __('plugins.reputation_store.hide_ads')}}) }}
+                {{ admin_field('number', 'cost', {'label': __('plugins.reputation_store.cost_field'), 'value': 0, 'min': 0}) }}
+                {{ admin_field('textarea', 'config', {'label': __('plugins.reputation_store.config_field'), 'value': '{}', 'rows': 3}) }}
+                <button type="submit" class="admin-btn admin-btn--primary"><i class="fa-solid fa-plus"></i> <span>{{ htmlspecialchars(__('plugins.reputation_store.add_item')) }}</span></button>
+            </form>
         </section>
     </div>
 </div>

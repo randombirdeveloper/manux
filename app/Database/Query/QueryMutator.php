@@ -151,7 +151,66 @@ class QueryMutator
             return 0;
         }
 
-        $driver = $this->executor->getDriverName();
+        if (array_is_list($data)) {
+            if ($this->executor->getPdo() instanceof \App\Database\MemoryPdo) {
+                $affected = 0;
+                foreach ($data as $row) {
+                    if (is_array($row) && !empty($row)) {
+                        $affected += $this->upsert($builder, $row, $uniqueKeys, $updateColumns);
+                    }
+                }
+                return $affected;
+            }
+
+            $affected = 0;
+            $safeTable = SqlCompiler::escapeIdentifier($builder->getTable());
+            foreach (array_chunk($data, 100) as $chunk) {
+                $firstRow = reset($chunk);
+                if (!is_array($firstRow) || empty($firstRow)) {
+                    continue;
+                }
+                $rawCols = array_keys($firstRow);
+                $cols = array_map(static fn ($c): string => SqlCompiler::escapeIdentifier((string)$c), $rawCols);
+                $resolvedUpdateCols = empty($updateColumns) ? array_values(array_diff($rawCols, $uniqueKeys)) : $updateColumns;
+
+                $rowGroups = [];
+                $params = [];
+                foreach ($chunk as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $pList = [];
+                    foreach ($rawCols as $col) {
+                        $val = $row[$col] ?? null;
+                        $pName = $builder->nextParam('ups');
+                        $pList[] = ":{$pName}";
+                        $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+                    }
+                    $rowGroups[] = implode(', ', $pList);
+                }
+
+                if ($rowGroups === []) {
+                    continue;
+                }
+
+                $sql = $this->executor->getDialect()->compileUpsertMutationSql(
+                    $safeTable,
+                    $cols,
+                    [implode('), (', $rowGroups)],
+                    $uniqueKeys,
+                    $resolvedUpdateCols
+                );
+
+                $stmt = $this->executor->getPdo()->prepare($sql);
+                if ($stmt !== false) {
+                    $stmt->execute($params);
+                    $affected += $stmt->rowCount();
+                }
+            }
+
+            return $affected;
+        }
+
         $cols = [];
         $placeholders = [];
         $params = [];
@@ -168,25 +227,13 @@ class QueryMutator
         }
 
         $safeTable = SqlCompiler::escapeIdentifier($builder->getTable());
-        $colsList = implode(', ', $cols);
-        $placesList = implode(', ', $placeholders);
-
-        if ($driver === 'sqlite') {
-            $escapedKeys = implode(', ', array_map(fn ($k) => SqlCompiler::escapeIdentifier((string)$k), $uniqueKeys));
-            if (!empty($updateColumns)) {
-                $setParts = array_map(fn ($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = excluded.' . SqlCompiler::escapeIdentifier((string)$c), $updateColumns);
-                $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON CONFLICT({$escapedKeys}) DO UPDATE SET " . implode(', ', $setParts);
-            } else {
-                $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON CONFLICT({$escapedKeys}) DO NOTHING";
-            }
-        } else {
-            if (!empty($updateColumns)) {
-                $setParts = array_map(fn ($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = VALUES(' . SqlCompiler::escapeIdentifier((string)$c) . ')', $updateColumns);
-                $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON DUPLICATE KEY UPDATE " . implode(', ', $setParts);
-            } else {
-                $sql = "INSERT IGNORE INTO {$safeTable} ({$colsList}) VALUES ({$placesList})";
-            }
-        }
+        $sql = $this->executor->getDialect()->compileUpsertMutationSql(
+            $safeTable,
+            $cols,
+            $placeholders,
+            $uniqueKeys,
+            $updateColumns
+        );
 
         $stmt = $this->executor->getPdo()->prepare($sql);
         if ($stmt === false) {

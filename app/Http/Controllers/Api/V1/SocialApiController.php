@@ -8,7 +8,7 @@ use App\Domain\Entities\User;
 use App\Domain\Entities\UserFriendship;
 use App\Domain\Entities\UserPrivacySetting;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use App\Domain\Repositories\UserFollowRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;

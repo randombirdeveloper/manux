@@ -144,12 +144,16 @@ final class LanguageManager
         $localThemePath = \App\Core\Path::themes('default/assets/images/flags/' . $country . '.png');
         $publicFlagsPath = \App\Core\Path::public('assets/images/flags/' . $country . '.png');
 
-        if (file_exists($localThemePath) || file_exists($publicFlagsPath)) {
-            if (function_exists('theme_asset')) {
-                return theme_asset('images/flags/' . $country . '.png');
-            }
+        if (file_exists($publicFlagsPath)) {
             if (function_exists('asset')) {
                 return asset('images/flags/' . $country . '.png');
+            }
+            return '/assets/images/flags/' . $country . '.png';
+        }
+
+        if (file_exists($localThemePath)) {
+            if (function_exists('theme_asset')) {
+                return theme_asset('images/flags/' . $country . '.png');
             }
             return '/themes/default/assets/images/flags/' . $country . '.png';
         }

@@ -24,11 +24,11 @@ use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Domain\Entities\NotificationEntity;
 use App\Domain\Entities\Tag;
-use App\Domain\Repositories\BadgeRepositoryInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\ConversationRepositoryInterface;
-use App\Domain\Repositories\NotificationRepositoryInterface;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 use PHPUnit\Framework\TestCase;
 
 class CqrsQueriesTest extends TestCase

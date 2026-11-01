@@ -6,10 +6,9 @@ namespace App\Modules\Messaging\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\NotificationPreference;
-use App\Domain\Repositories\DigestDeliveryRepositoryInterface as LegacyDigestDeliveryRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\DigestDeliveryRepositoryInterface;
 
-class DatabaseDigestDeliveryRepository implements DigestDeliveryRepositoryInterface, LegacyDigestDeliveryRepositoryInterface
+class DatabaseDigestDeliveryRepository implements DigestDeliveryRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

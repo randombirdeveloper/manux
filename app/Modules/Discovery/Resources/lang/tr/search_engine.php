@@ -61,4 +61,5 @@ return [
     'view_compact' => 'Kompakt',
     'view_mode' => 'Görünüm Modu',
     'view_thread' => 'Konuyu Aç',
+    'omni_post_in_thread' => 'Konu #:id içindeki mesaj',
 ];

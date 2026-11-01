@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Domain\Repositories\UserRepositoryInterface as DomainUserRepositoryInterface;
 use App\I18n\Translator;
-use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface as IdentityUserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class GuestIdentityService
 {
@@ -15,11 +14,11 @@ final class GuestIdentityService
     private const NICKNAME_PATTERN = '/^[a-zA-Z0-9\p{L}\p{N}_\-\.]+$/u';
     private const SESSION_KEY = 'guest_nickname';
 
-    private IdentityUserRepositoryInterface|DomainUserRepositoryInterface|null $users;
+    private ?UserRepositoryInterface $users;
     private Translator $translator;
 
     public function __construct(
-        IdentityUserRepositoryInterface|DomainUserRepositoryInterface|null $users = null,
+        ?UserRepositoryInterface $users = null,
         ?Translator $translator = null
     ) {
         $this->users = $users;

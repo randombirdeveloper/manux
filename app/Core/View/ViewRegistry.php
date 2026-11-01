@@ -14,6 +14,8 @@ final class ViewRegistry
 
     private array $slots = [];
 
+    private int $version = 0;
+
     public static function getDefaultInstance(): self
     {
         if (self::$defaultInstance === null) {
@@ -28,8 +30,20 @@ final class ViewRegistry
         self::$defaultInstance = $instance;
     }
 
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    public function markExtensionManaged(): void
+    {
+        $this->hasExtensionSources = true;
+    }
+
     public function registerSource(ViewSource $source): void
     {
+        $this->hasExtensionSources = true;
+        $this->version++;
         $this->sources[$source->getNamespace()] = $source;
         foreach ($source->getLegacyAliases() as $alias) {
             $this->aliasMap[$alias] = $source;
@@ -39,6 +53,7 @@ final class ViewRegistry
     public function unregisterPlugin(string $pluginId): void
     {
         $this->ensureLoaded();
+        $this->version++;
         foreach ($this->sources as $namespace => $source) {
             if ($source->getPluginId() === $pluginId) {
                 foreach ($source->getLegacyAliases() as $alias) {
@@ -59,12 +74,24 @@ final class ViewRegistry
     public function hasNamespace(string $namespace): bool
     {
         $this->ensureLoaded();
+        if (isset($this->sources[$namespace])) {
+            return true;
+        }
+        if (!$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return isset($this->sources[$namespace]);
     }
 
     public function getSourceByNamespace(string $namespace): ?ViewSource
     {
         $this->ensureLoaded();
+        if (isset($this->sources[$namespace])) {
+            return $this->sources[$namespace];
+        }
+        if (!$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return $this->sources[$namespace] ?? null;
     }
 
@@ -103,13 +130,20 @@ final class ViewRegistry
 
     public function reset(): void
     {
+        $this->version++;
         $this->sources = [];
         $this->aliasMap = [];
         $this->slots = [];
         $this->loaded = false;
+        $this->hasExtensionSources = false;
+        $this->featuresLoaded = false;
     }
 
     private bool $loaded = false;
+
+    private bool $hasExtensionSources = false;
+
+    private bool $featuresLoaded = false;
 
     private function ensureLoaded(): void
     {
@@ -118,11 +152,18 @@ final class ViewRegistry
         }
 
         $this->loaded = true;
+        if ($this->hasExtensionSources) {
+            return;
+        }
+
         $this->loadFromFeatures();
     }
 
-    private function loadFromFeatures(): void
+    public function loadFromFeatures(string $onlyExtension = ''): void
     {
+        if ($onlyExtension === '') {
+            $this->featuresLoaded = true;
+        }
         $registry = \App\Core\Features\FeatureRegistry::getDefaultInstance();
         $manifests = $registry->getManifests();
 
@@ -131,8 +172,9 @@ final class ViewRegistry
             $manifests = $registry->getManifests();
         }
 
-        foreach ($manifests as $manifest) {
-            $provider = $registry->getProvider($manifest->getId());
+        $ids = $onlyExtension !== '' ? ($registry->hasManifest($onlyExtension) ? [$onlyExtension] : []) : array_map(static fn ($m) => $m->getId(), $manifests);
+        foreach ($ids as $id) {
+            $provider = $registry->getProvider($id);
             if ($provider instanceof \Framework\Contracts\Extension\ViewContributorInterface || method_exists($provider, 'views')) {
                 foreach ($provider->views() as $viewSource) {
                     if ($viewSource instanceof ViewSource) {

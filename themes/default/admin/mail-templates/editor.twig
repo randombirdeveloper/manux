@@ -66,31 +66,20 @@
 
     <div class="mail-editor-layout">
         <div class="mail-editor-sidebar-left">
+            {% set layoutOptions = {} %}
+            {% for lId, lObj in layouts %}
+                {% set layoutOptions = layoutOptions|merge({(lId): lObj.getName()}) %}
+            {% endfor %}
             <div class="mb-4">
-                <label class="admin-form-label mb-1 block">
-                    {{ sanitize(__('mail_templates.layout')) }}
-                </label>
-                <select id="editor-layout-select" class="admin-form-input w-full">
-                    {% for lId, lObj in layouts %}
-                        <option value="{{ sanitize(lId) }}" {{ initialLayoutId == lId ? 'selected' : '' }}>
-                            {{ sanitize(lObj.getName()) }}
-                        </option>
-                    {% endfor %}
-                </select>
+                {{ admin_field('select', 'layout_id', {'id': 'editor-layout-select', 'label': __('mail_templates.layout'), 'value': initialLayoutId, 'custom': false, 'options': layoutOptions}) }}
             </div>
 
             <div class="mb-4">
-                <label for="editor-subject-input" class="admin-form-label mb-1 block">
-                    {{ sanitize(__('mail_templates.subject')) }}
-                </label>
-                <input type="text" id="editor-subject-input" class="admin-form-input w-full text-sm" placeholder="{{ sanitize(__('mail_templates.subject_placeholder')) }}" aria-label="{{ sanitize(__('mail_templates.subject')) }}">
+                {{ admin_field('text', 'subject', {'id': 'editor-subject-input', 'label': __('mail_templates.subject'), 'placeholder': __('mail_templates.subject_placeholder')}) }}
             </div>
 
             <div class="mb-5">
-                <label for="editor-preheader-input" class="admin-form-label mb-1 block">
-                    {{ sanitize(__('mail_templates.preheader')) }}
-                </label>
-                <textarea id="editor-preheader-input" class="admin-form-input w-full text-xs" rows="2" placeholder="{{ sanitize(__('mail_templates.preheader_placeholder')) }}" aria-label="{{ sanitize(__('mail_templates.preheader')) }}"></textarea>
+                {{ admin_field('textarea', 'preheader', {'id': 'editor-preheader-input', 'label': __('mail_templates.preheader'), 'rows': 2, 'placeholder': __('mail_templates.preheader_placeholder')}) }}
             </div>
 
             <div class="border-t pt-3">

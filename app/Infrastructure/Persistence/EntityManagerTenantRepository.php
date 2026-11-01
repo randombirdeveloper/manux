@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tenant;
-use App\Domain\Repositories\TenantRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\TenantRepositoryInterface;
 
 final class EntityManagerTenantRepository implements TenantRepositoryInterface
 {

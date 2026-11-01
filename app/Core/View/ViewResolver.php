@@ -11,17 +11,11 @@ use App\View\ThemeManager;
 final class ViewResolver
 {
     private ViewRegistry $registry;
-
-    private static array $knownPluginAliases = [];
+    private array $resolvedCache = [];
 
     public function __construct(?ViewRegistry $registry = null)
     {
         $this->registry = $registry ?? ViewRegistry::getDefaultInstance();
-    }
-
-    public static function registerKnownAlias(string $alias, string $pluginId): void
-    {
-        self::$knownPluginAliases[$alias] = $pluginId;
     }
 
     public function isPluginView(string $view): bool
@@ -38,15 +32,20 @@ final class ViewResolver
             }
         }
 
-        if ($this->registry->getSourceByAlias($view) !== null) {
-            return true;
-        }
-
-        return isset(self::$knownPluginAliases[$view]);
+        return $this->registry->getSourceByAlias($view) !== null;
     }
 
     public function resolve(string $view, ThemeManager $themeManager): string
     {
+        $cacheKey = $this->registry->getVersion() . ':' . $themeManager->getActiveTheme() . ':' . $view;
+        if (isset($this->resolvedCache[$cacheKey])) {
+            [$cachedPluginId, $cachedPath] = $this->resolvedCache[$cacheKey];
+            if ($this->isPluginExplicitlyDetached($cachedPluginId)) {
+                throw new PluginViewUnavailableException($view, $cachedPluginId);
+            }
+            return $cachedPath;
+        }
+
         $pluginId = null;
         $relativeView = null;
         $source = null;
@@ -83,9 +82,6 @@ final class ViewResolver
                     throw new PluginViewUnavailableException($view, $pluginId);
                 }
                 $relativeView = $this->deriveRelativeView($view, $source);
-            } elseif (isset(self::$knownPluginAliases[$view])) {
-                $pluginId = self::$knownPluginAliases[$view];
-                throw new PluginViewUnavailableException($view, $pluginId);
             }
         }
 
@@ -105,6 +101,7 @@ final class ViewResolver
         );
 
         if ($resolved !== null) {
+            $this->resolvedCache[$cacheKey] = [$pluginId, $resolved];
             return $resolved;
         }
 
@@ -137,18 +134,15 @@ final class ViewResolver
         if (file_exists($dir . "/{$base}.twig")) {
             return $base;
         }
-        if (file_exists($dir . "/{$base}.php")) {
-            return $base;
-        }
 
         $parts = explode('/', $base);
         $last = end($parts);
 
-        if (file_exists($dir . "/admin/{$last}.twig") || file_exists($dir . "/admin/{$last}.php")) {
+        if (file_exists($dir . "/admin/{$last}.twig")) {
             return 'admin/' . $last;
         }
 
-        if (file_exists($dir . "/{$last}.twig") || file_exists($dir . "/{$last}.php")) {
+        if (file_exists($dir . "/{$last}.twig")) {
             return $last;
         }
 

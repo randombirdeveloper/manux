@@ -13,11 +13,6 @@ return [
         'rationale' => 'Brand name invariant token',
         'owner' => 'branding-team',
     ],
-    'Manux Forum' => [
-        'category' => 'business_identifier',
-        'rationale' => 'Brand name invariant token',
-        'owner' => 'branding-team',
-    ],
     'App\\Form\\FormBuilder' => [
         'category' => 'business_identifier',
         'rationale' => 'Class name reference in template builder',

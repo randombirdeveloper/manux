@@ -7,7 +7,7 @@ namespace App\Application\Moderation;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\CategoryModerator;
 use App\Domain\Repositories\CategoryModeratorRepositoryInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
 final class CategoryModerationResolver
 {

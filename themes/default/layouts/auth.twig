@@ -1,28 +1,10 @@
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
-{% set siteTitle = (true ? config('app.name', 'Manux Forum') : (config('app.name', 'Manux Forum'))) %}
-{% set pageTitle = ((title is defined and title is not null)) and title != '' ? title : __('auth.login_title') %}
-{% set tenantIdStr = (session_get('tenant_id') ?? 'default') %}
-{% set currentUserId = (session_get('user_id') ?? (session_get('user')['id'] ?? (session_get('auth_user_id') ?? 0))) %}
-{% set resolvedThemeDefaults = themeResService.resolveThemeDefaults(tenantIdStr, currentUserId > 0 ? currentUserId : null) %}
-{% set themeMode = (cookie_get('theme_mode') ?? (session_get('theme_mode') ?? (resolvedThemeDefaults['mode'] ?? 'dark'))) %}
-{% set themeAccent = (cookie_get('theme_accent') ?? (session_get('theme_accent') ?? (resolvedThemeDefaults['accent'] ?? 'crimson'))) %}
-{% set isCustomAccentHex = preg_match('/^#[0-9a-fA-F]{6}$/', themeAccent) %}
-{% set accentClass = isCustomAccentHex ? 'accent-custom' : 'accent-'  ~  sanitize(themeAccent) %}
-{% set csrfToken = true
-    ? csrf_token()
-    : '' %}
-{% set swalSuccess = swalSuccess ?? flash.get('success') ?? null %}
-{% set swalError = swalError ?? flash.get('error') ?? null %}
-{% set languagesList = true
-    ? supported_languages(currentLocale, activeRoute ?? null, routeParams ?? [])
-    : [] %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(themeMode) }}" data-theme-accent="{{ sanitize(themeAccent) }}" class="{{ sanitize(themeMode) }} {{ themeMode == 'light' ? 'light' : 'dark' }} {{ accentClass }}">
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(themeMode) }}" data-theme-accent="{{ sanitize(themeAccent) }}" class="{{ sanitize(themeMode) }} {{ themeModeClass }} {{ accentClass }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ sanitize(csrfToken) }}">
-    <title>{{ sanitize(pageTitle  ~  ' - '  ~  siteTitle) }}</title>
+    <title>{{ sanitize(fullPageTitle) }}</title>
 
     {% do load_default_styles('auth') %}
     {{ style_loader().renderStyles() }}

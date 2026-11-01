@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Moderation;
 
-use App\Domain\Repositories\AuditLogRepositoryInterface;
-use App\Domain\Repositories\ReportRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 use App\Domain\Repositories\UserBanRepositoryInterface;
-use App\Domain\Repositories\WarningRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Http\Responders\ModerationResponder;

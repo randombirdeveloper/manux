@@ -29,11 +29,11 @@ final class CookieConsentPublicController
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $settings = $this->service->getSettings($tenantId);
 
-        $html = $this->view->render('plugin.cookie_consent::public/kvkk', [
-            'pageTitle' => (string)__('cookie_consent.kvkk_page_title'),
-            'settings' => $settings,
-            'activeLegalTab' => 'kvkk',
-        ], 'layouts/main');
+        $html = $this->view->render(
+            'plugin.cookie_consent::public/kvkk',
+            $this->buildLegalViewData($settings, 'kvkk', 'cookie_consent.kvkk_page_title'),
+            'layouts/main'
+        );
 
         return Response::html($html);
     }
@@ -48,15 +48,13 @@ final class CookieConsentPublicController
             : null;
         $currentConsent = $this->service->parseConsentCookie($rawCookie, (string)$settings['policy_version']);
 
-        $html = $this->view->render('plugin.cookie_consent::public/cookies', [
-            'pageTitle' => (string)__('cookie_consent.cookies_page_title'),
-            'settings' => $settings,
-            'categories' => $this->service->getCategories(),
-            'inventory' => $this->service->getCookieInventory(),
-            'thirdPartyProviders' => $this->service->getThirdPartyProviders(),
-            'currentConsent' => $currentConsent,
-            'activeLegalTab' => 'cookies',
-        ], 'layouts/main');
+        $data = $this->buildLegalViewData($settings, 'cookies', 'cookie_consent.cookies_page_title');
+        $data['categories'] = $this->service->getCategories();
+        $data['inventory'] = $this->service->getCookieInventory();
+        $data['thirdPartyProviders'] = $this->service->getThirdPartyProviders();
+        $data['currentConsent'] = $currentConsent;
+
+        $html = $this->view->render('plugin.cookie_consent::public/cookies', $data, 'layouts/main');
 
         return Response::html($html);
     }
@@ -66,11 +64,11 @@ final class CookieConsentPublicController
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $settings = $this->service->getSettings($tenantId);
 
-        $html = $this->view->render('plugin.cookie_consent::public/privacy', [
-            'pageTitle' => (string)__('cookie_consent.privacy_page_title'),
-            'settings' => $settings,
-            'activeLegalTab' => 'privacy',
-        ], 'layouts/main');
+        $html = $this->view->render(
+            'plugin.cookie_consent::public/privacy',
+            $this->buildLegalViewData($settings, 'privacy', 'cookie_consent.privacy_page_title'),
+            'layouts/main'
+        );
 
         return Response::html($html);
     }
@@ -80,12 +78,27 @@ final class CookieConsentPublicController
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $settings = $this->service->getSettings($tenantId);
 
-        $html = $this->view->render('plugin.cookie_consent::public/terms', [
-            'pageTitle' => (string)__('cookie_consent.terms_page_title'),
-            'settings' => $settings,
-            'activeLegalTab' => 'terms',
-        ], 'layouts/main');
+        $html = $this->view->render(
+            'plugin.cookie_consent::public/terms',
+            $this->buildLegalViewData($settings, 'terms', 'cookie_consent.terms_page_title'),
+            'layouts/main'
+        );
 
         return Response::html($html);
+    }
+
+    private function buildLegalViewData(array $settings, string $tab, string $titleKey): array
+    {
+        return [
+            'pageTitle' => (string)__($titleKey),
+            'settings' => $settings,
+            'activeLegalTab' => $tab,
+            'controllerName' => (string)($settings['data_controller_name'] ?? 'Manux'),
+            'controllerEmail' => (string)($settings['data_controller_email'] ?? 'kvkk@example.com'),
+            'controllerKep' => (string)($settings['data_controller_kep'] ?? 'forum@hs01.kep.tr'),
+            'controllerAddress' => (string)($settings['data_controller_address'] ?? 'İstanbul, Türkiye'),
+            'show5651' => ($settings['hosting_law_5651_enabled'] ?? '1') === '1',
+            'policyVersion' => (string)($settings['policy_version'] ?? '1.0'),
+        ];
     }
 }

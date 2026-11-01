@@ -6,29 +6,29 @@ namespace App\Plugins\WarningSystemPlugin\Services;
 
 use App\Domain\Enums\WarningStatus;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Plugins\WarningSystemPlugin\Entities\UserWarning;
-use App\Security\AuditLogger;
+use App\Security\AuditLoggerInterface;
 
 final class WarningEngine
 {
     private WarningRepositoryInterface $warningRepository;
     private WarningReasonRepositoryInterface $reasonRepository;
     private ?UserRepositoryInterface $userRepository;
-    private ?AuditLogger $auditLogger;
+    private ?AuditLoggerInterface $auditLogger;
 
     public function __construct(
         ?WarningRepositoryInterface $warningRepository = null,
         ?WarningReasonRepositoryInterface $reasonRepository = null,
         ?UserRepositoryInterface $userRepository = null,
-        ?AuditLogger $auditLogger = null
+        ?AuditLoggerInterface $auditLogger = null
     ) {
         $this->warningRepository = $warningRepository ?? app(WarningRepositoryInterface::class);
         $this->reasonRepository = $reasonRepository ?? app(WarningReasonRepositoryInterface::class);
-        $this->userRepository = $userRepository ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
-        $this->auditLogger = $auditLogger ?? (function_exists('app') && app()->has(AuditLogger::class) ? app(AuditLogger::class) : null);
+        $this->userRepository = $userRepository ?? (function_exists('app') && app()->hasBindingOrInstance(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
+        $this->auditLogger = $auditLogger ?? (function_exists('app') && app()->hasBindingOrInstance(AuditLoggerInterface::class) ? app(AuditLoggerInterface::class) : null);
     }
 
     public function issueWarning(int $userId, int $moderatorId, ?int $reasonId, ?string $customReason = null, ?int $customPoints = null, ?int $durationDays = null): UserWarning
@@ -48,6 +48,7 @@ final class WarningEngine
         if ($customPoints !== null && $customPoints > 0) {
             $points = $customPoints;
         }
+
         if ($durationDays !== null && $durationDays > 0) {
             $days = $durationDays;
         }
@@ -81,11 +82,6 @@ final class WarningEngine
     public function getUserActiveWarningPoints(int $userId): int
     {
         return $this->warningRepository->activePoints($userId);
-    }
-
-    public function getUserActivePoints(int $userId): int
-    {
-        return $this->getUserActiveWarningPoints($userId);
     }
 
     public function getUserWarnings(int $userId): array

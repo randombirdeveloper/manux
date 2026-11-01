@@ -96,6 +96,15 @@ final class LayoutViewComposer
         $data['headPartial'] = Path::themes('default/admin/partials/head.twig');
         $data['mybbHeaderPartial'] = Path::themes('default/admin/partials/mybb-header.twig');
         $data['sidebarPartial'] = Path::themes('default/admin/partials/sidebar.twig');
+        $data['headerPartial'] = Path::themes('default/admin/partials/header.twig');
+        $data['footerPartial'] = Path::themes('default/admin/partials/footer.twig');
+        $data['customizerPartial'] = Path::themes('default/admin/partials/theme-customizer.twig');
+        $data['scriptsPartial'] = Path::themes('default/admin/partials/scripts.twig');
+        $data['siteName'] = (string)($data['siteName'] ?? Config::get('app.name', 'Manux'));
+        $data['siteDesc'] = (string)($data['siteDesc'] ?? '');
+        $data['siteKeywords'] = (string)($data['siteKeywords'] ?? '');
+        $data['siteAuthor'] = (string)($data['siteAuthor'] ?? '');
+        $data['safeModeClass'] = ($defaultMode === 'light') ? 'light' : ('dark ' . (in_array($defaultMode, ['midnight', 'ocean'], true) ? $defaultMode : ''));
         $flashObj = $data['flash'] ?? null;
         $flashSuccess = is_object($flashObj) && method_exists($flashObj, 'get') ? $flashObj->get('success') : null;
         $flashError = is_object($flashObj) && method_exists($flashObj, 'get') ? $flashObj->get('error') : null;
@@ -128,7 +137,9 @@ final class LayoutViewComposer
         $data['pageTitle'] = $pageTitle;
         $data['themeMode'] = $themeMode;
         $data['themeAccent'] = $themeAccent;
+        $data['themeModeClass'] = ($themeMode === 'light') ? 'light' : 'dark';
         $data['accentClass'] = $themeAccent !== 'crimson' ? 'accent-' . $themeAccent : '';
+        $data['fullPageTitle'] = $pageTitle;
         $data['csrfToken'] = CsrfMiddleware::getToken();
         $data['languagesList'] = function_exists('supported_languages') ? supported_languages($currentLocale) : [];
         $data['swalSuccess'] = $_SESSION['swal_success'] ?? $_SESSION['flash_success'] ?? null;
@@ -146,6 +157,10 @@ final class LayoutViewComposer
         $data['siteDesc'] = (string)Config::get('app.description', '');
         $data['activeRoute'] = (string)($data['activeRoute'] ?? ($_SERVER['REQUEST_URI'] ?? ''));
         $data['csrfToken'] = CsrfMiddleware::getToken();
+        $data['currentLocale'] = (string)($data['currentLocale'] ?? (function_exists('current_locale') ? current_locale() : 'tr'));
+        $pageTitle = (string)($data['pageTitle'] ?? ($data['title'] ?? __('moderation.panel_title')));
+        $data['pageTitle'] = $pageTitle;
+        $data['fullPageTitle'] = $pageTitle . ' | ' . $data['siteName'];
         $data['swalSuccess'] = $_SESSION['swal_success'] ?? null;
         $data['swalError'] = $_SESSION['swal_error'] ?? null;
         unset($_SESSION['swal_success'], $_SESSION['swal_error']);
@@ -216,12 +231,65 @@ final class LayoutViewComposer
         $data['totalThreads'] = $totalThreads;
         $data['totalPosts'] = $totalPosts;
         $data['totalUsers'] = $totalUsers;
+        $data['siteName'] = (string)($data['siteName'] ?? Config::get('app.name', 'Manux'));
+        $data['contactEmail'] = (string)($data['contactEmail'] ?? Config::get('app.contact_email', ''));
+        $data['logoSrc'] = (string)($data['logoSrc'] ?? Config::get('app.logo', ''));
+        $data['currentLocale'] = (string)($data['currentLocale'] ?? (isset($_GET['lang']) ? $_GET['lang'] : ($_SESSION['locale'] ?? 'tr')));
         $data['posters'] = $posters;
         $data['tracks'] = [
             ['class' => 'scroll-left-1', 'items' => $buildTrack($t1)],
             ['class' => 'scroll-right-1', 'items' => $buildTrack($t2)],
             ['class' => 'scroll-left-2', 'items' => $buildTrack($t3)],
             ['class' => 'scroll-right-2', 'items' => $buildTrack($t4)],
+        ];
+        $mode = (string)($data['mode'] ?? 'dark');
+        $accent = (string)($data['accent'] ?? 'crimson');
+        $data['theme'] = (string)($data['theme'] ?? 'default');
+        $data['mode'] = $mode;
+        $data['accent'] = $accent;
+        $data['themeModeClass'] = ($mode === 'light') ? 'light' : 'dark';
+        $data['safeAccentClass'] = 'accent-' . $accent;
+        $data['preview'] = !empty($data['preview']) || !empty($data['can_bypass']);
+        $data['canBypass'] = !empty($data['can_bypass']);
+        $data['title'] = (string)($config['title'] ?? __('maintenance.default_heading'));
+        $data['message'] = (string)($config['message'] ?? __('maintenance.default_message'));
+        $data['csrfToken'] = (string)($data['csrfToken'] ?? (function_exists('csrf_token') ? csrf_token() : ''));
+        $data['overlayOpacity'] = (float)($config['overlay_opacity'] ?? 0.82);
+        $data['animSpeed'] = (string)($config['animation_speed'] ?? 'normal');
+        $data['sakuraEnabled'] = !isset($config['sakura_enabled']) || !empty($config['sakura_enabled']);
+        $data['estimatedEndAt'] = !empty($config['estimated_end_at']) ? (string)$config['estimated_end_at'] : null;
+        $data['countdownLabels'] = [
+            'days' => ['id' => 'val-days', 'lbl' => __('maintenance.countdown.days')],
+            'hours' => ['id' => 'val-hours', 'lbl' => __('maintenance.countdown.hours')],
+            'minutes' => ['id' => 'val-mins', 'lbl' => __('maintenance.countdown.minutes')],
+            'seconds' => ['id' => 'val-secs', 'lbl' => __('maintenance.countdown.seconds')],
+        ];
+        $data['modeOptions'] = [
+            'dark' => ['icon' => 'fa-moon', 'lbl' => __('maintenance.modes.dark')],
+            'light' => ['icon' => 'fa-sun', 'lbl' => __('maintenance.modes.light')],
+            'midnight' => ['icon' => 'fa-star', 'lbl' => __('maintenance.modes.midnight')],
+            'ocean' => ['icon' => 'fa-water', 'lbl' => __('maintenance.modes.ocean')],
+        ];
+        $data['accentOptions'] = [
+            'crimson' => __('maintenance.accents.crimson'),
+            'emerald' => __('maintenance.accents.emerald'),
+            'indigo' => __('maintenance.accents.indigo'),
+            'amber' => __('maintenance.accents.amber'),
+            'cyan' => __('maintenance.accents.cyan'),
+        ];
+        $data['bgModeOptions'] = [
+            'auto' => __('maintenance.bg_modes.auto'),
+            'scrolling' => __('maintenance.bg_modes.scrolling'),
+            'static' => __('maintenance.bg_modes.static'),
+            'solid' => __('maintenance.bg_modes.solid'),
+        ];
+        $data['dataSaverAttached'] = function_exists('extension_active') ? extension_active('data_saver') : false;
+        $data['dataSaverLevels'] = [
+            'off' => __('maintenance.data_saver_levels.off'),
+            'low' => __('maintenance.data_saver_levels.low'),
+            'medium' => __('maintenance.data_saver_levels.medium'),
+            'high' => __('maintenance.data_saver_levels.high'),
+            'auto' => __('maintenance.data_saver_levels.auto'),
         ];
         return $data;
     }

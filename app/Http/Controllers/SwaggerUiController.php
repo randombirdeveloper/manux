@@ -6,10 +6,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\View\TemplateEngine;
 use App\View\Theme\StyleLoader;
 
 class SwaggerUiController
 {
+    public function __construct(
+        private readonly ?TemplateEngine $templateEngine = null
+    ) {
+    }
+
     public function index(Psr7Request $request): Psr7Response
     {
         if (!$this->isAuthorized($request)) {
@@ -23,18 +29,13 @@ class SwaggerUiController
             ->enqueue('swagger_ui_preset_js')
             ->enqueue('swagger_ui_init_js');
 
-        $html = '<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>' . sanitize(__('openapi.swagger_title')) . '</title>
-    ' . $loader->renderStyles() . '
-</head>
-<body class="bg-slate-900">
-    <div id="swagger-ui" data-spec-url="' . sanitize(route('docs.spec')) . '"></div>
-    ' . $loader->renderScripts(true) . '
-</body>
-</html>';
+        $engine = $this->templateEngine ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
+        $html = $engine->render('docs/swagger', [
+            'pageTitle' => __('openapi.swagger_title'),
+            'specUrl' => route('docs.spec'),
+            'currentLocale' => (string)($request->getAttribute('locale') ?? 'en'),
+            'styleLoader' => $loader,
+        ]);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

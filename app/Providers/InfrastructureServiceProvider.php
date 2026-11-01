@@ -27,6 +27,7 @@ use App\Application\Contracts\WebPushManagerInterface;
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\ServiceProvider;
+use App\Database\PdoConnectionFactory;
 use App\Infrastructure\Http\CurlHttpClient;
 use App\Infrastructure\Services\DefaultAiModerator;
 use App\Infrastructure\Services\DefaultAnnouncementRepository;
@@ -90,6 +91,18 @@ final class InfrastructureServiceProvider extends ServiceProvider implements Ext
         $this->container->singleton(DirectMessageManagerInterface::class, DefaultDirectMessageManager::class);
         $this->container->singleton(FirewallManagerInterface::class, DefaultFirewallManager::class);
         $this->container->singleton(MaintenanceManagerInterface::class, DefaultMaintenanceManager::class);
+        $this->container?->singleton(\App\Http\Middlewares\MaintenanceMiddleware::class, function (Container $c) {
+            return new \App\Http\Middlewares\MaintenanceMiddleware(
+                $c->get(MaintenanceManagerInterface::class)
+            );
+        });
+        $this->container?->singleton(\App\Http\Middlewares\DemoModeMiddleware::class, function (Container $c) {
+            return new \App\Http\Middlewares\DemoModeMiddleware(
+                $c->has(\App\Settings\SettingsSchemaManager::class)
+                    ? $c->get(\App\Settings\SettingsSchemaManager::class)
+                    : new \App\Settings\SettingsSchemaManager()
+            );
+        });
         $this->container->singleton(MediaManagerInterface::class, DefaultMediaManager::class);
         $this->container->singleton(AnnouncementRepositoryInterface::class, DefaultAnnouncementRepository::class);
         $this->container->singleton(SpotlightSearchProviderInterface::class, DefaultSpotlightSearchProvider::class);
@@ -149,7 +162,7 @@ final class InfrastructureServiceProvider extends ServiceProvider implements Ext
                     }
                 }
             }
-            return new \App\Infrastructure\Persistence\DatabaseExtensionOperationRepository(new \PDO('sqlite::memory:'));
+            return new \App\Infrastructure\Persistence\DatabaseExtensionOperationRepository(PdoConnectionFactory::createFallbackMemoryPdo());
         });
         $this->container->singleton(\App\Application\Contracts\Extension\ExtensionTrustStoreInterface::class, function (Container $c) {
             $pdo = null;

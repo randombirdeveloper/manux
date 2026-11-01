@@ -6,6 +6,8 @@ namespace App\Core;
 
 final class ConfigLoader
 {
+    private static array $directoryCache = [];
+
     public static function loadFile(string $filePath): mixed
     {
         return FileLoader::load($filePath);
@@ -13,6 +15,12 @@ final class ConfigLoader
 
     public static function loadDirectory(string $directoryPath): array
     {
+        $normPath = rtrim(str_replace('\\', '/', $directoryPath), '/');
+        $defaultConfigPath = rtrim(str_replace('\\', '/', Path::config()), '/');
+        if ($normPath === $defaultConfigPath && isset(self::$directoryCache[$normPath])) {
+            return self::$directoryCache[$normPath];
+        }
+
         if (!is_dir($directoryPath)) {
             return [];
         }
@@ -24,6 +32,10 @@ final class ConfigLoader
                 $key = pathinfo($file, PATHINFO_FILENAME);
                 $items[$key] = self::loadFile($file);
             }
+        }
+
+        if ($normPath === $defaultConfigPath) {
+            self::$directoryCache[$normPath] = $items;
         }
 
         return $items;

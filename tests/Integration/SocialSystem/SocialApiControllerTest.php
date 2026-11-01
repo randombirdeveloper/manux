@@ -17,10 +17,10 @@ use App\I18n\Translator;
 use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
 use App\Infrastructure\Persistence\EntityManagerSettingsRepository;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
-use App\Infrastructure\Persistence\PdoProfileVisitorRepository;
-use App\Infrastructure\Persistence\PdoUserFollowRepository;
-use App\Infrastructure\Persistence\PdoUserFriendshipRepository;
-use App\Infrastructure\Persistence\PdoUserPrivacySettingRepository;
+use App\Infrastructure\Persistence\EntityManagerProfileVisitorRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFollowRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFriendshipRepository;
+use App\Infrastructure\Persistence\EntityManagerUserPrivacySettingRepository;
 use PHPUnit\Framework\TestCase;
 
 final class SocialApiControllerTest extends TestCase
@@ -28,10 +28,10 @@ final class SocialApiControllerTest extends TestCase
     private Connection $connection;
     private EntityManager $em;
     private SocialApiController $controller;
-    private PdoUserFollowRepository $followRepo;
-    private PdoUserFriendshipRepository $friendRepo;
-    private PdoProfileVisitorRepository $visitorRepo;
-    private PdoUserPrivacySettingRepository $privacyRepo;
+    private EntityManagerUserFollowRepository $followRepo;
+    private EntityManagerUserFriendshipRepository $friendRepo;
+    private EntityManagerProfileVisitorRepository $visitorRepo;
+    private EntityManagerUserPrivacySettingRepository $privacyRepo;
     private EntityManagerUserRepository $userRepo;
     private EntityManagerNotificationRepository $notificationRepo;
     private EntityManagerSettingsRepository $settingsRepo;
@@ -43,10 +43,10 @@ final class SocialApiControllerTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->followRepo = new PdoUserFollowRepository($this->connection);
-        $this->friendRepo = new PdoUserFriendshipRepository($this->connection);
-        $this->visitorRepo = new PdoProfileVisitorRepository($this->connection);
-        $this->privacyRepo = new PdoUserPrivacySettingRepository($this->connection);
+        $this->followRepo = new EntityManagerUserFollowRepository($this->em);
+        $this->friendRepo = new EntityManagerUserFriendshipRepository($this->em);
+        $this->visitorRepo = new EntityManagerProfileVisitorRepository($this->em);
+        $this->privacyRepo = new EntityManagerUserPrivacySettingRepository($this->em);
         $this->userRepo = new EntityManagerUserRepository($this->em);
         $this->notificationRepo = new EntityManagerNotificationRepository($this->em);
         $this->settingsRepo = new EntityManagerSettingsRepository($this->em);

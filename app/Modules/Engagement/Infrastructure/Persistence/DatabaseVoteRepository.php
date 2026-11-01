@@ -6,10 +6,9 @@ namespace App\Modules\Engagement\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Vote;
-use App\Domain\Repositories\VoteRepositoryInterface as LegacyVoteRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 
-class DatabaseVoteRepository implements VoteRepositoryInterface, LegacyVoteRepositoryInterface
+class DatabaseVoteRepository implements VoteRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

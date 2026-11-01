@@ -1,13 +1,10 @@
-{% set statusCode = 404 %}
-{% set resolvedTitle = (pageTitle ?? (title ?? __('messages.not_found_404'))) %}
-{% set resolvedSubtitle = (pageContent ?? (message ?? __('errors.not_found_404_subtitle'))) %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="false" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }} accent-{{ sanitize(accent) }}">
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="false" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ themeModeClass }} {{ safeAccentClass }}">
 <head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>{{ sanitize(resolvedTitle  ~  ' — '  ~  siteName) }}</title>
+    <title>{{ sanitize(fullPageTitle) }}</title>
     {% do style_loader().clear().setScope('forum').load(['outfit', 'fontawesome', 'error_page_css', 'admin_theme_bootstrap_js', 'error_page_js']) %}
     {{ style_loader().renderStyles() }}
     {{ style_loader().renderScripts(false) }}

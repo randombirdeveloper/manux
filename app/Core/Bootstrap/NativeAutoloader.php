@@ -151,6 +151,16 @@ final class NativeAutoloader
 
     private static function loadRuntimeFiles(string $baseDir): void
     {
+        if (class_exists(\Composer\Autoload\ClassLoader::class, false)) {
+            if (!function_exists('app')) {
+                $helpersFile = $baseDir . '/app/helpers.php';
+                if (file_exists($helpersFile)) {
+                    FileLoader::requireOnce($helpersFile);
+                }
+            }
+            return;
+        }
+
         $files = [
             $baseDir . '/vendor/symfony/deprecation-contracts/function.php',
             $baseDir . '/vendor/symfony/polyfill-mbstring/bootstrap.php',

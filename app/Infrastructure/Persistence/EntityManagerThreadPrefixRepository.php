@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ThreadPrefix;
-use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 
 class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInterface
 {

@@ -7,11 +7,10 @@ namespace App\Modules\Experience\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
-use App\Domain\Repositories\AttachmentRepositoryInterface as LegacyAttachmentRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\AttachmentRepositoryInterface;
 use App\Plugins\AttachmentPlugin\Entities\Attachment;
 
-class DatabaseAttachmentRepository implements AttachmentRepositoryInterface, LegacyAttachmentRepositoryInterface
+class DatabaseAttachmentRepository implements AttachmentRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -6,15 +6,15 @@ namespace App\Modules\Discovery\Application\Service;
 
 use App\Auth\RbacEngine;
 use App\Application\Contracts\ContentAccessConstraintInterface;
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\HttpException;
-use PDO;
+use App\Modules\Discovery\Domain\Enums\FeedSortMode;
+use App\Modules\Discovery\Domain\Enums\FeedSourceType;
 
 class DiscoveryFeedQueryService
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private FeedSessionManager $sessionManager;
     private FeedTopicFeatureIndexer $indexer;
     private FeedCardPresenter $cardPresenter;
@@ -23,7 +23,7 @@ class DiscoveryFeedQueryService
     private FeedContentHydrator $hydrator;
 
     public function __construct(
-        ?EntityManager $em = null,
+        ?EntityStoreInterface $em = null,
         ?FeedSessionManager $sessionManager = null,
         ?FeedExcerptService $excerptService = null,
         ?RbacEngine $rbac = null,
@@ -32,9 +32,7 @@ class DiscoveryFeedQueryService
         ?FeedCardPresenter $cardPresenter = null,
         ?FeedContentHydrator $hydrator = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->sessionManager = $sessionManager ?? new FeedSessionManager($this->em);
         $this->indexer = $indexer ?? new FeedTopicFeatureIndexer($this->em, $excerptService);
         $this->cardPresenter = $cardPresenter ?? new FeedCardPresenter();
@@ -64,15 +62,17 @@ class DiscoveryFeedQueryService
         int $limit = 20,
         ?string $sessionId = null,
         ?int $sessionOwnerId = null,
-        string $source = 'all',
-        string $sort = 'for_you'
+        string $source = FeedSourceType::ALL->value,
+        string $sort = FeedSortMode::FOR_YOU->value
     ): array {
         if (!$this->checkAccess($userId, $userRoleId)) {
             throw new ForbiddenException((string)(function_exists('__') ? __('feeds.unauthorized_view') : 'feeds.unauthorized_view'));
         }
 
+        $resolvedSource = FeedSourceType::tryFromValue($source);
+        $source = $resolvedSource !== null ? $resolvedSource->value : $source;
+        $sort = FeedSortMode::fromOrDefault($sort)->value;
         $limit = max(1, min(40, $limit));
-        $pdo = $this->em->getConnection()->getPdo();
 
         $numericTenantId = $this->resolveNumericTenantId($tenantId);
         if ($tenantId !== 'default' && $numericTenantId === null) {
@@ -111,7 +111,7 @@ class DiscoveryFeedQueryService
         $preferences = $this->sessionManager->getPreferences($tenantId, $ownerId);
 
         $sessionId = (string)$session['session_id'];
-        $cards = $this->fetchHydratedCards($pdo, $session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
+        $cards = $this->fetchHydratedCards($session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
 
         $hasMore = count($cards) > $limit;
         if ($hasMore) {
@@ -162,7 +162,6 @@ class DiscoveryFeedQueryService
     }
 
     private function fetchHydratedCards(
-        PDO|\App\Database\MemoryPdo $pdo,
         array $session,
         string $tenantId,
         ?int $numericTenantId,
@@ -170,6 +169,6 @@ class DiscoveryFeedQueryService
         int $currentRank,
         int $limit
     ): array {
-        return $this->hydrator->hydrateCards($pdo, $session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
+        return $this->hydrator->hydrateCards($this->em, $session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
     }
 }

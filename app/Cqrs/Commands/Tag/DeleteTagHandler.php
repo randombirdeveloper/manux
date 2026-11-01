@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Commands\Tag;
 
 use App\Cqrs\CommandHandlerInterface;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 use App\Exceptions\NotFoundException;
 
 class DeleteTagHandler implements CommandHandlerInterface

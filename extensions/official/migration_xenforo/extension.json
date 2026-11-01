@@ -48,12 +48,6 @@
         "seo": [],
         "sitemaps": []
     },
-    "integrity": {
-        "algorithm": "sha256",
-        "payloadDigest": "",
-        "keyId": "manux-official-2026",
-        "signature": ""
-    },
     "requires": {
         "framework": "^2.0",
         "php": ">=8.3",

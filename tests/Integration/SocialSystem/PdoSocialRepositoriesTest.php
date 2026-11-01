@@ -10,20 +10,20 @@ use App\Database\MigrationRunner;
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserFriendship;
 use App\Domain\Entities\UserPrivacySetting;
-use App\Infrastructure\Persistence\PdoProfileVisitorRepository;
-use App\Infrastructure\Persistence\PdoUserFollowRepository;
-use App\Infrastructure\Persistence\PdoUserFriendshipRepository;
-use App\Infrastructure\Persistence\PdoUserPrivacySettingRepository;
+use App\Infrastructure\Persistence\EntityManagerProfileVisitorRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFollowRepository;
+use App\Infrastructure\Persistence\EntityManagerUserFriendshipRepository;
+use App\Infrastructure\Persistence\EntityManagerUserPrivacySettingRepository;
 use PHPUnit\Framework\TestCase;
 
 final class PdoSocialRepositoriesTest extends TestCase
 {
     private Connection $connection;
     private EntityManager $em;
-    private PdoUserFollowRepository $followRepo;
-    private PdoUserFriendshipRepository $friendRepo;
-    private PdoProfileVisitorRepository $visitorRepo;
-    private PdoUserPrivacySettingRepository $privacyRepo;
+    private EntityManagerUserFollowRepository $followRepo;
+    private EntityManagerUserFriendshipRepository $friendRepo;
+    private EntityManagerProfileVisitorRepository $visitorRepo;
+    private EntityManagerUserPrivacySettingRepository $privacyRepo;
 
     protected function setUp(): void
     {
@@ -32,10 +32,10 @@ final class PdoSocialRepositoriesTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->followRepo = new PdoUserFollowRepository($this->connection);
-        $this->friendRepo = new PdoUserFriendshipRepository($this->connection);
-        $this->visitorRepo = new PdoProfileVisitorRepository($this->connection);
-        $this->privacyRepo = new PdoUserPrivacySettingRepository($this->connection);
+        $this->followRepo = new EntityManagerUserFollowRepository($this->em);
+        $this->friendRepo = new EntityManagerUserFriendshipRepository($this->em);
+        $this->visitorRepo = new EntityManagerProfileVisitorRepository($this->em);
+        $this->privacyRepo = new EntityManagerUserPrivacySettingRepository($this->em);
 
         $this->seedTestUsers();
     }

@@ -14,9 +14,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'honeypot',
+                routeName: 'admin.honeypot',
+                labelKey: 'admin.modules.honeypot.title',
+                iconClass: 'fa-shield-virus',
+                group: AdminNavGroup::SYSTEM,
+                order: 15,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'honeypot',
+                parentKey: 'security_group',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -38,6 +59,9 @@ final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterfac
     public function boot(RuntimeContext $context): void
     {
         HoneypotAuthPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -54,20 +78,10 @@ final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterfac
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('HoneypotAuthPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('honeypot', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'honeypot',
+            \App\Core\Path::plugin('HoneypotAuthPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

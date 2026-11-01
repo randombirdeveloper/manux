@@ -1,5 +1,15 @@
 const prefetchedUrls = new Set();
+const HOVER_DELAY_MS = 120;
+const NON_REUSABLE_CACHE_CONTROL = /no-store|no-cache|private/i;
 let hoverTimer = null;
+let activePrefetch = null;
+let prefetchDisabled = false;
+
+const abortPrefetch = () => {
+  if (!activePrefetch) return;
+  activePrefetch.abort();
+  activePrefetch = null;
+};
 
 const isEligibleLink = (anchor) => {
   if (!anchor || !anchor.href) return false;
@@ -33,20 +43,36 @@ const isEligibleLink = (anchor) => {
 };
 
 const prefetchUrl = (urlStr) => {
-  if (prefetchedUrls.has(urlStr)) return;
+  if (prefetchDisabled || prefetchedUrls.has(urlStr) || typeof fetch !== 'function') return;
   prefetchedUrls.add(urlStr);
 
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.href = urlStr;
-  link.as = 'document';
-  document.head.appendChild(link);
+  abortPrefetch();
+  const controller = new AbortController();
+  activePrefetch = controller;
+
+  fetch(urlStr, {
+    headers: { 'HX-Request': 'true', 'HX-Boosted': 'true' },
+    credentials: 'same-origin',
+    priority: 'low',
+    signal: controller.signal,
+  })
+    .then((response) => {
+      if (NON_REUSABLE_CACHE_CONTROL.test(response.headers.get('Cache-Control') || '')) {
+        prefetchDisabled = true;
+      }
+    })
+    .catch(() => prefetchedUrls.delete(urlStr))
+    .finally(() => {
+      if (activePrefetch === controller) activePrefetch = null;
+    });
 };
 
 export const initInstantPreload = () => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__instantPreloadInitialized) return;
   window.__instantPreloadInitialized = true;
+
+  document.addEventListener('htmx:beforeRequest', abortPrefetch);
 
   document.addEventListener('mouseover', (event) => {
     const anchor = event.target?.closest ? event.target.closest('a[href]') : null;
@@ -62,7 +88,7 @@ export const initInstantPreload = () => {
     hoverTimer = setTimeout(() => {
       prefetchUrl(anchor.href);
       hoverTimer = null;
-    }, 65);
+    }, HOVER_DELAY_MS);
   }, { passive: true });
 
   document.addEventListener('touchstart', (event) => {

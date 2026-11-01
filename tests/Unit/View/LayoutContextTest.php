@@ -93,7 +93,6 @@ final class LayoutContextTest extends TestCase
 
         $this->assertTrue(has_content());
         $this->assertSame('<main>Article Body</main>', render_content());
-        $this->assertSame('<main>Article Body</main>', layout_content());
 
         ob_start();
         load_content();
@@ -113,10 +112,5 @@ final class LayoutContextTest extends TestCase
 
         $this->assertTrue(has_section('head'));
         $this->assertSame('<meta name="custom" content="test">', render_section('head'));
-
-        ob_start();
-        load_section('head');
-        $sectionOutput = ob_get_clean();
-        $this->assertSame('<meta name="custom" content="test">', $sectionOutput);
     }
 }

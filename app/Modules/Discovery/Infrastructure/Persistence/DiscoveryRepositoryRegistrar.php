@@ -6,11 +6,11 @@ namespace App\Modules\Discovery\Infrastructure\Persistence;
 
 use App\Application\Contracts\ContentAccessConstraintInterface;
 use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Feed\FeedQueryPortInterface as LegacyFeedQueryPortInterface;
 use App\Auth\RbacEngine;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Modules\Discovery\Application\Port\FeedQueryPortInterface;
+use App\Modules\Discovery\Application\Port\OmniSearchQueryPortInterface;
 use App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService;
 use App\Modules\Discovery\Application\Service\FeedCandidateInterleaver;
 use App\Modules\Discovery\Application\Service\FeedCardPresenter;
@@ -23,6 +23,7 @@ use App\Modules\Discovery\Application\Service\FeedSessionItemGenerator;
 use App\Modules\Discovery\Application\Service\FeedSessionManager;
 use App\Modules\Discovery\Application\Service\FeedSourceRegistry;
 use App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer;
+use App\Modules\Discovery\Application\Service\UnifiedSearchService;
 use App\Modules\Discovery\Domain\Repository\ActivityItemRepositoryInterface;
 use App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource;
 use Framework\Contracts\Extension\RegistrationContext;
@@ -37,17 +38,22 @@ final class DiscoveryRepositoryRegistrar
         $context->singleton(FeedQueryPortInterface::class, function () use ($context) {
             return new DatabaseFeedQueryPort($context->get(Connection::class));
         });
-        $context->singleton(LegacyFeedQueryPortInterface::class, function () use ($context) {
-            return $context->get(FeedQueryPortInterface::class);
+        $context->singleton(OmniSearchQueryPortInterface::class, function () use ($context) {
+            $connection = $context->has(Connection::class) ? $context->get(Connection::class) : null;
+            return new DatabaseOmniSearchQueryPort($connection);
+        });
+        $context->singleton(UnifiedSearchService::class, function () use ($context) {
+            return new UnifiedSearchService($context->get(OmniSearchQueryPortInterface::class));
         });
         $context->singleton(FeedSourceRegistry::class, function () use ($context) {
             $registry = new FeedSourceRegistry();
-            $em = $context->has(EntityManager::class) ? $context->get(EntityManager::class) : null;
-            $registry->register(new ForumFeedSource($em));
+            $registry->register($context->get(ForumFeedSource::class));
             return $registry;
         });
         $context->singleton(ForumFeedSource::class, function () use ($context) {
-            $em = $context->has(EntityManager::class) ? $context->get(EntityManager::class) : null;
+            $em = ($context instanceof \App\Core\Container && !$context->hasBindingOrInstance(EntityStoreInterface::class) && $context->hasBindingOrInstance(EntityManager::class))
+                ? $context->get(EntityManager::class)
+                : null;
             return new ForumFeedSource($em);
         });
         $context->singleton(FeedCandidateInterleaver::class, function () {

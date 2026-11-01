@@ -8,6 +8,7 @@ final class FileLoader
 {
     private static ?array $registry = null;
     private static array $requiredValues = [];
+    private static array $pathCache = [];
 
     public static function load(string $nameOrPath, array $variables = []): mixed
     {
@@ -16,52 +17,47 @@ final class FileLoader
             return [];
         }
 
-        $realPath = realpath($resolvedPath) ?: $resolvedPath;
-
         $result = (static function (string $__path, array $__variables): mixed {
             extract($__variables, EXTR_SKIP);
             return require $__path;
         })($resolvedPath, $variables);
 
-        self::$requiredValues[$realPath] = $result;
+        self::$requiredValues[$resolvedPath] = $result;
         return $result;
     }
 
     public static function path(string $nameOrPath): string
     {
+        if (isset(self::$pathCache[$nameOrPath])) {
+            return self::$pathCache[$nameOrPath];
+        }
+
         self::ensureLoaded();
 
         if (isset(self::$registry[$nameOrPath])) {
-            return self::resolveExistingAlternate(Path::base((string) self::$registry[$nameOrPath]));
+            return self::$pathCache[$nameOrPath] = Path::base((string) self::$registry[$nameOrPath]);
         }
 
         if (file_exists($nameOrPath)) {
-            return $nameOrPath;
+            return self::$pathCache[$nameOrPath] = $nameOrPath;
         }
 
         $directAlt = self::resolveExistingAlternate($nameOrPath);
         if ($directAlt !== $nameOrPath && file_exists($directAlt)) {
-            return $directAlt;
+            return self::$pathCache[$nameOrPath] = $directAlt;
         }
 
-        return self::resolveExistingAlternate(Path::base($nameOrPath));
+        return self::$pathCache[$nameOrPath] = self::resolveExistingAlternate(Path::base($nameOrPath));
     }
 
     private static function resolveExistingAlternate(string $path): string
     {
-        if (file_exists($path)) {
+        if (!str_ends_with($path, '.php') || file_exists($path)) {
             return $path;
         }
-        if (str_ends_with($path, '.php')) {
-            $twigPath = substr($path, 0, -4) . '.twig';
-            if (file_exists($twigPath)) {
-                return $twigPath;
-            }
-        } elseif (str_ends_with($path, '.twig')) {
-            $phpPath = substr($path, 0, -5) . '.php';
-            if (file_exists($phpPath)) {
-                return $phpPath;
-            }
+        $twigPath = substr($path, 0, -4) . '.twig';
+        if (file_exists($twigPath)) {
+            return $twigPath;
         }
         return $path;
     }
@@ -76,6 +72,7 @@ final class FileLoader
     {
         self::ensureLoaded();
         self::$registry[$name] = $relativePath;
+        unset(self::$pathCache[$name]);
     }
 
     public static function require(string $nameOrPath, array $variables = []): mixed
@@ -86,13 +83,12 @@ final class FileLoader
     public static function requireOnce(string $nameOrPath, array $variables = []): mixed
     {
         $resolvedPath = self::path($nameOrPath);
-        if (!file_exists($resolvedPath)) {
-            return [];
+        if (array_key_exists($resolvedPath, self::$requiredValues)) {
+            return self::$requiredValues[$resolvedPath];
         }
 
-        $realPath = realpath($resolvedPath) ?: $resolvedPath;
-        if (array_key_exists($realPath, self::$requiredValues)) {
-            return self::$requiredValues[$realPath];
+        if (!file_exists($resolvedPath)) {
+            return [];
         }
 
         $result = (static function (string $__path, array $__variables): mixed {
@@ -100,7 +96,7 @@ final class FileLoader
             return require_once $__path;
         })($resolvedPath, $variables);
 
-        if ($result === true) {
+        if ($result === true && !str_contains($resolvedPath, 'vendor') && !str_contains($resolvedPath, 'Helpers') && !str_ends_with($resolvedPath, 'helpers.php')) {
             $content = (string)@file_get_contents($resolvedPath);
             if (str_contains($content, 'return ') && !preg_match('/\b(class|interface|trait|enum|function)\b/i', $content)) {
                 $result = (static function (string $__path, array $__variables): mixed {
@@ -110,7 +106,7 @@ final class FileLoader
             }
         }
 
-        self::$requiredValues[$realPath] = $result;
+        self::$requiredValues[$resolvedPath] = $result;
         return $result;
     }
 

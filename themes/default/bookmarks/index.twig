@@ -1,9 +1,3 @@
-{% set items = items ?? [] %}
-{% set total = (total ?? 0) %}
-{% set page = (page ?? 1) %}
-{% set totalPages = (totalPages ?? 1) %}
-{% set activeTab = (activeTab ?? 'bookmarks') %}
-{% set csrfToken = csrf_token() %}
 <div class="profile-content-wrap">
     <div class="profile-content-header mb-6">
         <h1 class="text-2xl font-bold text-color m-0 flex items-center gap-2.5">
@@ -20,83 +14,67 @@
     {% else %}
         <div class="flex flex-col gap-3" data-bookmark-list>
             {% for item in items %}
-                {% set threadId = item['id'] %}
-{% set threadTitle = localized_value(item['title']) %}
-{% set threadUrl = thread_url(item) %}
-{% set categoryName = localized_value((item['category_name'] ?? '')) %}
-{% set categorySlug = (item['category_slug'] ?? '') %}
-{% set categoryId = (item['category_id'] ?? 0) %}
-{% set categoryUrl = categoryId > 0 ? route('categories.show', {'id': categoryId}) : '#' %}
-{% set authorName = (item['author_username'] ?? __('components.forum.author')) %}
-{% set replyCount = max(0, (item['reply_count'] ?? 0)) %}
-{% set views = (item['views'] ?? 0) %}
-{% set isLocked = (item['is_locked'] is not empty) %}
-{% set isPinned = (item['is_pinned'] is not empty) %}
-{% set createdAt = true ? format_localized_date((item['created_at'] ?? '')) : substr((item['created_at'] ?? ''), 0, 10) %}
-{% set lastActiveAt = true ? format_localized_date((item['last_active_at'] ?? item['created_at'] ?? '')) : substr((item['last_active_at'] ?? item['created_at'] ?? ''), 0, 10) %}
-{% set lastPostAuthor = (item['last_post_author'] ?? authorName) %}
-{% set bookmarkedAt = true ? format_localized_date((item['bookmarked_at'] ?? '')) : substr((item['bookmarked_at'] ?? ''), 0, 10) %}
                 <article class="card p-4 sm:p-5 border rounded-xl transition duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4 profile-item-card"
                          data-bookmark-card
-                         data-thread-id="{{ threadId }}">
+                         data-thread-id="{{ item.threadId }}">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                            {% if categoryName != '' %}
-                                <a href="{{ sanitize(categoryUrl) }}" class="badge badge--subtle text-[11px] font-semibold">
-                                    {{ sanitize(categoryName) }}
+                            {% if item.categoryName != '' %}
+                                <a href="{{ sanitize(item.categoryUrl) }}" class="badge badge--subtle text-[11px] font-semibold">
+                                    {{ sanitize(item.categoryName) }}
                                 </a>
                             {% endif %}
-                            {% if isPinned %}
+                            {% if item.isPinned %}
                                 <span class="badge badge--warning text-[10px]">
                                     <i class="fa-solid fa-thumbtack mr-1"></i>{{ sanitize(__('messages.pinned')) }}
                                 </span>
                             {% endif %}
-                            {% if isLocked %}
+                            {% if item.isLocked %}
                                 <span class="badge badge--danger text-[10px]">
                                     <i class="fa-solid fa-lock mr-1"></i>{{ sanitize(__('theme.thread.locked')) }}
                                 </span>
                             {% endif %}
                             <span class="text-xs text-muted">
-                                <i class="fa-regular fa-clock text-[10px] mr-1"></i>{{ sanitize(createdAt) }}
+                                <i class="fa-regular fa-clock text-[10px] mr-1"></i>{{ sanitize(item.createdAt) }}
                             </span>
                         </div>
 
                         <h2 class="text-base font-semibold text-color mb-2 leading-snug">
-                            <a href="{{ sanitize(threadUrl) }}" class="hover:text-primary transition-colors">
-                                {{ sanitize(threadTitle) }}
+                            <a href="{{ sanitize(item.threadUrl) }}" class="hover:text-primary transition-colors">
+                                {{ sanitize(item.threadTitle) }}
                             </a>
                         </h2>
 
                         <div class="flex items-center gap-4 text-xs text-muted flex-wrap">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-user text-dim text-[11px]"></i>
-                                <span>{{ sanitize(authorName) }}</span>
+                                <span>{{ sanitize(item.authorName) }}</span>
                             </span>
                             <span class="counter-badge counter-badge--replies" title="{{ sanitize(__('messages.replies')) }}">
                                 <i class="fa-regular fa-comment"></i>
-                                <span>{{ replyCount }}</span>
+                                <span>{{ item.replyCount }}</span>
                             </span>
                             <span class="counter-badge counter-badge--views" title="{{ sanitize(__('messages.views')) }}">
                                 <i class="fa-regular fa-eye"></i>
-                                <span>{{ views }}</span>
+                                <span>{{ item.views }}</span>
                             </span>
-                            {% if replyCount > 0 %}
+                            {% if item.replyCount > 0 %}
                                 <span class="flex items-center gap-1">
                                     <i class="fa-solid fa-reply text-dim text-[11px]"></i>
-                                    <span>{{ sanitize(lastPostAuthor) }} ({{ sanitize(lastActiveAt) }})</span>
+                                    <span>{{ sanitize(item.lastPostAuthor) }} ({{ sanitize(item.lastActiveAt) }})</span>
                                 </span>
                             {% endif %}
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
-                        <a href="{{ sanitize(threadUrl) }}" class="btn btn--ghost btn--sm" title="{{ sanitize(__('theme.search.jump_to_post')) }}">
+                        <a href="{{ sanitize(item.threadUrl) }}" class="btn btn--ghost btn--sm" title="{{ sanitize(__('theme.search.jump_to_post')) }}">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>
                         <button type="button"
                                 class="btn btn--outline btn--sm text-danger hover:border-danger"
                                 data-remove-bookmark
-                                data-thread-id="{{ threadId }}"
+                                data-thread-id="{{ item.threadId }}"
                                 data-confirm-text="{{ sanitize(__('theme.bookmarks.remove_confirm')) }}"
                                 data-success-text="{{ sanitize(__('theme.bookmarks.removed_success')) }}"
                                 data-yes-text="{{ sanitize(__('theme.bookmarks.confirm_yes')) }}"
@@ -113,14 +91,14 @@
         {% if totalPages > 1 %}
             <nav class="flex items-center justify-center gap-2 py-6" aria-label="{{ sanitize(__('theme.bookmarks.title')) }}">
                 {% if page > 1 %}
-                    <a href="{{ sanitize(route('bookmarks.index')  ~  '?page='  ~  (page - 1)) }}" class="btn btn--sm btn--outline">
+                    <a href="{{ sanitize(route('bookmarks.index') ~ '?page=' ~ (page - 1)) }}" class="btn btn--sm btn--outline">
                         <i class="fa-solid fa-chevron-left mr-1"></i>{{ sanitize(__('messages.previous')) }}
                     </a>
                 {% endif %}
 
                 {% for p in (1)..(totalPages) %}
                     {% if p == 1 or p == totalPages or abs(p - page) <= 2 %}
-                        <a href="{{ sanitize(route('bookmarks.index')  ~  '?page='  ~  p) }}" class="btn btn--sm {{ p == page ? 'btn--primary' : 'btn--outline' }}">
+                        <a href="{{ sanitize(route('bookmarks.index') ~ '?page=' ~ p) }}" class="btn btn--sm {{ p == page ? 'btn--primary' : 'btn--outline' }}">
                             {{ p }}
                         </a>
                     {% elseif abs(p - page) == 3 %}
@@ -129,7 +107,7 @@
                 {% endfor %}
 
                 {% if page < totalPages %}
-                    <a href="{{ sanitize(route('bookmarks.index')  ~  '?page='  ~  (page + 1)) }}" class="btn btn--sm btn--outline">
+                    <a href="{{ sanitize(route('bookmarks.index') ~ '?page=' ~ (page + 1)) }}" class="btn btn--sm btn--outline">
                         {{ sanitize(__('messages.next')) }}<i class="fa-solid fa-chevron-right ml-1"></i>
                     </a>
                 {% endif %}

@@ -76,11 +76,21 @@ final class ForumOverviewRegistrar
                 ? $container->get(OverviewCacheSubscriber::class)
                 : new OverviewCacheSubscriber();
 
+            $cache = ($container instanceof ContainerInterface && $container->has(\Psr\SimpleCache\CacheInterface::class))
+                ? $container->get(\Psr\SimpleCache\CacheInterface::class)
+                : null;
+
+            $templateEngine = ($container instanceof ContainerInterface && $container->has(TemplateEngine::class))
+                ? $container->get(TemplateEngine::class)
+                : null;
+
             return new OverviewDataService(
                 $settingsRepo,
                 $queryPort,
                 $avatarProvider,
-                $cacheSubscriber
+                $cacheSubscriber,
+                $cache,
+                $templateEngine
             );
         });
 
@@ -189,9 +199,7 @@ final class ForumOverviewRegistrar
             };
 
             foreach ($events as $eventClass) {
-                if (class_exists($eventClass)) {
-                    $dispatcher->listen($eventClass, $lazyListener);
-                }
+                $dispatcher->listen($eventClass, $lazyListener);
             }
         }
     }

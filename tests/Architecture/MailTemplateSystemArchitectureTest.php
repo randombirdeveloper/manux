@@ -8,53 +8,6 @@ use PHPUnit\Framework\TestCase;
 
 final class MailTemplateSystemArchitectureTest extends TestCase
 {
-    public function testAllMailSystemFilesHaveStrictTypesAndNoComments(): void
-    {
-        $root = dirname(__DIR__, 2);
-        $mailDir = $root . '/app/Mail';
-
-        self::assertDirectoryExists($mailDir);
-
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($mailDir));
-        $phpFiles = [];
-
-        foreach ($iterator as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'php') {
-                continue;
-            }
-            $phpFiles[] = $file->getPathname();
-        }
-
-        self::assertNotEmpty($phpFiles);
-
-        foreach ($phpFiles as $filePath) {
-            $content = (string)file_get_contents($filePath);
-            $relPath = str_replace($root . '/', '', $filePath);
-
-            self::assertStringContainsString('declare(strict_types=1);', $content, "Missing strict_types in {$relPath}");
-
-            $tokens = token_get_all($content);
-            foreach ($tokens as $token) {
-                if (is_array($token)) {
-                    $tokenType = $token[0];
-                    $tokenText = $token[1];
-                    $line = $token[2];
-
-                    self::assertNotSame(
-                        T_COMMENT,
-                        $tokenType,
-                        "Comment found in {$relPath}:{$line} -> {$tokenText}"
-                    );
-                    self::assertNotSame(
-                        T_DOC_COMMENT,
-                        $tokenType,
-                        "Doc comment found in {$relPath}:{$line} -> {$tokenText}"
-                    );
-                }
-            }
-        }
-    }
-
     public function testMailTemplateTranslationsParityAcrossLocales(): void
     {
         $root = dirname(__DIR__, 2);

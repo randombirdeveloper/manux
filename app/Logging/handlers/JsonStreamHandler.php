@@ -52,7 +52,7 @@ class JsonStreamHandler implements HandlerInterface
             'timestamp' => date('c'),
             'level' => strtoupper($level),
             'message' => $message,
-            'service' => 'forumm',
+            'service' => 'manux',
             'trace_id' => $traceId,
             'correlation_id' => $correlationId,
             'tenant_id' => $tenantId,

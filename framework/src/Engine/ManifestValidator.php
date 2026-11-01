@@ -80,7 +80,7 @@ final class ManifestValidator
                 throw new ProviderClassNotFoundException(self::ERROR_CLASS_NOT_FOUND . $provider);
             }
 
-            if (class_exists($provider)) {
+            if (class_exists($provider, $this->requireClassExists)) {
                 $factory = $this->providerFactory ?? new NativeProviderFactory();
                 if (!$factory->supports($provider)) {
                     throw new IncompatibleProviderException(self::ERROR_MUST_IMPLEMENT . $provider);

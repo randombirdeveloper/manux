@@ -21,7 +21,7 @@ Bu dosya, projenin teknoloji yığınını, katmanlı mimari yapısını, i18n �
 ## 📁 Klasör Yapısı ve Katman Sorumlulukları
 
 ```text
-forumm/
+manux/
 ├── app/
 │   ├── Auth/                  # Kimlik doğrulama, JWT, OAuth ve şifre sıfırlama yöneticileri
 │   ├── Console/               # CLI komutları ve komut arayüzleri

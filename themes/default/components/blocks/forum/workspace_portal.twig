@@ -1,4 +1,4 @@
-<section class="studio-portal-grid" id="widget-{{ sanitize(widget_id ?? 'wp') }}" data-widget-id="{{ sanitize(widget_id ?? 'wp') }}" aria-label="{{ sanitize(title ?? __('theme.discussions.title')) }}">
+<section class="studio-portal-grid {{ (show_preview_drawer ?? true) ? '' : 'studio-portal-grid--single' }}" id="widget-{{ sanitize(widget_id ?? 'wp') }}" data-widget-id="{{ sanitize(widget_id ?? 'wp') }}" aria-label="{{ sanitize(title ?? __('theme.discussions.title')) }}">
     <div class="studio-main-table">
         <div class="studio-toolbar flex-wrap gap-2">
             <div class="flex items-center gap-2">

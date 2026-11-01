@@ -175,10 +175,7 @@ class SqlCompiler
             }
         }
 
-        $lock = '';
-        if ($builder->getLock() !== null && $builder->getExecutor()->getDriverName() !== 'sqlite') {
-            $lock = $builder->getLock() === 'shared' ? ' LOCK IN SHARE MODE' : ' FOR UPDATE';
-        }
+        $lock = $builder->getExecutor()->getDialect()->lockClauseSql($builder->getLock());
 
         return $select . $from . $joins . $whereSql . $groups . $havings . $orders . $limit . $lock;
     }

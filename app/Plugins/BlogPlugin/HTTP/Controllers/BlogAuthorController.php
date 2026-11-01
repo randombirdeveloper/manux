@@ -127,7 +127,7 @@ class BlogAuthorController
 
         $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
         if ($post->getAuthorId() !== (int)$user['id'] && !$isModerator) {
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $this->render403($layout));
         }
 
         $revId = $post->getCurrentRevisionId() ?? $post->getPublishedRevisionId();
@@ -184,7 +184,7 @@ class BlogAuthorController
             }
             $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
             if ($existingPost->getAuthorId() !== (int)$user['id'] && !$isModerator) {
-                return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+                return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $this->render403($this->resolveLayout($request)));
             }
         }
 
@@ -248,7 +248,7 @@ class BlogAuthorController
 
         $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
         if ($post->getAuthorId() !== (int)$user['id'] && !$isModerator) {
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $this->render403($this->resolveLayout($request)));
         }
 
         $this->postService->submitForReview($id, $tenantId);
@@ -259,17 +259,12 @@ class BlogAuthorController
     {
         $isHtmx = (bool)($request->getAttribute('is_htmx') ?? false);
         $isBoosted = (bool)($request->getAttribute('is_boosted') ?? false);
-
         return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
     }
 
     private function resolveAuthenticatedUser(Psr7Request $request): ?array
     {
-        $userId = (int)($request->getAttribute('auth_user_id')
-            ?? $request->getAttribute('user_id')
-            ?? (function_exists('current_user_id') ? current_user_id() : 0)
-            ?? 0);
-
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? (function_exists('current_user_id') ? current_user_id() : 0) ?? 0);
         if ($userId <= 0) {
             return null;
         }
@@ -289,9 +284,11 @@ class BlogAuthorController
 
     private function render404(?string $layout = null): string
     {
-        return $this->view->render('errors/404', [
-            'pageTitle' => __('blog.common.not_found_title'),
-            'message' => __('blog.common.not_found_description'),
-        ], $layout);
+        return $this->view->render('errors/404', ['pageTitle' => __('blog.common.not_found_title'), 'message' => __('blog.common.not_found_description')], $layout);
+    }
+
+    private function render403(?string $layout = null): string
+    {
+        return $this->view->render('errors/403', ['pageTitle' => __('errors.forbidden'), 'message' => __('auth.forbidden')], $layout);
     }
 }

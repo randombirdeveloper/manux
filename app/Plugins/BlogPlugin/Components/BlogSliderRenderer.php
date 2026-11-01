@@ -100,11 +100,11 @@ final class BlogSliderRenderer
     {
         if ($coverType === 'poster') {
             $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster"><div class="blog-hero-slide__cover-backdrop" style="background-image: url(\'' . $cover . '\');" aria-hidden="true"></div><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" ' . $loadingAttr . ' onerror="this.onerror=null;this.closest(\'.blog-hero-slide__cover-wrap\').classList.add(\'blog-hero-slide__cover-wrap--placeholder\');this.style.display=\'none\';" /></div>';
+            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster"><div class="blog-hero-slide__cover-backdrop" style="background-image: url(\'' . $cover . '\');" aria-hidden="true"></div><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" ' . $loadingAttr . ' data-cover-img="true" /></div>';
         }
         if ($coverType === 'landscape') {
             $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--landscape" data-cover-type="landscape"><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--landscape" width="600" height="360" ' . $loadingAttr . ' onerror="this.onerror=null;this.closest(\'.blog-hero-slide__cover-wrap\').classList.add(\'blog-hero-slide__cover-wrap--placeholder\');this.style.display=\'none\';" /></div>';
+            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--landscape" data-cover-type="landscape"><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--landscape" width="600" height="360" ' . $loadingAttr . ' data-cover-img="true" /></div>';
         }
         $placeholderHtml = function_exists('render_blog_cover_placeholder')
             ? render_blog_cover_placeholder($post->getId() ?? $index, $title, 'normal')

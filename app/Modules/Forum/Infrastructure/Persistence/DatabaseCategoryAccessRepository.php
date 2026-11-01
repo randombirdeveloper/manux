@@ -6,10 +6,9 @@ namespace App\Modules\Forum\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\CategoryRoleAccess;
-use App\Domain\Repositories\CategoryAccessRepositoryInterface as LegacyCategoryAccessRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
 
-class DatabaseCategoryAccessRepository implements CategoryAccessRepositoryInterface, LegacyCategoryAccessRepositoryInterface
+class DatabaseCategoryAccessRepository implements CategoryAccessRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -9,12 +9,11 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\PostReaction;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\PostReactionRepositoryInterface as LegacyPostReactionRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
 
-class DatabasePostReactionRepository implements PostReactionRepositoryInterface, LegacyPostReactionRepositoryInterface
+class DatabasePostReactionRepository implements PostReactionRepositoryInterface
 {
     private EntityStoreInterface $em;
     private ClockInterface $clock;

@@ -32,7 +32,7 @@ final class SeoTitleOverrideTest extends TestCase
 
         $contributor->contribute($context, $metadata);
 
-        $expectedName = (string)\App\Core\Config::get('app.name', 'Manux Forum');
+        $expectedName = (string)\App\Core\Config::get('app.name', 'Manux');
         self::assertSame($expectedName, $metadata->title);
         self::assertNotNull($metadata->structuredData);
     }

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
 use App\View\ThemeManager;
 
 class ThemeCustomizerApiController extends ApiController

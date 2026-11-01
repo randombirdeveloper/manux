@@ -6,10 +6,9 @@ namespace App\Modules\IdentityAccess\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\TwoFactorRecoveryCode;
-use App\Domain\Repositories\RecoveryCodeRepositoryInterface as LegacyRecoveryCodeRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\RecoveryCodeRepositoryInterface;
 
-class DatabaseRecoveryCodeRepository implements RecoveryCodeRepositoryInterface, LegacyRecoveryCodeRepositoryInterface
+class DatabaseRecoveryCodeRepository implements RecoveryCodeRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

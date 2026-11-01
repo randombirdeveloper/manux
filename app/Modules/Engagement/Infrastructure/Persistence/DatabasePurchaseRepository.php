@@ -9,10 +9,9 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\ReputationPurchase;
 use App\Domain\Entities\ReputationShopItem;
-use App\Domain\Repositories\PurchaseRepositoryInterface as LegacyPurchaseRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\PurchaseRepositoryInterface;
 
-class DatabasePurchaseRepository implements PurchaseRepositoryInterface, LegacyPurchaseRepositoryInterface
+class DatabasePurchaseRepository implements PurchaseRepositoryInterface
 {
     private EntityStoreInterface $em;
 

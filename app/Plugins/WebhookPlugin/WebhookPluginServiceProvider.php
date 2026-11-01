@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class WebhookPluginServiceProvider implements FeatureProviderInterface
+final class WebhookPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'webhooks',
+                routeName: 'admin.webhooks',
+                labelKey: 'admin.modules.webhooks.title',
+                iconClass: 'fa-satellite-dish',
+                group: AdminNavGroup::COMMUNICATION,
+                order: 5,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'webhook',
+                parentKey: 'webhooks_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('webhook', FeatureType::PLUGIN, self::class, 100);
@@ -57,6 +78,9 @@ final class WebhookPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         WebhookPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -73,20 +97,10 @@ final class WebhookPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('WebhookPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('webhook', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'webhook',
+            \App\Core\Path::plugin('WebhookPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

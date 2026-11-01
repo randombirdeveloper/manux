@@ -11,7 +11,7 @@ use App\Cqrs\Commands\Badge\DeleteBadgeHandler;
 use App\Cqrs\Commands\Badge\UpdateBadgeCommand;
 use App\Cqrs\Commands\Badge\UpdateBadgeHandler;
 use App\Domain\Entities\Badge;
-use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use PHPUnit\Framework\TestCase;

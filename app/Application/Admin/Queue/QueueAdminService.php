@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Queue;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Domain\Entities\FailedJob;
 use App\Queue\Worker;
 

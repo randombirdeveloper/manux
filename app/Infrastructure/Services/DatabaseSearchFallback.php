@@ -6,8 +6,8 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\SearchFallbackInterface;
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
 use App\Database\EntityManager;
-use PDO;
 
 final class DatabaseSearchFallback implements SearchFallbackInterface
 {
@@ -24,9 +24,8 @@ final class DatabaseSearchFallback implements SearchFallbackInterface
     {
         $definition = $this->definition($indexName);
         $boundedLimit = max(1, min($limit, 100));
-        $pdo = $this->connection->getPdo();
-        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-        $usesFulltext = in_array($driver, ['mysql', 'mariadb'], true) && $definition['fulltext'];
+        $dialect = DialectFactory::fromPdo($this->connection->getPdo());
+        $usesFulltext = $dialect->supportsFullText() && $definition['fulltext'];
 
         if ($usesFulltext) {
             $criteria = [

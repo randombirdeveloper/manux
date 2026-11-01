@@ -30,24 +30,24 @@ class SessionAndPermissionFlowTest extends TestCase
         $this->entityManager = new EntityManager();
 
         $authMock = new class () implements PrincipalAuthorizationInterface {
-            public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
+            public function allows(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
             {
                 if ($userId === 1) {
                     return true;
                 }
-                $permStr = $permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
+                $permStr = $permission instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
                 if ($userId === 2 && $permStr === 'thread.create') {
                     return false;
                 }
                 return false;
             }
 
-            public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+            public function hasCapability(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
             {
                 return $this->allows($userId, $capability, $tenantId);
             }
 
-            public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+            public function roleHasCapability(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
             {
                 return $roleId === 1;
             }

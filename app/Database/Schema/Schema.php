@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Database\Schema;
 
-use PDO;
+use App\Database\Dialects\DialectFactory;
+use App\Domain\Enums\DatabaseDriver;
 
 class Schema
 {
@@ -52,13 +53,16 @@ class Schema
 
         $driver = $this->getDriver();
         $quote = ($driver === 'pgsql') ? '"' : '`';
+        $driverEnum = DatabaseDriver::tryFromValue($driver);
 
         foreach ($blueprint->getColumns() as $col) {
-            $typeSql = match ($driver) {
-                'sqlite' => $this->mapColumnSqlite($col),
-                'mysql', 'mariadb' => $this->mapColumnMysql($col),
-                default => $this->mapColumnPgsql($col),
-            };
+            if ($driverEnum !== null && $driverEnum->isFallbackDriver()) {
+                $typeSql = $this->mapColumnSqlite($col);
+            } elseif ($driverEnum !== null && $driverEnum->isMariaDbFamily()) {
+                $typeSql = $this->mapColumnMysql($col);
+            } else {
+                $typeSql = $this->mapColumnPgsql($col);
+            }
             $sql = "ALTER TABLE {$quote}{$table}{$quote} ADD COLUMN `{$col->name}` {$typeSql}";
             $this->exec($sql);
         }
@@ -66,10 +70,7 @@ class Schema
 
     public function getDriver(): string
     {
-        if (method_exists($this->pdo, 'getAttribute')) {
-            return (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        }
-        return 'sqlite';
+        return DialectFactory::fromPdo($this->pdo)->getDriverName();
     }
 
     private function exec(string $sql): void
@@ -81,13 +82,12 @@ class Schema
 
     private function createIndex(string $table, string $name, array $columns): void
     {
-        $driver = $this->getDriver();
-        if ($driver === 'mysql' || $driver === 'mariadb') {
+        if (!DialectFactory::fromPdo($this->pdo)->isFallbackDriver()) {
             return;
         }
 
         $escapedCols = array_map(fn ($c) => "`{$c}`", $columns);
-        $sql = "CREATE INDEX IF NOT EXISTS `{$name}` ON `{$table}` (" . implode(', ', $escapedCols) . ")";
+        $sql = "CREATE INDEX IF NOT EXISTS `{$name}` ON `{$table}` (" . implode(', ', $escapedCols) . ')';
         $this->exec($sql);
     }
 
@@ -95,10 +95,10 @@ class Schema
     {
         $sql = strtoupper($col->type);
         if (!$col->nullable) {
-            $sql .= " NOT NULL";
+            $sql .= ' NOT NULL';
         }
         if ($col->hasDefault) {
-            $sql .= " DEFAULT " . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
+            $sql .= ' DEFAULT ' . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
         }
         return $sql;
     }
@@ -115,10 +115,10 @@ class Schema
             default => strtoupper($col->type),
         };
         if (!$col->nullable) {
-            $sql .= " NOT NULL";
+            $sql .= ' NOT NULL';
         }
         if ($col->hasDefault) {
-            $sql .= " DEFAULT " . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
+            $sql .= ' DEFAULT ' . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
         }
         return $sql;
     }
@@ -135,10 +135,10 @@ class Schema
             default => strtoupper($col->type),
         };
         if (!$col->nullable) {
-            $sql .= " NOT NULL";
+            $sql .= ' NOT NULL';
         }
         if ($col->hasDefault) {
-            $sql .= " DEFAULT " . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
+            $sql .= ' DEFAULT ' . (is_numeric($col->default) ? $col->default : "'{$col->default}'");
         }
         return $sql;
     }

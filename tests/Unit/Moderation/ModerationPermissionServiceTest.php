@@ -12,12 +12,12 @@ use App\Domain\Entities\Role;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\CategoryModeratorRepositoryInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\RoleRepositoryInterface;
-use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use PHPUnit\Framework\TestCase;
 
 final class ModerationPermissionServiceTest extends TestCase

@@ -9,11 +9,10 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\LayoutRevision;
 use App\Domain\Entities\PageLayout;
-use App\Application\Contracts\PageLayoutRepositoryInterface as ApplicationPageLayoutRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\LayoutRevisionRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
 
-class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, LayoutRevisionRepositoryInterface, ApplicationPageLayoutRepositoryInterface
+class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, LayoutRevisionRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
     private array $slugCache = [];

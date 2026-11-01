@@ -37,15 +37,10 @@ final class SceneFinderPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('SceneFinderPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('scene_finder', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'scene_finder',
+            \App\Core\Path::plugin('SceneFinderPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

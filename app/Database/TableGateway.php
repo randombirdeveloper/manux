@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Database\Dialects\DialectFactory;
 use App\Database\Query\QueryBuilder;
 use App\Security\SqlInjectionGuard;
 use PDO;
@@ -40,8 +41,7 @@ class TableGateway
             return;
         }
 
-        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-        $insertVerb = $driver === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+        $insertVerb = DialectFactory::fromPdo($pdo)->insertIgnoreVerb();
 
         $insStmt = $pdo->prepare("{$insertVerb} INTO {$safeTable} ({$safeFk}, {$safeRk}) VALUES (:fid, :rid)");
         if ($insStmt !== false) {
@@ -109,30 +109,14 @@ class TableGateway
     public function optimizeDatabase(): void
     {
         $pdo = $this->connection->getPdo();
-        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-        if ($driver === 'sqlite') {
-            $pdo->exec('VACUUM');
-            $pdo->exec('ANALYZE');
-        }
+        DialectFactory::fromPdo($pdo)->optimizeDatabase($pdo);
     }
 
     public function hasTable(string $table): bool
     {
         $cleanTable = trim($table, "`'\"[] ");
         $pdo = $this->connection->getPdo();
-        if ($pdo instanceof MemoryPdo) {
-            return $pdo->hasTable($cleanTable);
-        }
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $stmt = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name = :name");
-        } else {
-            $stmt = $pdo->prepare('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :name LIMIT 1');
-        }
-        if ($stmt === false) {
-            return false;
-        }
-        $stmt->execute([':name' => $cleanTable]);
-        return (bool)$stmt->fetchColumn();
+
+        return DialectFactory::fromPdo($pdo)->hasTable($pdo, $cleanTable);
     }
 }

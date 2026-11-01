@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Domain\Entities\User;
-use App\Domain\Repositories\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserFollowRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\I18n\Translator;

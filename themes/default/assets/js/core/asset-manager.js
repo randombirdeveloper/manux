@@ -25,8 +25,11 @@
   let activePageXhr = null;
   let eventsBound = false;
   const ASSET_LOAD_TIMEOUT_MS = 10000;
-  const VISUAL_READY_TIMEOUT_MS = 300;
-  const DOM_QUIET_MS = 16;
+  const VISUAL_READY_TIMEOUT_MS = 60;
+  const DOM_QUIET_MS = 8;
+  const DOM_QUIET_MAX_MS = 120;
+  const REVEAL_WATCHDOG_MS = ASSET_LOAD_TIMEOUT_MS + 2000;
+  let revealWatchdogTimer = null;
 
   function parseManifest(root, rawHtml) {
     if (typeof rawHtml === 'string' && rawHtml.includes('navigation-assets')) {
@@ -370,17 +373,20 @@
     if (typeof MutationObserver === 'undefined' || !root) return Promise.resolve();
     return new Promise((resolve) => {
       let quietTimer = null;
+      let maxTimer = null;
       const observer = new MutationObserver(() => {
         clearTimeout(quietTimer);
         quietTimer = setTimeout(finish, DOM_QUIET_MS);
       });
       const finish = () => {
         clearTimeout(quietTimer);
+        clearTimeout(maxTimer);
         observer.disconnect();
         resolve();
       };
       observer.observe(root, { childList: true, subtree: true, attributes: true });
       quietTimer = setTimeout(finish, DOM_QUIET_MS);
+      maxTimer = setTimeout(finish, DOM_QUIET_MAX_MS);
     });
   }
 
@@ -403,8 +409,24 @@
   async function preparePageForCommit(rootElement, navId) {
     if (isSuperseded(navId)) return;
     if (typeof window !== 'undefined' && typeof window.preparePageForCommit === 'function') {
-      await window.preparePageForCommit(rootElement || document, navId);
+      try {
+        await window.preparePageForCommit(rootElement || document, navId);
+      } catch (error) {
+        console.error(error);
+      }
     }
+  }
+
+  function armRevealWatchdog(targetUrl, rootElement, transitionType, navId) {
+    clearTimeout(revealWatchdogTimer);
+    revealWatchdogTimer = setTimeout(() => {
+      revealWatchdogTimer = null;
+      if (isSuperseded(navId)) return;
+      const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+      if (mainEl && mainEl.classList.contains('page-content-pending')) {
+        triggerPageReady(targetUrl, rootElement, transitionType, navId);
+      }
+    }, REVEAL_WATCHDOG_MS);
   }
 
   function handleAssetLoadError(targetUrl, error) {
@@ -458,6 +480,8 @@
   }
 
   function triggerPageReady(targetUrl, rootElement, transitionType, navId) {
+    clearTimeout(revealWatchdogTimer);
+    revealWatchdogTimer = null;
     const currentNavId = navId !== undefined && navId !== null ? navId : activeNavigationId;
     if (typeof document !== 'undefined') {
       const root = rootElement || document.getElementById('main-content') || document.body;
@@ -472,6 +496,22 @@
           },
         })
       );
+      if (!isSuperseded(currentNavId)) {
+        const mainEl = document.getElementById('main-content');
+        if (mainEl) {
+          mainEl.removeAttribute('aria-busy');
+          mainEl.removeAttribute('inert');
+          mainEl.classList.remove('page-content-pending');
+        }
+        if (document.body) {
+          document.body.classList.remove('is-page-transitioning', 'is-page-assets-pending');
+        }
+        const centerLoader = document.getElementById('spa-center-loader');
+        if (centerLoader) {
+          centerLoader.classList.remove('is-visible');
+          centerLoader.setAttribute('aria-hidden', 'true');
+        }
+      }
     }
     return currentNavId;
   }
@@ -490,44 +530,35 @@
       persistManifestOnDom(manifest);
     }
 
-    if (!manifest) {
-      if (!isSuperseded(navId)) {
-        await preparePageForCommit(targetElement, navId);
-      }
-      if (!isSuperseded(navId)) {
-        await waitForVisualReadiness(targetElement, navId);
-      }
-      if (!isSuperseded(navId)) {
-        triggerPageReady(url, targetElement, transitionType, navId);
-      }
-      return;
-    }
-
     try {
       if (isSuperseded(navId)) {
         return;
       }
 
-      await syncStylesheets(manifest.styles, url, navId);
-      if (isSuperseded(navId)) {
-        return;
-      }
+      if (manifest) {
+        await syncStylesheets(manifest.styles, url, navId);
+        if (isSuperseded(navId)) {
+          return;
+        }
 
-      await syncScripts(manifest.scripts, url, navId);
-      if (isSuperseded(navId)) {
-        return;
+        await syncScripts(manifest.scripts, url, navId);
+        if (isSuperseded(navId)) {
+          return;
+        }
       }
 
       await preparePageForCommit(targetElement, navId);
       if (isSuperseded(navId)) return;
 
       await waitForVisualReadiness(targetElement, navId);
-      if (isSuperseded(navId)) return;
-
-      triggerPageReady(url, targetElement, transitionType, navId);
     } catch (err) {
       if (isSuperseded(navId)) return;
       handleAssetLoadError(url, err);
+      return;
+    }
+
+    if (!isSuperseded(navId)) {
+      triggerPageReady(url, targetElement, transitionType, navId);
     }
   }
 
@@ -698,6 +729,18 @@
       if (manifest) {
         manifestsByUrl.set(normalizePageUrl(targetUrl), manifest);
       }
+
+      const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReducedMotion && event.detail && event.detail.shouldSwap !== false) {
+        const existingSwap = String(event.detail.swapOverride || event.detail.elt?.getAttribute('hx-swap') || 'innerHTML');
+        if (!existingSwap.includes('swap:')) {
+          event.detail.swapOverride = existingSwap + ' swap:140ms';
+        }
+        const mainEl = document.getElementById('main-content');
+        if (mainEl) {
+          mainEl.classList.add('page-content-leaving');
+        }
+      }
     });
 
     document.addEventListener('htmx:afterSwap', (event) => {
@@ -722,14 +765,18 @@
       }
 
       const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
-      if (mainEl && !mainEl.classList.contains('page-content-pending')) {
-        mainEl.classList.add('page-content-pending');
+      if (mainEl) {
+        mainEl.classList.remove('page-content-leaving');
+        if (!mainEl.classList.contains('page-content-pending')) {
+          mainEl.classList.add('page-content-pending');
+        }
       }
       if (document.body && !document.body.classList.contains('is-page-assets-pending')) {
         document.body.classList.add('is-page-assets-pending');
       }
 
       const rawHtml = event.detail?.xhr?.responseText || '';
+      armRevealWatchdog(url, targetEl, 'htmx', navId);
       handlePageTransition(targetEl, url, 'htmx', navId, rawHtml);
     });
 
@@ -771,7 +818,7 @@
     document.addEventListener('htmx:beforeHistorySave', (event) => {
       const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
       if (mainEl) {
-        mainEl.classList.remove('page-content-swapping', 'page-content-pending');
+        mainEl.classList.remove('page-content-swapping', 'page-content-pending', 'page-content-leaving');
         mainEl.removeAttribute('aria-busy');
         mainEl.removeAttribute('inert');
       }
@@ -798,6 +845,10 @@
     document.addEventListener('htmx:historyRestore', (event) => {
       const url = event?.detail?.path || (typeof window !== 'undefined' ? window.location.href : '');
       const navId = triggerBeforePageChange(url, document.body);
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) mainEl.classList.add('page-content-pending');
+      if (document.body) document.body.classList.add('is-page-assets-pending');
+      armRevealWatchdog(url, document.body, 'history', navId);
       handlePageTransition(document.body, url, 'history', navId, event?.detail?.serverResponse || '');
     });
     }
@@ -829,6 +880,8 @@
     getActiveNavigationId: () => activeNavigationId,
     getLoadedScripts: () => ({ urls: Array.from(loadedScriptUrls), handles: Array.from(loadedScriptHandles) }),
     clearLoadedState: () => {
+      clearTimeout(revealWatchdogTimer);
+      revealWatchdogTimer = null;
       loadedScriptUrls.clear();
       loadedScriptHandles.clear();
       loadedScriptUrlByHandle.clear();

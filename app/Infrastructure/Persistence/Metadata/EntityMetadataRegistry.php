@@ -8,13 +8,36 @@ use App\Exceptions\PersistenceException;
 
 final class EntityMetadataRegistry
 {
+    private static ?array $defaultMetadata = null;
     private array $metadata = [];
+    private bool $loaded = false;
 
     public function __construct(?array $definitions = null)
     {
-        $definitions ??= (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::entityMetadata());
+        if ($definitions !== null) {
+            $this->hydrateDefinitions($definitions);
+            $this->loaded = true;
+        }
+    }
 
-        foreach ($definitions as $entityClass => $definition) {
+    private function ensureLoaded(): void
+    {
+        if ($this->loaded) {
+            return;
+        }
+        $this->loaded = true;
+        if (self::$defaultMetadata !== null) {
+            $this->metadata = self::$defaultMetadata;
+            return;
+        }
+        $resolvedDefinitions = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::entityMetadata());
+        $this->hydrateDefinitions($resolvedDefinitions);
+        self::$defaultMetadata = $this->metadata;
+    }
+
+    private function hydrateDefinitions(array $resolvedDefinitions): void
+    {
+        foreach ($resolvedDefinitions as $entityClass => $definition) {
             $this->metadata[$entityClass] = new EntityMetadata(
                 $entityClass,
                 (string)$definition['table'],
@@ -28,6 +51,7 @@ final class EntityMetadataRegistry
 
     public function get(string $entityClass): EntityMetadata
     {
+        $this->ensureLoaded();
         $canonical = $this->resolveCanonicalClass($entityClass);
         if (!isset($this->metadata[$canonical])) {
             throw new PersistenceException(__('errors.entity_metadata_missing', ['entity' => $entityClass]));
@@ -38,12 +62,14 @@ final class EntityMetadataRegistry
 
     public function has(string $entityClass): bool
     {
+        $this->ensureLoaded();
         $canonical = $this->resolveCanonicalClass($entityClass);
         return isset($this->metadata[$canonical]);
     }
 
     public function all(): array
     {
+        $this->ensureLoaded();
         return $this->metadata;
     }
 

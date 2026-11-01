@@ -41,8 +41,6 @@ class DiscoveryWebController
                 $container = app();
                 if ($container->has(UserRepositoryInterface::class)) {
                     $userRepo = $container->get(UserRepositoryInterface::class);
-                } elseif ($container->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
-                    $userRepo = $container->get(\App\Domain\Repositories\UserRepositoryInterface::class);
                 }
             }
             if ($userRepo !== null) {
@@ -122,10 +120,10 @@ class DiscoveryWebController
                 }
                 return new RedirectResponse($loginUrl);
             }
-            $errorHtml = $this->view->render('errors/403', [
+            $html = $this->view->render('errors/403', [
                 'message' => function_exists('__') ? (string)__('feeds.unauthorized_view') : '',
             ], 'layouts/main');
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $errorHtml);
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
         }
 
         $query = $request->getQueryParams();

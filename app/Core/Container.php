@@ -166,7 +166,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         if ($this->hasBindingOrInstance($id)) {
             return true;
         }
-        return class_exists($id) && $this->resolver->canBuild($id, $this);
+        return !ctype_lower($id) && class_exists($id) && $this->resolver->canBuild($id, $this);
     }
 
     public static function getCachePath(): string
@@ -202,10 +202,12 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
                 $this->registry->bind($k, $v);
             }
             foreach ($singletons as $k => $v) {
-                $this->registry->singleton($k, $v);
+                $concrete = ($v === true) ? ($bindings[$k] ?? null) : $v;
+                $this->registry->singleton($k, $concrete);
             }
             foreach ($scoped as $k => $v) {
-                $this->registry->scoped($k, $v);
+                $concrete = ($v === true) ? ($bindings[$k] ?? null) : $v;
+                $this->registry->scoped($k, $concrete);
             }
         }
 

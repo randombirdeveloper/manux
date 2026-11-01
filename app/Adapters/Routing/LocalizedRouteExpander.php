@@ -14,9 +14,7 @@ final class LocalizedRouteExpander
         $definition = $mappedRoute['definition'] ?? null;
         if ($definition instanceof RouteDefinition) {
             $catalog = RouteCatalog::getDefaultInstance();
-            if (!$catalog->has($definition->getName())) {
-                $catalog->register($definition);
-            }
+            $catalog->registerExtensionRoute($definition);
             $paths = $catalog->getPathResolver()->resolveRegistrationPaths($definition);
             $expanded = [];
             foreach ($paths as $path) {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\GraphQL;
 
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Exceptions\ValidationException;
 use Manux\Extension\GraphQLApi\GraphQLMutationResolver;
 use App\I18n\Translator;

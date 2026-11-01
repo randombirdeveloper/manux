@@ -39,7 +39,7 @@ final class RouteDefinition
         ?string $slug = null,
         ?string $prefixSlug = null,
         array $middlewares = [],
-        \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string|null $permission = null,
+        \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string|null $permission = null,
         ?string $plugin = null,
         bool $authenticated = false,
         array $responses = [],
@@ -59,7 +59,7 @@ final class RouteDefinition
         $this->permission = $permission !== null && $permission !== ''
             ? (class_exists(\App\Security\PermissionRegistry::class)
                 ? \App\Security\PermissionRegistry::getInstance()->normalize($permission)
-                : ($permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission)))
+                : ($permission instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission)))
             : null;
         $this->plugin = $plugin;
         $this->authenticated = $authenticated;

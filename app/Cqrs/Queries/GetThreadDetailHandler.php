@@ -7,7 +7,7 @@ namespace App\Cqrs\Queries;
 use App\Cqrs\QueryHandlerInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 

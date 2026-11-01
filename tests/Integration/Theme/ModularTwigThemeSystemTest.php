@@ -23,7 +23,7 @@ final class ModularTwigThemeSystemTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/manux_modular_twig_' . bin2hex(random_bytes(4));
         mkdir($this->root . '/default/templates/layouts', 0755, true);
-        mkdir($this->root . '/default/partials', 0755, true);
+        mkdir($this->root . '/default/templates/partials', 0755, true);
         mkdir($this->root . '/child/templates/layouts', 0755, true);
         mkdir($this->root . '/child/templates/threads', 0755, true);
         mkdir($this->root . '/child/templates/categories', 0755, true);
@@ -94,8 +94,8 @@ final class ModularTwigThemeSystemTest extends TestCase
     public function testComponentAndPartialTwigOverridesSwitchCleanlyAtRuntime(): void
     {
         file_put_contents(
-            $this->root . '/default/partials/feed-card.php',
-            '<?php declare(strict_types=1); ?><div class="php-feed-card"><?= sanitize((string)($card["title"] ?? "")) ?></div>'
+            $this->root . '/default/templates/partials/feed-card.twig',
+            '<div class="default-feed-card">{{ card.title }}</div>'
         );
         file_put_contents(
             $this->root . '/child/templates/partials/feed-card.twig',
@@ -119,7 +119,7 @@ final class ModularTwigThemeSystemTest extends TestCase
         $registry->register(new AlertComponent());
 
         $defaultCard = render_partial('feed-card', ['card' => ['title' => 'Hello Default']]);
-        self::assertStringContainsString('php-feed-card', $defaultCard);
+        self::assertStringContainsString('default-feed-card', $defaultCard);
         self::assertStringContainsString('Hello Default', $defaultCard);
 
         $defaultAlert = render_status_card(['variant' => 'info', 'title' => 'Notice', 'message' => 'Default PHP Alert']);

@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class ProfileDecorationPluginServiceProvider implements FeatureProviderInterface
+final class ProfileDecorationPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'avatar_frames',
+                routeName: 'admin.avatar_frames',
+                labelKey: 'plugins.profile_decoration.title',
+                iconClass: 'fa-id-badge',
+                group: AdminNavGroup::APPEARANCE,
+                order: 60,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'profile_decoration',
+                parentKey: 'appearance_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('profile_decoration', FeatureType::PLUGIN, self::class, 100);
@@ -37,6 +58,9 @@ final class ProfileDecorationPluginServiceProvider implements FeatureProviderInt
     public function boot(RuntimeContext $context): void
     {
         ProfileDecorationPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\SlotRegistry::register('user.avatar', \App\Plugins\ProfileDecorationPlugin\Components\AvatarFrameComponent::class);
         \App\View\SlotRegistry::register('profile.header', \App\Plugins\ProfileDecorationPlugin\Components\ProfileBannerComponent::class);
@@ -56,20 +80,7 @@ final class ProfileDecorationPluginServiceProvider implements FeatureProviderInt
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('ProfileDecorationPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('profile_decoration', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources('profile_decoration', \App\Core\Path::plugin('ProfileDecorationPlugin', 'Resources/lang'));
     }
 
     public function middlewares(): array

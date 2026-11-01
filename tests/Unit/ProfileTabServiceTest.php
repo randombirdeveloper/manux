@@ -58,6 +58,14 @@ final class ProfileTabServiceTest extends TestCase
         $this->assertTrue(ProfileTabService::isPartialRequest($request));
     }
 
+    public function testXmlHttpRequestReturnsTrueForPartialTab(): void
+    {
+        $request = new Psr7Request('GET', '/u/testuser?tab=posts', [
+            'X-Requested-With' => 'XMLHttpRequest',
+        ]);
+        $this->assertTrue(ProfileTabService::isPartialRequest($request));
+    }
+
     public function testIsPartialRequestReturnsFalseForRegularRequest(): void
     {
         $request = new Psr7Request('GET', '/u/testuser');

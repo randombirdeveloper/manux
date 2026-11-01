@@ -6,10 +6,9 @@ namespace App\Modules\Forum\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\PostRevision;
-use App\Domain\Repositories\PostRevisionRepositoryInterface as LegacyPostRevisionRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRevisionRepositoryInterface;
 
-class DatabasePostRevisionRepository implements PostRevisionRepositoryInterface, LegacyPostRevisionRepositoryInterface
+class DatabasePostRevisionRepository implements PostRevisionRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class AnnouncementPluginServiceProvider implements FeatureProviderInterface
+final class AnnouncementPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'announcements',
+                routeName: 'admin.announcements',
+                labelKey: 'admin.modules.announcements.title',
+                iconClass: 'fa-bullhorn',
+                group: AdminNavGroup::CONTENT,
+                order: 20,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'announcement',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('announcement', FeatureType::PLUGIN, self::class, 100);
@@ -28,21 +49,19 @@ final class AnnouncementPluginServiceProvider implements FeatureProviderInterfac
     public function boot(RuntimeContext $context): void
     {
         AnnouncementPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\Theme\ThemeHookEngine::getInstance()->addHook('site_announcement_banner', function (mixed $message = null, string $type = 'info'): string {
             if (!AnnouncementPlugin::isAttached() || empty($message)) {
                 return '';
             }
 
-            $safeMsg = htmlspecialchars((string)$message, ENT_QUOTES, 'UTF-8');
-            $safeType = htmlspecialchars($type, ENT_QUOTES, 'UTF-8');
-
-            return "<div class=\"announcement-banner p-4 mb-6 rounded-2xl bg-brand-500/10 border border-brand-500/30 text-white flex items-center justify-between shadow-sm\" data-banner-type=\"{$safeType}\">
-                <div class=\"flex items-center gap-3\">
-                    <i class=\"fa-solid fa-bullhorn text-brand-400\"></i>
-                    <span class=\"text-sm font-medium\">{$safeMsg}</span>
-                </div>
-            </div>";
+            return trim(\App\Core\FileLoader::capture('plugin.announcement.components/banner', [
+                'message' => (string)$message,
+                'type' => $type,
+            ]));
         });
     }
 
@@ -60,20 +79,10 @@ final class AnnouncementPluginServiceProvider implements FeatureProviderInterfac
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('AnnouncementPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('announcement', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'announcement',
+            \App\Core\Path::plugin('AnnouncementPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array
@@ -87,6 +96,7 @@ final class AnnouncementPluginServiceProvider implements FeatureProviderInterfac
         if (is_dir($viewDir)) {
             return [new ViewSource('announcement', 'plugin.announcement', $viewDir, [
   0 => 'admin/announcements/index',
+  1 => 'components/banner',
 ])];
         }
 

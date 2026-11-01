@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProviderInterface
+final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'bot_notifications',
+                routeName: 'admin.bot_notifications',
+                labelKey: 'plugins.bot_notifier.title',
+                iconClass: 'fa-robot',
+                group: AdminNavGroup::COMMUNICATION,
+                order: 50,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'bot_notifier',
+                parentKey: 'notifications_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('bot_notifier', FeatureType::PLUGIN, self::class, 100);
@@ -36,6 +57,9 @@ final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProvi
     public function boot(RuntimeContext $context): void
     {
         DiscordTelegramNotifierPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -52,20 +76,10 @@ final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProvi
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('DiscordTelegramNotifierPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('bot_notifier', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'bot_notifier',
+            \App\Core\Path::plugin('DiscordTelegramNotifierPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

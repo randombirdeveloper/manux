@@ -17,10 +17,8 @@ class Breadcrumb
         'plugins' => ['parent' => 'appearance', 'label_key' => 'plugins', 'icon' => 'fa-puzzle-piece'],
         'languages' => ['parent' => 'system', 'label_key' => 'languages', 'icon' => 'fa-language'],
         'contact' => ['parent' => 'system', 'label_key' => 'contact', 'icon' => 'fa-headset'],
-        'social' => ['parent' => 'system', 'label_key' => 'social', 'icon' => 'fa-share-nodes'],
         'private_messages' => ['parent' => 'system', 'label_key' => 'private_messages', 'icon' => 'fa-paper-plane'],
         'settings' => ['parent' => 'system', 'label_key' => 'settings', 'icon' => 'fa-sliders'],
-        'announcements' => ['parent' => 'content_tools', 'label_key' => 'announcements', 'icon' => 'fa-bullhorn'],
     ];
 
     public static function render(string $activeRoute = ''): string
@@ -31,15 +29,6 @@ class Breadcrumb
         }
 
         $meta = self::$routeLabels[$cleanRoute] ?? self::resolveFromSidebar($cleanRoute);
-        if ($meta === null && str_starts_with($cleanRoute, 'blog.')) {
-            $blogSub = substr($cleanRoute, 5);
-            $meta = [
-                'parent' => 'content',
-                'label_key' => $cleanRoute,
-                'full_label_key' => "blog.admin.{$blogSub}",
-                'icon' => 'fa-blog',
-            ];
-        }
         $meta ??= [
             'parent' => 'general',
             'label_key' => $cleanRoute,
@@ -105,11 +94,17 @@ class Breadcrumb
                 foreach (($item['children'] ?? []) as $child) {
                     $childKey = str_replace(['admin.', 'admin_'], '', (string)($child['key'] ?? ''));
                     $childRoute = str_replace(['admin.', 'admin_'], '', (string)($child['route'] ?? ''));
-                    if ($cleanRoute === $childKey || $cleanRoute === $childRoute) {
+                    if ($cleanRoute === $childKey || $cleanRoute === $childRoute || ($childKey !== '' && str_starts_with($cleanRoute, $childKey . '.'))) {
+                        $subKey = $childKey !== '' && str_starts_with($cleanRoute, $childKey . '.') ? substr($cleanRoute, strlen($childKey) + 1) : '';
+                        $fullLabel = (string)($child['label'] ?? '');
+                        if ($subKey !== '' && str_contains($fullLabel, '.admin.')) {
+                            $prefix = substr($fullLabel, 0, (int)strpos($fullLabel, '.admin.') + 7);
+                            $fullLabel = $prefix . $subKey;
+                        }
                         return [
                             'parent' => $parentKey,
                             'label_key' => $cleanRoute,
-                            'full_label_key' => (string)($child['label'] ?? ''),
+                            'full_label_key' => $fullLabel,
                             'icon' => (string)($child['icon'] ?? ($item['icon'] ?? 'fa-layer-group')),
                         ];
                     }

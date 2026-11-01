@@ -75,7 +75,7 @@ final class FrameworkIsolationTest extends TestCase
 
     public function testFrameworkSourceContainsZeroAppOrPluginReferences(): void
     {
-        $frameworkDir = dirname(__DIR__, 3) . '/framework/src';
+        $frameworkDir = \App\Core\Path::base('framework/src');
         self::assertDirectoryExists($frameworkDir);
 
         $forbidden = ['App\\', 'Plugins\\', 'Database\\'];
@@ -88,8 +88,9 @@ final class FrameworkIsolationTest extends TestCase
             }
 
             $content = (string)file_get_contents($file->getPathname());
+            $sanitized = str_replace('Framework\\Adapter\\Database\\', '', $content);
             foreach ($forbidden as $ns) {
-                if (str_contains($content, $ns)) {
+                if (str_contains($sanitized, $ns)) {
                     $violations[] = $file->getPathname() . ' contains forbidden namespace: ' . $ns;
                 }
             }

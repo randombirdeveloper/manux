@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Repositories\ConversationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
 
 class GetUserConversationsHandler implements QueryHandlerInterface
 {

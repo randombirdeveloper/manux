@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Messaging\Domain\Repository;
 
-interface NotificationRepositoryInterface
+use App\Domain\Repositories\RepositoryInterface;
+
+interface NotificationRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?object;
 

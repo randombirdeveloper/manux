@@ -7,7 +7,7 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\UserBadge;
-use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 
 class EntityManagerBadgeRepository implements BadgeRepositoryInterface
 {

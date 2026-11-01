@@ -22,34 +22,13 @@
         <form action="{{ saveUrl }}" method="POST" class="space-y-5">
             {{ csrf_field() }}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                    <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                        {{ htmlspecialchars(__('plugins.site_seo.meta_title')) }}
-                    </label>
-                    <input type="text" name="meta_title" value="{{ htmlspecialchars((settings['meta_title'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.site_seo.meta_title_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                        {{ htmlspecialchars(__('plugins.site_seo.canonical_url')) }}
-                    </label>
-                    <input type="url" name="canonical_url" value="{{ htmlspecialchars((settings['canonical_url'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.site_seo.canonical_url_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
-                </div>
+                {{ admin_field('text', 'meta_title', {'label': __('plugins.site_seo.meta_title'), 'value': (settings['meta_title'] ?? ''), 'placeholder': __('plugins.site_seo.meta_title_placeholder')}) }}
+                {{ admin_field('url', 'canonical_url', {'label': __('plugins.site_seo.canonical_url'), 'value': (settings['canonical_url'] ?? ''), 'placeholder': __('plugins.site_seo.canonical_url_placeholder')}) }}
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                    {{ htmlspecialchars(__('plugins.site_seo.meta_description')) }}
-                </label>
-                <textarea name="meta_description" rows="2" placeholder="{{ htmlspecialchars(__('plugins.site_seo.meta_description_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">{{ htmlspecialchars((settings['meta_description'] ?? '')) }}</textarea>
-            </div>
+            {{ admin_field('textarea', 'meta_description', {'label': __('plugins.site_seo.meta_description'), 'value': (settings['meta_description'] ?? ''), 'placeholder': __('plugins.site_seo.meta_description_placeholder'), 'rows': 2}) }}
 
-            <div>
-                <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                    {{ htmlspecialchars(__('plugins.site_seo.meta_keywords')) }}
-                </label>
-                <input type="text" name="meta_keywords" value="{{ htmlspecialchars((settings['meta_keywords'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.site_seo.meta_keywords_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
-            </div>
+            {{ admin_field('text', 'meta_keywords', {'label': __('plugins.site_seo.meta_keywords'), 'value': (settings['meta_keywords'] ?? ''), 'placeholder': __('plugins.site_seo.meta_keywords_placeholder')}) }}
 
             <div class="pt-4 border-t border-dark-border/60">
                 <h3 class="text-sm font-bold text-white m-0 mb-4 flex items-center gap-2">
@@ -58,34 +37,17 @@
                 </h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                            {{ htmlspecialchars(__('plugins.site_seo.og_title')) }}
-                        </label>
-                        <input type="text" name="og_title" value="{{ htmlspecialchars((settings['og_title'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.site_seo.og_title_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                            {{ htmlspecialchars(__('plugins.site_seo.og_image')) }}
-                        </label>
-                        <input type="url" name="og_image" value="{{ htmlspecialchars((settings['og_image'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.site_seo.og_image_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
-                    </div>
+                    {{ admin_field('text', 'og_title', {'label': __('plugins.site_seo.og_title'), 'value': (settings['og_title'] ?? ''), 'placeholder': __('plugins.site_seo.og_title_placeholder')}) }}
+                    {{ admin_field('url', 'og_image', {'label': __('plugins.site_seo.og_image'), 'value': (settings['og_image'] ?? ''), 'placeholder': __('plugins.site_seo.og_image_placeholder')}) }}
                 </div>
 
                 <div class="mt-4">
-                    <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                        {{ htmlspecialchars(__('plugins.site_seo.og_description')) }}
-                    </label>
-                    <textarea name="og_description" rows="2" placeholder="{{ htmlspecialchars(__('plugins.site_seo.og_description_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">{{ htmlspecialchars((settings['og_description'] ?? '')) }}</textarea>
+                    {{ admin_field('textarea', 'og_description', {'label': __('plugins.site_seo.og_description'), 'value': (settings['og_description'] ?? ''), 'placeholder': __('plugins.site_seo.og_description_placeholder'), 'rows': 2}) }}
                 </div>
             </div>
 
             <div class="pt-4 border-t border-dark-border/60">
-                <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
-                    {{ htmlspecialchars(__('plugins.site_seo.structured_data')) }}
-                </label>
-                <textarea name="structured_data" rows="4" placeholder="{{ htmlspecialchars(__('plugins.site_seo.structured_data_placeholder')) }}" class="w-full bg-dark-bg border border-dark-border text-white text-xs rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">{{ htmlspecialchars((settings['structured_data'] ?? '')) }}</textarea>
+                {{ admin_field('textarea', 'structured_data', {'label': __('plugins.site_seo.structured_data'), 'value': (settings['structured_data'] ?? ''), 'placeholder': __('plugins.site_seo.structured_data_placeholder'), 'rows': 4}) }}
             </div>
 
             <div class="pt-4 border-t border-dark-border/60 flex items-center gap-3">

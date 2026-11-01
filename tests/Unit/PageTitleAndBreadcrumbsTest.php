@@ -65,30 +65,30 @@ final class PageTitleAndBreadcrumbsTest extends TestCase
 
     public function testTitleFormattingLogic(): void
     {
-        $siteTitle = 'Manux Forum';
+        $siteTitle = 'Manux';
 
         $homePageTitle = '';
         $formattedHome = ($homePageTitle !== '' && $homePageTitle !== $siteTitle)
             ? ($homePageTitle . ' - ' . $siteTitle)
             : $siteTitle;
-        $this->assertSame('Manux Forum', $formattedHome);
+        $this->assertSame('Manux', $formattedHome);
 
         $threadsPageTitle = 'Forum Tartışmaları';
         $formattedThreads = ($threadsPageTitle !== '' && $threadsPageTitle !== $siteTitle)
             ? ($threadsPageTitle . ' - ' . $siteTitle)
             : $siteTitle;
-        $this->assertSame('Forum Tartışmaları - Manux Forum', $formattedThreads);
+        $this->assertSame('Forum Tartışmaları - Manux', $formattedThreads);
 
         $categoriesPageTitle = 'Kategoriler';
         $formattedCategories = ($categoriesPageTitle !== '' && $categoriesPageTitle !== $siteTitle)
             ? ($categoriesPageTitle . ' - ' . $siteTitle)
             : $siteTitle;
-        $this->assertSame('Kategoriler - Manux Forum', $formattedCategories);
+        $this->assertSame('Kategoriler - Manux', $formattedCategories);
 
-        $alreadySuffixed = 'Arama Sonuçları - Manux Forum';
+        $alreadySuffixed = 'Arama Sonuçları - Manux';
         $resolved = str_ends_with($alreadySuffixed, ' - ' . $siteTitle)
             ? $alreadySuffixed
             : $alreadySuffixed . ' - ' . $siteTitle;
-        $this->assertSame('Arama Sonuçları - Manux Forum', $resolved);
+        $this->assertSame('Arama Sonuçları - Manux', $resolved);
     }
 }

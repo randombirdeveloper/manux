@@ -10,8 +10,8 @@ use RecursiveIteratorIterator;
 
 final class ServiceLocatorBudgetTest extends TestCase
 {
-    private const TOTAL_APP_BUDGET = 1530;
-    private const CORE_BUDGET = 7;
+    private const TOTAL_APP_BUDGET = 1500;
+    private const CORE_BUDGET = 0;
     private const EXTENSIONS_BUDGET = 0;
 
     public function testDomainLayersHaveZeroServiceLocatorCalls(): void
@@ -121,7 +121,7 @@ final class ServiceLocatorBudgetTest extends TestCase
             }
 
             $content = (string)file_get_contents($file->getPathname());
-            $totalCount += (int)preg_match_all("/\\bapp\\s*\\(/", $content);
+            $totalCount += (int)preg_match_all('/(?<!->|::|\bfunction\s)\bapp\s*\(/', $content);
         }
 
         return $totalCount;

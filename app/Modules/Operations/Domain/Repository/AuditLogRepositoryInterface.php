@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Operations\Domain\Repository;
 
 use App\Domain\Entities\AuditLog;
+use App\Domain\Repositories\RepositoryInterface;
 
-interface AuditLogRepositoryInterface
+interface AuditLogRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?AuditLog;
 

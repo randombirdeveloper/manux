@@ -26,6 +26,9 @@ final class ForumProviderBootRegressionTest extends TestCase
         $coordinator->addSource(new LocalDirectoryExtensionSource([$rootDir . '/app/Modules']));
 
         $container = AppContainer::getInstance();
+        if (!$container->has(\App\Application\Contracts\EntityStoreInterface::class)) {
+            (new \App\Providers\DatabaseServiceProvider($container))->register();
+        }
 
         $snapshot = $coordinator->boot($container);
 

@@ -32,6 +32,8 @@
   - **Ne İşe Yarar**: **Yönetim Paneli — admin dashboard partials stat cards Şablonu** (35 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/dashboard/partials/system_health.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin dashboard partials system health Şablonu** (58 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`themes/default/admin/errors/403.twig`**
+  - **Ne İşe Yarar**: **Yönetim Paneli — 403 Erişim Yasak Hata Şablonu**; yetkisiz admin panel isteklerinde süper yönetici ve RBAC yetki kısıtlama ekranını render eder.
 - **`themes/default/admin/errors/404.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin errors 404 Şablonu** (80 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/languages/add.twig`**
@@ -98,6 +100,10 @@
   - **Ne İşe Yarar**: **Yönetim Paneli — admin partials header Şablonu** (179 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/partials/mybb-header.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin partials mybb header Şablonu** (2 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`themes/default/admin/partials/navigation_mybb_header.twig`**
+  - **Ne İşe Yarar**: **Yönetim Paneli — MyBB Üstbilgi ve Sekme Çubuğu Şablonu** (82 satır); `MybbHeaderBuilder` ve `MybbHeaderTabsRenderer` tarafından oluşturulan yönetim paneli üst sekme ve alt navigasyon menüsünü saf Twig şablonu olarak render eder.
+- **`themes/default/admin/partials/plugin_table_cells.twig`**
+  - **Ne İşe Yarar**: **Yönetim Paneli — Eklenti Tablosu Hücre Şablonu** (89 satır); `AdminPluginController` tarafından hazırlanan eklenti adı, sürüm, yazar, durum rozeti ve etkinleştir/devre dışı bırak/yapılandır/kaldır aksiyon butonlarını saf Twig şablonu olarak render eder.
 - **`themes/default/admin/partials/scripts.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin partials scripts Şablonu** (2 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/partials/search-modal.twig`**
@@ -188,6 +194,8 @@
   - **Ne İşe Yarar**: **Yönetim Paneli — admin themes layout Şablonu** (198 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/themes/login_appearance.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin themes login appearance Şablonu** (238 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`themes/default/admin/themes/customize.twig`**
+  - **Ne İşe Yarar**: **Yönetim Paneli — Tema Özelleştirici Şablonu**; tema palet renklerini, yüklü temaları ve özelleştirme ayarlarını render eder.
 - **`themes/default/admin/tokens/index.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — admin tokens index Şablonu** (19 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`themes/default/admin/topics/add.twig`**
@@ -505,7 +513,7 @@
 - **`themes/default/assets/css/composer/preview.css`**
   - **Ne İşe Yarar**: **preview (`preview.css`) CSS Stil Dosyası** (98 satır); preview bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.thread-composer__preview`, `.hidden`, `.thread-composer__preview-header`, `.thread-composer__preview-badge`, `.thread-composer__preview-title`, `.thread-composer__preview-meta`.
 - **`themes/default/assets/css/critical.css`**
-  - **Ne İşe Yarar**: **critical (`critical.css`) CSS Stil Dosyası** (294 satır); critical bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.dark`, `.midnight`, `.ocean`, `.light`, `.site-shell`, `.site-container`.
+  - **Ne İşe Yarar**: **critical (`critical.css`) CSS Stil Dosyası** (298 satır); critical bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.dark`, `.midnight`, `.ocean`, `.light`, `.site-shell`, `.site-container`.
 - **`themes/default/assets/css/debug-toolbar.css`**
   - **Ne İşe Yarar**: **debug toolbar (`debug-toolbar.css`) CSS Stil Dosyası** (3 satır); debug toolbar bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
 - **`themes/default/assets/css/debug-toolbar/panel.css`**
@@ -874,11 +882,9 @@
   - **Ne İşe Yarar**: **blog editor (`blog-editor.js`) Frontend JavaScript Modülü** (200 satır); istemci tarafında blog editor etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initBlogEditor`.
 - **`themes/default/assets/js/blog-editor/BlogEditorAutosaver.js`**
   - **Ne İşe Yarar**: **Blog Editor Autosaver (`BlogEditorAutosaver.js`) Frontend JavaScript Modülü** (137 satır); istemci tarafında Blog Editor Autosaver etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `markDirty`, `triggerAutosave`, `executeAutosave`, `createBlogAutosaver`.
-- **`themes/default/assets/js/blog-editor/BlogEditorMarkdownToolbar.js`**
   - **Ne İşe Yarar**: **Blog Editor Markdown Toolbar (`BlogEditorMarkdownToolbar.js`) Frontend JavaScript Modülü** (37 satır); istemci tarafında Blog Editor Markdown Toolbar etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `applyMarkdownFormat`.
 - **`themes/default/assets/js/blog-editor/BlogEditorMediaUploader.js`**
   - **Ne İşe Yarar**: **Blog Editor Medya Uploader (`BlogEditorMediaUploader.js`) Frontend JavaScript Modülü** (36 satır); istemci tarafında Blog Editor Medya Uploader etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `bindCoverImageUpload`.
-- **`themes/default/assets/js/blog-editor/BlogEditorPreview.js`**
   - **Ne İşe Yarar**: **Blog Editor Preview (`BlogEditorPreview.js`) Frontend JavaScript Modülü** (18 satır); istemci tarafında Blog Editor Preview etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `updateLivePreview`.
 - **`themes/default/assets/js/blog-editor/BlogEditorStatus.js`**
   - **Ne İşe Yarar**: **Blog Editor Status (`BlogEditorStatus.js`) Frontend JavaScript Modülü** (50 satır); istemci tarafında Blog Editor Status etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `createBlogEditorStatus`.
@@ -967,10 +973,9 @@
 - **`themes/default/assets/js/core/app.js`**
   - **Ne İşe Yarar**: **app (`app.js`) Frontend JavaScript Modülü** (185 satır); istemci tarafında app etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
 - **`themes/default/assets/js/core/asset-manager.js`**
-  - **Ne İşe Yarar**: **asset manager (`asset-manager.js`) Frontend JavaScript Modülü** (774 satır); istemci tarafında asset manager etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `parseManifest`, `getActiveHead`, `isSuperseded`, `normalizeUrl`, `normalizePageUrl`, `applyAttributes`.
+  - **Ne İşe Yarar**: **asset manager (`asset-manager.js`) Frontend JavaScript Modülü** (857 satır); istemci tarafında asset manager etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `parseManifest`, `getActiveHead`, `isSuperseded`, `normalizeUrl`, `normalizePageUrl`, `applyAttributes`.
 - **`themes/default/assets/js/core/custom-select.js`**
   - **Ne İşe Yarar**: **custom select (`custom-select.js`) Frontend JavaScript Modülü** (953 satır); istemci tarafında custom select etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setCustomSelectOpenState`, `closeAllCustomSelects`, `getCustomSelectIconName`, `createCustomSelectIcon`, `createCustomSelectOptionContent`, `createCustomSelectCheck`.
-- **`themes/default/assets/js/core/event-bus.js`**
   - **Ne İşe Yarar**: **event bus (`event-bus.js`) Frontend JavaScript Modülü** (26 satır); istemci tarafında event bus etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `EventBus`, `globalBus`.
 - **`themes/default/assets/js/core/focus-trap.js`**
   - **Ne İşe Yarar**: **focus trap (`focus-trap.js`) Frontend JavaScript Modülü** (67 satır); istemci tarafında focus trap etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `FocusTrap`.
@@ -1083,7 +1088,7 @@
 - **`themes/default/assets/js/navigation/active-link-resolver.js`**
   - **Ne İşe Yarar**: **active link resolver (`active-link-resolver.js`) Frontend JavaScript Modülü** (89 satır); istemci tarafında active link resolver etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `normalizePath`, `isRouteOrPathMatch`, `resolveActiveLink`.
 - **`themes/default/assets/js/navigation/instant-preload.js`**
-  - **Ne İşe Yarar**: **instant preload (`instant-preload.js`) Frontend JavaScript Modülü** (75 satır); istemci tarafında instant preload etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initInstantPreload`.
+  - **Ne İşe Yarar**: **instant preload (`instant-preload.js`) Frontend JavaScript Modülü**; link üzerinde 120 ms bekledikten sonra HTMX başlıklarıyla (`HX-Request`, `HX-Boosted`) düşük öncelikli tek bir `fetch` ile sayfayı ön yükler (tarayıcı HTTP önbelleğini ısıtır). Gerçek bir `htmx:beforeRequest` başladığında uçuştaki ön yükleme iptal edilir; yanıt `no-store`/`no-cache`/`private` ise ön yükleme oturum boyunca kapatılır. Eski `<link rel="prefetch">` yaklaşımı kaldırılmıştır. Tanımlı sınıf/fonksiyonlar: `initInstantPreload`.
 - **`themes/default/assets/js/notification-badge-poller.js`**
   - **Ne İşe Yarar**: **notification badge poller (`notification-badge-poller.js`) Frontend JavaScript Modülü** (100 satır); istemci tarafında notification badge poller etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initNotificationBadgePoller`.
 - **`themes/default/assets/js/notification-drawer.js`**
@@ -1176,15 +1181,10 @@
   - **Ne İşe Yarar**: **rich editor (`rich-editor.js`) Frontend JavaScript Modülü** (2 satır); istemci tarafında rich editor etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
 - **`themes/default/assets/js/search.js`**
   - **Ne İşe Yarar**: **search (`search.js`) Frontend JavaScript Modülü** (67 satır); istemci tarafında search etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initSearchPage`.
-- **`themes/default/assets/js/settings/AccountForms.js`**
   - **Ne İşe Yarar**: **Hesap Forms (`AccountForms.js`) Frontend JavaScript Modülü** (245 satır); istemci tarafında Hesap Forms etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setupProfileForms`, `setupAvatarUploadAndRemoval`, `setupCoverUploadAndRemoval`.
-- **`themes/default/assets/js/settings/AvatarPresets.js`**
   - **Ne İşe Yarar**: **Avatar Presets (`AvatarPresets.js`) Frontend JavaScript Modülü** (239 satır); istemci tarafında Avatar Presets etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setupPresetImageLoaders`, `setupGrid2dNavigation`, `AvatarPresetsManager`.
-- **`themes/default/assets/js/settings/CoverPresets.js`**
   - **Ne İşe Yarar**: **Kapak Görseli Presets (`CoverPresets.js`) Frontend JavaScript Modülü** (309 satır); istemci tarafında Kapak Görseli Presets etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `CoverPresetsManager`.
-- **`themes/default/assets/js/settings/EmailSecuritySettings.js`**
   - **Ne İşe Yarar**: **E-Posta Güvenlik Ayarlar (`EmailSecuritySettings.js`) Frontend JavaScript Modülü** (90 satır); istemci tarafında E-Posta Güvenlik Ayarlar etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setupEmailChangeButtons`.
-- **`themes/default/assets/js/settings/SocialFriends.js`**
   - **Ne İşe Yarar**: **Social Friends (`SocialFriends.js`) Frontend JavaScript Modülü** (147 satır); istemci tarafında Social Friends etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setupSocialFriendsActions`.
 - **`themes/default/assets/js/settings/ToastModalHelper.js`**
   - **Ne İşe Yarar**: **Toast Modal Helper (`ToastModalHelper.js`) Frontend JavaScript Modülü** (81 satır); istemci tarafında Toast Modal Helper etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `getSwal`, `getCsrfToken`, `getFallbackError`, `getFallbackSuccess`, `showToast`, `showModal`.
@@ -1322,12 +1322,18 @@
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui command palette Şablonu** (45 satır); `CommandPaletteComponent` komut paleti modalını render eder.
 - **`themes/default/components/ui/custom_fields_card.twig`**
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui custom fields card Şablonu** (2 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
+- **`themes/default/components/ui/footer_link.twig`**
+  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui footer link Şablonu** (1 satır); `FooterConfig::renderLink()` için altbilgi bağlantı etiketini (`<a href="..." class="...">`) saf Twig şablonu olarak render eder.
 - **`themes/default/components/ui/page_builder.twig`**
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui page builder Şablonu** (16 satır); `PageBuilderEngine` bölüm, satır, sütun ve widget sarmalayıcılarını render eder.
 - **`themes/default/components/ui/permission_matrix.twig`**
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui permission matrix Şablonu** (2 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
+- **`themes/default/components/ui/plugin_link.twig`**
+  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui plugin link Şablonu** (3 satır); `plugin_link()` yardımcısı için eklenti bağlantı etiketini saf Twig şablonu olarak render eder.
 - **`themes/default/components/ui/responsive_picture.twig`**
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui responsive picture Şablonu** (14 satır); `ResponsivePicture` AVIF/WebP `<picture>` etiketini render eder.
+- **`themes/default/components/ui/semantic_time.twig`**
+  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui semantic time Şablonu** (1 satır); `IntlDateTimeFormatterAdapter::formatSemantic()` için `<time datetime="..." title="...">` etiketini saf Twig şablonu olarak render eder.
 - **`themes/default/components/ui/stat_card.twig`**
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui stat card Şablonu** (34 satır); `render_stat_card` istatistik kartını render eder.
 - **`themes/default/components/ui/svg_icon.twig`**
@@ -1340,6 +1346,8 @@
   - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — components ui unfurl card Şablonu** (2 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
 - **`themes/default/discovery/index.twig`**
   - **Ne İşe Yarar**: **discovery index Twig V5 Görünüm Şablonu** (119 satır); ilgili sayfa veya özelliğin HTML arayüzünü oluşturur.
+- **`themes/default/docs/swagger.twig`**
+  - **Ne İşe Yarar**: **OpenAPI / Swagger UI Dokümantasyon Şablonu**; Swagger UI interaktif API dokümantasyon arayüzünü render eder.
 - **`themes/default/errors/403.twig`**
   - **Ne İşe Yarar**: **errors 403 Twig V5 Görünüm Şablonu** (183 satır); ilgili sayfa veya özelliğin HTML arayüzünü oluşturur.
 - **`themes/default/errors/404.twig`**
@@ -1591,46 +1599,13 @@
 - **`themes/default/vite.config.mjs`**
   - **Ne İşe Yarar**: **Vite Derleme Yapılandırması**; varsayılan tema ve eklenti JS/CSS girişlerini `public/build` dizinine derler ve vendor paket bölme (`manualChunks`) kurallarını uygular.
 
-### `themes/light/` (3 dosya)
-- **`themes/light/extension.json`**
-  - **Ne İşe Yarar**: **extension (`extension.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (77 satır) (Üst düzey anahtarlar: `id`, `name`, `type`, `version`, `contractVersion`, `author`, `description`, `activation`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-- **`themes/light/theme.settings.schema.json`**
-  - **Ne İşe Yarar**: **theme.settings.schema (`theme.settings.schema.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (18 satır) (Üst düzey anahtarlar: `$schema`, `type`, `additionalProperties`, `properties`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-- **`themes/light/tokens.json`**
-  - **Ne İşe Yarar**: **tokens (`tokens.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (13 satır) (Üst düzey anahtarlar: `color`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-
-### `themes/zenith/` (10 dosya)
-- **`themes/zenith/assets/css/theme.css`**
-  - **Ne İşe Yarar**: **theme (`theme.css`) CSS Stil Dosyası** (16 satır); theme bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.theme-zenith`.
-- **`themes/zenith/extension.json`**
-  - **Ne İşe Yarar**: **extension (`extension.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (96 satır) (Üst düzey anahtarlar: `id`, `name`, `type`, `version`, `contractVersion`, `author`, `description`, `activation`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-- **`themes/zenith/templates/components/alert.twig`**
-  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — templates components alert Şablonu** (44 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
-- **`themes/zenith/templates/components/cards/content-card.twig`**
-  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — templates components cards content card Şablonu** (17 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
-- **`themes/zenith/templates/components/hero.twig`**
-  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — templates components hero Şablonu** (24 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
-- **`themes/zenith/templates/errors/content-missing.twig`**
-  - **Ne İşe Yarar**: **templates errors content missing Twig V5 Görünüm Şablonu** (19 satır); ilgili sayfa veya özelliğin HTML arayüzünü oluşturur.
-- **`themes/zenith/templates/partials/feed-card.twig`**
-  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — templates partials feed card Şablonu** (111 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
-- **`themes/zenith/templates/partials/thread_prefix.twig`**
-  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — templates partials thread prefix Şablonu** (14 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
-- **`themes/zenith/theme.settings.schema.json`**
-  - **Ne İşe Yarar**: **theme.settings.schema (`theme.settings.schema.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (18 satır) (Üst düzey anahtarlar: `$schema`, `type`, `additionalProperties`, `properties`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-- **`themes/zenith/tokens.json`**
-  - **Ne İşe Yarar**: **tokens (`tokens.json`) JSON Yapılandırma/Şema/Manifest Dosyası** (13 satır) (Üst düzey anahtarlar: `color`); ilgili tema, varlık veya API şemasının yapılandırılmış verilerini tutar.
-
 ### `resources/` (87 dosya)
 - **`resources/assets/css/admin-controls.css`**
   - **Ne İşe Yarar**: **admin controls (`admin-controls.css`) CSS Stil Dosyası** (207 satır); admin controls bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.bg-brand-600`, `.bg-brand-700`, `.text-brand-400`, `.text-brand-500`, `.text-brand-600`, `.border-brand-600`.
 - **`resources/assets/css/admin-dialogs.css`**
   - **Ne İşe Yarar**: **admin dialogs (`admin-dialogs.css`) CSS Stil Dosyası** (196 satır); admin dialogs bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.swal2-backdrop-show`, `.swal2-popup`, `.dark`, `.light`, `.swal2-title`, `.swal2-html-container`.
-- **`resources/assets/css/admin-forms.css`**
   - **Ne İşe Yarar**: **admin forms (`admin-forms.css`) CSS Stil Dosyası** (343 satır); admin forms bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.designer-range-input`, `.designer-color-well`, `.custom-switch-track`, `.custom-select-container`, `.custom-select-open`, `.custom-select-parent-open`.
-- **`resources/assets/css/admin-layout.css`**
   - **Ne İşe Yarar**: **admin layout (`admin-layout.css`) CSS Stil Dosyası** (133 satır); admin layout bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.bg-dark-bg`, `.bg-dark-surface`, `.bg-dark-elevated`, `.bg-dark-hover`, `.border-dark-border`.
-- **`resources/assets/css/admin-modules.css`**
   - **Ne İşe Yarar**: **admin modules (`admin-modules.css`) CSS Stil Dosyası** (26 satır); admin modules bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.role-designer-grid`, `.designer-btn-grid-3`, `.designer-btn-grid-4`, `.designer-btn-grid-5`.
 - **`resources/assets/css/admin-navigation.css`**
   - **Ne İşe Yarar**: **admin navigation (`admin-navigation.css`) CSS Stil Dosyası** (236 satır); admin navigation bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.sidebar-brand-header`, `.brand-text`, `.user-profile-container`, `.user-profile-info`, `.sidebar-section-title`, `.truncate`.
@@ -1638,15 +1613,10 @@
   - **Ne İşe Yarar**: **admin roles (`admin-roles.css`) CSS Stil Dosyası** (148 satır); admin roles bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.roles-modal-backdrop`, `.active`, `.roles-modal-content`, `.roles-permission-card`, `.roles-accordion-header`, `.roles-accordion-chevron`.
 - **`resources/assets/css/admin-search.css`**
   - **Ne İşe Yarar**: **admin search (`admin-search.css`) CSS Stil Dosyası** (48 satır); admin search bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.relative`, `.hidden`, `.search-result-item`, `.active-keyboard-item`.
-- **`resources/assets/css/admin-tables.css`**
   - **Ne İşe Yarar**: **admin tables (`admin-tables.css`) CSS Stil Dosyası** (28 satır); admin tables bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.data-table-container`.
-- **`resources/assets/css/admin-theme-customizer.css`**
   - **Ne İşe Yarar**: **admin theme customizer (`admin-theme-customizer.css`) CSS Stil Dosyası** (95 satır); admin theme customizer bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.check-icon`, `.theme-switching`, `.transition-all`, `.transition-colors`, `.transition-transform`, `.custom-checkbox`.
-- **`resources/assets/css/admin-tokens.css`**
   - **Ne İşe Yarar**: **admin tokens (`admin-tokens.css`) CSS Stil Dosyası** (199 satır); admin tokens bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.admin-scroll-locked`, `.table-client-hidden`, `.permission-filter-hidden`, `.custom-select-native-hidden`, `.accent-crimson`, `.accent-emerald`.
-- **`resources/assets/css/admin-uploads.css`**
   - **Ne İşe Yarar**: **admin uploads (`admin-uploads.css`) CSS Stil Dosyası** (13 satır); admin uploads bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
-- **`resources/assets/css/admin-utilities.css`**
   - **Ne İşe Yarar**: **admin utilities (`admin-utilities.css`) CSS Stil Dosyası** (228 satır); admin utilities bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.flex`, `.inline-flex`, `.flex-col`, `.flex-row`, `.flex-1`, `.flex-shrink-0`.
 - **`resources/assets/css/admin.css`**
   - **Ne İşe Yarar**: **admin (`admin.css`) CSS Stil Dosyası** (7 satır); admin bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
@@ -1668,39 +1638,25 @@
   - **Ne İşe Yarar**: **typography (`typography.css`) CSS Stil Dosyası** (388 satır); typography bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.rich-editor-body`, `.rich-editor-split-grid`, `.rich-editor-pane`, `.is-tab-hidden`, `.hidden`, `.rich-editor-container`.
 - **`resources/assets/css/error-page.css`**
   - **Ne İşe Yarar**: **error page (`error-page.css`) CSS Stil Dosyası** (1978 satır); error page bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.midnight`, `.ocean`, `.accent-crimson`, `.accent-emerald`, `.accent-indigo`.
-- **`resources/assets/css/error/buttons-actions.css`**
   - **Ne İşe Yarar**: **buttons actions (`buttons-actions.css`) CSS Stil Dosyası** (175 satır); buttons actions bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.error-actions-grid`, `.btn`, `.btn--sm`, `.btn-sm`, `.btn--primary`, `.btn-m-primary`.
-- **`resources/assets/css/error/cards-trace.css`**
   - **Ne İşe Yarar**: **cards trace (`cards-trace.css`) CSS Stil Dosyası** (492 satır); cards trace bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.glow-card`, `.border-beam`, `.border-beam-glow`, `.error-card-container`, `.error-hero-watermark`, `.error-card-header`.
-- **`resources/assets/css/error/customizer.css`**
   - **Ne İşe Yarar**: **customizer (`customizer.css`) CSS Stil Dosyası** (385 satır); customizer bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.appearance-drawer-backdrop`, `.hidden`, `.appearance-drawer-modal`, `.appearance-drawer-header`, `.appearance-drawer-title`, `.appearance-drawer-close`.
-- **`resources/assets/css/error/layout-header.css`**
   - **Ne İşe Yarar**: **layout header (`layout-header.css`) CSS Stil Dosyası** (160 satır); layout header bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.maintenance-body`, `.site-wrapper`, `.site-header`, `.header-actions`, `.lang-switcher`, `.lang-btn`.
-- **`resources/assets/css/error/notfound-search.css`**
   - **Ne İşe Yarar**: **notfound search (`notfound-search.css`) CSS Stil Dosyası** (418 satır); notfound search bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.theme-switching`, `.hidden`, `.relative`, `.overflow-x-hidden`, `.truncate`, `.flex`.
-- **`resources/assets/css/error/variables.css`**
   - **Ne İşe Yarar**: **variables (`variables.css`) CSS Stil Dosyası** (136 satır); variables bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.midnight`, `.ocean`, `.accent-crimson`, `.accent-emerald`, `.accent-indigo`.
-- **`resources/assets/css/error/wall-canvas.css`**
   - **Ne İşe Yarar**: **wall canvas (`wall-canvas.css`) CSS Stil Dosyası** (131 satır); wall canvas bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.anime-bg-wall`, `.anime-row`, `.anime-row-track`, `.scroll-left-1`, `.scroll-right-1`, `.scroll-left-2`.
 - **`resources/assets/css/rich-editor.css`**
   - **Ne İşe Yarar**: **rich editor (`rich-editor.css`) CSS Stil Dosyası** (6 satır); rich editor bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. İçe aktardığı alt stiller: `./editor/container.css`, `./editor/toolbar.css`, `./editor/typography.css`, `./editor/source.css`, `./editor/preview.css`.
 - **`resources/assets/css/table-bulk.css`**
   - **Ne İşe Yarar**: **table bulk (`table-bulk.css`) CSS Stil Dosyası** (88 satır); table bulk bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.table-bulk-bar`, `.active`, `.light`, `.table-checkbox`, `.table-pagination-btn`.
-- **`resources/assets/css/theme-default.min.css`**
   - **Ne İşe Yarar**: **theme default.min (`theme-default.min.css`) CSS Stil Dosyası** (2 satır); theme default.min bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
-- **`resources/assets/css/ui-framework.css`**
   - **Ne İşe Yarar**: **ui framework (`ui-framework.css`) CSS Stil Dosyası** (5 satır); ui framework bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
-- **`resources/assets/css/ui-framework/base-and-grid.css`**
   - **Ne İşe Yarar**: **base and grid (`base-and-grid.css`) CSS Stil Dosyası** (153 satır); base and grid bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.flex`, `.flex-col`, `.flex-row`, `.flex-wrap`, `.items-center`, `.items-start`.
-- **`resources/assets/css/ui-framework/buttons-and-cards.css`**
   - **Ne İşe Yarar**: **buttons and cards (`buttons-and-cards.css`) CSS Stil Dosyası** (94 satır); buttons and cards bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-outline`, `.btn-ghost`, `.btn-danger`.
-- **`resources/assets/css/ui-framework/forms-and-components.css`**
   - **Ne İşe Yarar**: **forms and components (`forms-and-components.css`) CSS Stil Dosyası** (214 satır); forms and components bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.input`, `.select`, `.label`, `.input-group`, `.switch`, `.slider`.
-- **`resources/assets/css/ui-framework/tokens.css`**
   - **Ne İşe Yarar**: **tokens (`tokens.css`) CSS Stil Dosyası** (55 satır); tokens bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
 - **`resources/assets/js/admin-categories.js`**
   - **Ne İşe Yarar**: **admin categories (`admin-categories.js`) Frontend JavaScript Modülü** (235 satır); istemci tarafında admin categories etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `slugify`, `updateSlug`, `renderImagePreview`, `renderIconPreview`, `resolvePreviewImageUrl`, `renderBannerPreview`.
-- **`resources/assets/js/admin-category-reorder.js`**
   - **Ne İşe Yarar**: **admin category reorder (`admin-category-reorder.js`) Frontend JavaScript Modülü** (57 satır); istemci tarafında admin category reorder etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
 - **`resources/assets/js/admin-custom-select.js`**
   - **Ne İşe Yarar**: **admin custom select (`admin-custom-select.js`) Frontend JavaScript Modülü** (799 satır); istemci tarafında admin custom select etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `setCustomSelectOpenState`, `closeAllCustomSelects`, `getCustomSelectIconName`, `createCustomSelectIcon`, `createCustomSelectOptionContent`, `createCustomSelectCheck`.
@@ -1764,11 +1720,8 @@
   - **Ne İşe Yarar**: **live interactions (`live-interactions.js`) Frontend JavaScript Modülü** (184 satır); istemci tarafında live interactions etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `csrfToken`, `renderPresence`, `handleEvent`, `connectStream`, `closeAllStreams`, `deregisterPresence`.
 - **`resources/assets/js/moderation.js`**
   - **Ne İşe Yarar**: **moderation (`moderation.js`) Frontend JavaScript Modülü** (70 satır); istemci tarafında moderation etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
-- **`resources/assets/js/modules/command-palette.js`**
   - **Ne İşe Yarar**: **command palette (`command-palette.js`) Frontend JavaScript Modülü** (211 satır); istemci tarafında command palette etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `openPalette`, `closePalette`, `renderResults`, `executeItem`.
-- **`resources/assets/js/modules/floating-composer.js`**
   - **Ne İşe Yarar**: **floating composer (`floating-composer.js`) Frontend JavaScript Modülü** (71 satır); istemci tarafında floating composer etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `openComposer`, `closeComposer`.
-- **`resources/assets/js/modules/user-popcard.js`**
   - **Ne İşe Yarar**: **user popcard (`user-popcard.js`) Frontend JavaScript Modülü** (150 satır); istemci tarafında user popcard etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `renderPopcard`.
 - **`resources/assets/js/page-ready.js`**
   - **Ne İşe Yarar**: **page ready (`page-ready.js`) Frontend JavaScript Modülü** (81 satır); istemci tarafında page ready etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
@@ -1788,7 +1741,6 @@
   - **Ne İşe Yarar**: **theme customizer (`theme-customizer.js`) Frontend JavaScript Modülü** (963 satır); istemci tarafında theme customizer etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `safeStorage`, `getSafeCookie`, `setSafeCookie`, `removeSafeCookie`, `getSystemPreference`, `resolveEffectiveMode`.
 - **`resources/assets/js/threads-form.js`**
   - **Ne İşe Yarar**: **threads form (`threads-form.js`) Frontend JavaScript Modülü** (283 satır); istemci tarafında threads form etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initThreadsForm`, `isPreviewActive`, `updateTitle`, `updateCategory`, `updatePrefix`, `updateOptionCards`.
-- **`resources/i18n/universal/compatibility.php`**
   - **Ne İşe Yarar**: **Web Sunucu / Statik Varlık Dosyası (`compatibility.php`)** (24 satır).
 - **`resources/i18n/universal/defaults.php`**
   - **Ne İşe Yarar**: **Web Sunucu / Statik Varlık Dosyası (`defaults.php`)** (25 satır).
@@ -1856,35 +1808,24 @@
   - **Ne İşe Yarar**: **Kullanıcı/Karakter Avatar Görseli (`default.png`)**; `AvatarPreset` enum'u ve profil görünümü tarafından kullanılan hazır avatar görselidir.
 - **`public/assets/css/admin-roles.css`**
   - **Ne İşe Yarar**: **admin roles (`admin-roles.css`) CSS Stil Dosyası** (343 satır); admin roles bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.roles-modal-backdrop`, `.active`, `.roles-modal-content`, `.roles-permission-card`, `.roles-accordion-header`, `.roles-accordion-chevron`.
-- **`public/assets/css/admin-theme-customizer.css`**
   - **Ne İşe Yarar**: **admin theme customizer (`admin-theme-customizer.css`) CSS Stil Dosyası** (32 satır); admin theme customizer bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.check-icon`, `.theme-switching`, `.transition-all`, `.transition-colors`, `.transition-transform`, `.custom-checkbox`.
 - **`public/assets/css/admin.css`**
   - **Ne İşe Yarar**: **admin (`admin.css`) CSS Stil Dosyası** (1593 satır); admin bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.bg-dark-bg`, `.bg-dark-surface`, `.bg-dark-elevated`, `.bg-dark-hover`, `.border-dark-border`.
 - **`public/assets/css/error-page.css`**
   - **Ne İşe Yarar**: **error page (`error-page.css`) CSS Stil Dosyası** (1978 satır); error page bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.midnight`, `.ocean`, `.accent-crimson`, `.accent-emerald`, `.accent-indigo`.
-- **`public/assets/css/error/buttons-actions.css`**
   - **Ne İşe Yarar**: **buttons actions (`buttons-actions.css`) CSS Stil Dosyası** (175 satır); buttons actions bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.error-actions-grid`, `.btn`, `.btn--sm`, `.btn-sm`, `.btn--primary`, `.btn-m-primary`.
-- **`public/assets/css/error/cards-trace.css`**
   - **Ne İşe Yarar**: **cards trace (`cards-trace.css`) CSS Stil Dosyası** (492 satır); cards trace bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.glow-card`, `.border-beam`, `.border-beam-glow`, `.error-card-container`, `.error-hero-watermark`, `.error-card-header`.
-- **`public/assets/css/error/customizer.css`**
   - **Ne İşe Yarar**: **customizer (`customizer.css`) CSS Stil Dosyası** (385 satır); customizer bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.appearance-drawer-backdrop`, `.hidden`, `.appearance-drawer-modal`, `.appearance-drawer-header`, `.appearance-drawer-title`, `.appearance-drawer-close`.
-- **`public/assets/css/error/layout-header.css`**
   - **Ne İşe Yarar**: **layout header (`layout-header.css`) CSS Stil Dosyası** (160 satır); layout header bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.maintenance-body`, `.site-wrapper`, `.site-header`, `.header-actions`, `.lang-switcher`, `.lang-btn`.
-- **`public/assets/css/error/notfound-search.css`**
   - **Ne İşe Yarar**: **notfound search (`notfound-search.css`) CSS Stil Dosyası** (418 satır); notfound search bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.theme-switching`, `.hidden`, `.relative`, `.overflow-x-hidden`, `.truncate`, `.flex`.
-- **`public/assets/css/error/variables.css`**
   - **Ne İşe Yarar**: **variables (`variables.css`) CSS Stil Dosyası** (136 satır); variables bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.light`, `.midnight`, `.ocean`, `.accent-crimson`, `.accent-emerald`, `.accent-indigo`.
-- **`public/assets/css/error/wall-canvas.css`**
   - **Ne İşe Yarar**: **wall canvas (`wall-canvas.css`) CSS Stil Dosyası** (131 satır); wall canvas bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.anime-bg-wall`, `.anime-row`, `.anime-row-track`, `.scroll-left-1`, `.scroll-right-1`, `.scroll-left-2`.
 - **`public/assets/css/fonts.css`**
   - **Ne İşe Yarar**: **fonts (`fonts.css`) CSS Stil Dosyası** (99 satır); fonts bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
 - **`public/assets/css/table-bulk.css`**
   - **Ne İşe Yarar**: **table bulk (`table-bulk.css`) CSS Stil Dosyası** (88 satır); table bulk bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.table-bulk-bar`, `.active`, `.light`, `.table-checkbox`, `.table-pagination-btn`.
-- **`public/assets/css/theme-default.min.css`**
   - **Ne İşe Yarar**: **theme default.min (`theme-default.min.css`) CSS Stil Dosyası** (1 satır); theme default.min bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar.
-- **`public/assets/css/theme-zenith.min.css`**
   - **Ne İşe Yarar**: **theme zenith.min (`theme-zenith.min.css`) CSS Stil Dosyası** (1 satır); theme zenith.min bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.theme-zenith`.
-- **`public/assets/css/ui-framework.css`**
   - **Ne İşe Yarar**: **ui framework (`ui-framework.css`) CSS Stil Dosyası** (516 satır); ui framework bileşenlerinin/sayfalarının görsel tasarımını, tasarım tokenlarını ve duyarlı (responsive) düzen kurallarını tanımlar. Tanımladığı başlıca CSS sınıfları: `.flex`, `.flex-col`, `.flex-row`, `.flex-wrap`, `.items-center`, `.items-start`.
 - **`public/assets/fonts/inter-var-latin-ext.woff2`**
   - **Ne İşe Yarar**: **Yerel Tipografi Font Dosyası (`inter-var-latin-ext.woff2`)**; CLS (Cumulative Layout Shift) sıfırlaması ve çevrimdışı/telif uyumlu tipografi için yerel olarak sunulan variable/statik font kaynağıdır.
@@ -2022,7 +1963,6 @@
   - **Ne İşe Yarar**: **admin theme edit (`admin-theme-edit.js`) Frontend JavaScript Modülü** (185 satır); istemci tarafında admin theme edit etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `getSelectedAccentColor`, `getSelectedMode`, `updateLivePreview`.
 - **`public/assets/js/admin.js`**
   - **Ne İşe Yarar**: **admin (`admin.js`) Frontend JavaScript Modülü** (924 satır); istemci tarafında admin etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `applyMobileCardCols`, `setTableViewMode`, `createCustomSelectOptionContent`, `initSortableContainers`, `getBody`, `getItems`.
-- **`public/assets/js/command-palette.js`**
   - **Ne İşe Yarar**: **command palette (`command-palette.js`) Frontend JavaScript Modülü** (82 satır); istemci tarafında command palette etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `filterItems`, `highlightActive`.
 - **`public/assets/js/data-saver.js`**
   - **Ne İşe Yarar**: **data saver (`data-saver.js`) Frontend JavaScript Modülü** (16 satır); istemci tarafında data saver etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `i`, `a`, `o`, `s`, `c`, `l`.

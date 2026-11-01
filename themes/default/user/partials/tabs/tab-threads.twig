@@ -1,8 +1,3 @@
-{% set user = user ?? null %}
-{% set uName = (user.username ?? (session_get('username') ?? __('components.forum.author'))) %}
-{% set initials = mb_strtoupper(mb_substr(uName != '' ? uName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set uAvatar = (avatarUrl ?? (user.avatar ?? '')) %}
-{% set userThreads = is_array(threads ?? null) ? threads : (userThreads ?? []) %}
 {% if (userThreads is empty) %}
     {{ render_status_card({'variant': 'info', 'icon': 'fa-solid fa-comments', 'title': __('theme.profile.no_threads'), 'message': __('theme.profile.no_threads_desc')}) }}
 {% else %}

@@ -81,11 +81,11 @@ final class BlogPublicFlowTest extends TestCase
         $paginated = $this->postRepo->paginate('default', 1, 10, ['status' => 'published']);
         self::assertNotEmpty($paginated);
 
-        $jsonLd = $this->seoService->generateJsonLd($found, 'Manux Forum', 'https://example.com');
+        $jsonLd = $this->seoService->generateJsonLd($found, 'Manux', 'https://example.com');
         self::assertSame('BlogPosting', $jsonLd['@type']);
         self::assertSame('Clean Architecture in Modern PHP', $jsonLd['headline']);
 
-        $openGraph = $this->seoService->generateOpenGraph($found, 'Manux Forum', 'https://example.com');
+        $openGraph = $this->seoService->generateOpenGraph($found, 'Manux', 'https://example.com');
         self::assertSame('article', $openGraph['og:type']);
 
         $commentService = app(BlogCommentService::class);

@@ -37,15 +37,10 @@ final class AniListPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('AniListPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('anilist', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'anilist',
+            \App\Core\Path::plugin('AniListPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

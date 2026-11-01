@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\IdentityAccess\Domain\Repository;
 
 use App\Domain\Entities\Permission;
+use App\Domain\Repositories\RepositoryInterface;
 
-interface PermissionRepositoryInterface
+interface PermissionRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?Permission;
 

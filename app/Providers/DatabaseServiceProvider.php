@@ -11,7 +11,6 @@ use App\Database\Connection;
 use App\Database\DatabaseManager;
 use App\Database\DatabaseManagerInterface;
 use App\Database\EntityManager;
-use App\Infrastructure\Persistence\LegacyRepositoryAliasRegistrar;
 use App\Infrastructure\Validation\OrmValidationPresenceVerifier;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
@@ -82,11 +81,6 @@ class DatabaseServiceProvider extends ServiceProvider
             \App\Modules\Moderation\Infrastructure\Persistence\ModerationRepositoryRegistrar::register($regContext);
             \App\Modules\Experience\Infrastructure\Persistence\ExperienceRepositoryRegistrar::register($regContext);
             \App\Modules\Operations\Infrastructure\Persistence\OperationsRepositoryRegistrar::register($regContext);
-            LegacyRepositoryAliasRegistrar::register($regContext);
-        }
-
-        if (file_exists(Path::app('Modules/module_aliases.php'))) {
-            \App\Core\FileLoader::requireOnce(Path::app('Modules/module_aliases.php'));
         }
     }
 

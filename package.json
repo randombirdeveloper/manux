@@ -1,7 +1,7 @@
 {
-    "name": "forumm",
+    "name": "manux",
     "version": "3.0.0",
-    "description": "Enterprise-grade, highly customizable PHP Forum Framework built with **DDD (Domain-Driven Design)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Outbox Pattern**, **Multi-tenancy**, and **Multilingual (i18n)** support.",
+    "description": "Manux",
     "directories": {
         "doc": "docs",
         "test": "tests"
@@ -9,7 +9,8 @@
     "scripts": {
         "build:theme": "vite build --config themes/default/vite.config.mjs",
         "build:analyze": "cross-env ANALYZE=true npm run build:theme",
-        "build": "npm run build:theme && php bin/build-assets.php",
+        "vendor:sync": "node scripts/sync-vendor-assets.mjs",
+        "build": "npm run vendor:sync && npm run build:theme && php bin/build-assets.php",
         "test": "vitest run",
         "test:unit": "vitest run",
         "test:js": "vitest run",
@@ -22,10 +23,13 @@
     "license": "MIT",
     "type": "commonjs",
     "devDependencies": {
+        "@fortawesome/fontawesome-free": "6.5.1",
         "@playwright/test": "^1.49.1",
         "cross-env": "^10.1.0",
+        "htmx-ext-head-support": "2.0.5",
         "jsdom": "^25.0.1",
         "rollup-plugin-visualizer": "^7.1.1",
+        "sweetalert2": "11.22.2",
         "vite": "^8.3.0",
         "vitest": "^4.1.11",
         "web-vitals": "^6.2.1"

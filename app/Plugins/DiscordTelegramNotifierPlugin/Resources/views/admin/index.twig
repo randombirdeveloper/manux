@@ -31,19 +31,12 @@
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-white">{{ htmlspecialchars(__('plugins.bot_notifier.discord_integration')) }}</h3>
-                            <p class="text-[11px] text-dark-muted">{{ htmlspecialchars(__('plugins.bot_notifier.discord_enabled')) }}</p>
                         </div>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" name="discord_enabled" value="1" class="sr-only peer" {{ (config['discord_enabled'] is not empty) ? 'checked' : '' }}>
-                        <div class="w-9 h-5 bg-dark-bg peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
-                    </label>
                 </div>
 
-                <div class="space-y-2">
-                    <label class="text-xs font-semibold text-dark-muted">{{ htmlspecialchars(__('plugins.bot_notifier.discord_webhook')) }}</label>
-                    <input type="url" name="discord_webhook" value="{{ htmlspecialchars((config['discord_webhook'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.bot_notifier.discord_webhook_placeholder')) }}" class="w-full bg-dark-bg/80 border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
-                </div>
+                {{ admin_field('toggle', 'discord_enabled', {'label': __('plugins.bot_notifier.discord_enabled'), 'checked': (config['discord_enabled'] is not empty)}) }}
+                {{ admin_field('url', 'discord_webhook', {'label': __('plugins.bot_notifier.discord_webhook'), 'value': (config['discord_webhook'] ?? ''), 'placeholder': __('plugins.bot_notifier.discord_webhook_placeholder')}) }}
             </div>
 
             <div class="bg-dark-surface/60 border border-dark-border/80 rounded-2xl p-5 space-y-4">
@@ -54,24 +47,14 @@
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-white">{{ htmlspecialchars(__('plugins.bot_notifier.telegram_integration')) }}</h3>
-                            <p class="text-[11px] text-dark-muted">{{ htmlspecialchars(__('plugins.bot_notifier.telegram_enabled')) }}</p>
                         </div>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" name="telegram_enabled" value="1" class="sr-only peer" {{ (config['telegram_enabled'] is not empty) ? 'checked' : '' }}>
-                        <div class="w-9 h-5 bg-dark-bg peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
-                    </label>
                 </div>
 
+                {{ admin_field('toggle', 'telegram_enabled', {'label': __('plugins.bot_notifier.telegram_enabled'), 'checked': (config['telegram_enabled'] is not empty)}) }}
                 <div class="space-y-3">
-                    <div>
-                        <label class="text-xs font-semibold text-dark-muted">{{ htmlspecialchars(__('plugins.bot_notifier.telegram_bot_token')) }}</label>
-                        <input type="text" name="telegram_bot_token" value="{{ htmlspecialchars((config['telegram_bot_token'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.bot_notifier.telegram_token_placeholder')) }}" class="w-full bg-dark-bg/80 border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-dark-muted">{{ htmlspecialchars(__('plugins.bot_notifier.telegram_chat_id')) }}</label>
-                        <input type="text" name="telegram_chat_id" value="{{ htmlspecialchars((config['telegram_chat_id'] ?? '')) }}" placeholder="{{ htmlspecialchars(__('plugins.bot_notifier.telegram_chat_id_placeholder')) }}" class="w-full bg-dark-bg/80 border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
-                    </div>
+                    {{ admin_field('text', 'telegram_bot_token', {'label': __('plugins.bot_notifier.telegram_bot_token'), 'value': (config['telegram_bot_token'] ?? ''), 'placeholder': __('plugins.bot_notifier.telegram_token_placeholder')}) }}
+                    {{ admin_field('text', 'telegram_chat_id', {'label': __('plugins.bot_notifier.telegram_chat_id'), 'value': (config['telegram_chat_id'] ?? ''), 'placeholder': __('plugins.bot_notifier.telegram_chat_id_placeholder')}) }}
                 </div>
             </div>
         </div>
@@ -79,14 +62,8 @@
         <div class="bg-dark-surface/60 border border-dark-border/80 rounded-2xl p-5 space-y-4">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ htmlspecialchars(__('plugins.bot_notifier.trigger_conditions')) }}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer hover:border-brand-500/40 transition-colors">
-                    <input type="checkbox" name="notify_new_topics" value="1" class="rounded border-dark-border text-brand-600 focus:ring-0 bg-dark-surface" {{ (config['notify_new_topics'] is not empty) ? 'checked' : '' }}>
-                    <span class="text-xs font-medium text-white">{{ htmlspecialchars(__('plugins.bot_notifier.notify_new_topics')) }}</span>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer hover:border-brand-500/40 transition-colors">
-                    <input type="checkbox" name="notify_urgent_reports" value="1" class="rounded border-dark-border text-brand-600 focus:ring-0 bg-dark-surface" {{ (config['notify_urgent_reports'] is not empty) ? 'checked' : '' }}>
-                    <span class="text-xs font-medium text-white">{{ htmlspecialchars(__('plugins.bot_notifier.notify_urgent_reports')) }}</span>
-                </label>
+                {{ admin_field('checkbox', 'notify_new_topics', {'label': __('plugins.bot_notifier.notify_new_topics'), 'checked': (config['notify_new_topics'] is not empty)}) }}
+                {{ admin_field('checkbox', 'notify_urgent_reports', {'label': __('plugins.bot_notifier.notify_urgent_reports'), 'checked': (config['notify_urgent_reports'] is not empty)}) }}
             </div>
         </div>
 

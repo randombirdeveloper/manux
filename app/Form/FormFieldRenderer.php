@@ -74,8 +74,8 @@ final class FormFieldRenderer
             'select' => $this->renderSelect($field, $name, $fieldId, $placeholder, $icon, $controlClass, $isRequired, $isDisabled, $safeAttributes, $describedByAttr, $invalidAttr),
             'color' => $this->renderColor($name, $fieldId, $value, $describedByAttr, $isDisabled, $isReadonly),
             'range' => $this->renderRange($field, $name, $fieldId, $value, $describedByAttr, $isDisabled),
-            'checkbox' => $this->renderCheckbox($name, $fieldId, $label, !empty($field['checked']), $isRequired, $safeAttributes, $describedByAttr, $invalidAttr),
-            'toggle' => $this->renderToggle($name, $fieldId, $label, !empty($field['checked']), $isRequired, $safeAttributes, $describedByAttr, $invalidAttr),
+            'checkbox' => $this->renderCheckbox($name, $fieldId, $label, $value !== '' ? $value : '1', !empty($field['checked']), $isRequired, $safeAttributes, $describedByAttr, $invalidAttr),
+            'toggle' => $this->renderToggle($name, $fieldId, $label, $value !== '' ? $value : '1', !empty($field['checked']), $isRequired, $safeAttributes, $describedByAttr, $invalidAttr),
             'radio' => $this->renderRadio($field, $name, $fieldId, $safeAttributes),
             'file' => $this->renderFile($field, $name, $fieldId, $safeAttributes, $describedByAttr, $invalidAttr),
             default => $this->renderInput($type, $name, $fieldId, $value, $placeholder, $controlClass, $icon, $safeAttributes, $describedByAttr, $invalidAttr),
@@ -139,11 +139,12 @@ final class FormFieldRenderer
         }
 
         $selectClass = 'admin-select appearance-none ' . ($icon !== null ? 'admin-select--with-icon ' : '') . $class;
+        $selectedVals = is_array($field['value'] ?? null) ? array_map('strval', $field['value']) : [(string)($field['value'] ?? '')];
         $optionsList = [];
         foreach (($field['options'] ?? []) as $val => $optLabel) {
             $optionsList[] = [
                 'val' => sanitize((string)$val),
-                'selected' => (string)$val === (string)($field['value'] ?? '') ? 'selected' : '',
+                'selected' => in_array((string)$val, $selectedVals, true) ? 'selected' : '',
                 'label' => sanitize($this->translateIfKey((string)$optLabel)),
             ];
         }
@@ -153,7 +154,7 @@ final class FormFieldRenderer
             'icon' => $icon,
             'name' => $name,
             'id' => $id,
-            'requiredAttr' => $requiredAttr,
+            'requiredAttr' => trim($requiredAttr . ($isMultiple ? ' multiple' : '')),
             'desc' => $desc,
             'invalid' => $invalid,
             'attrs' => $attrs,
@@ -191,21 +192,22 @@ final class FormFieldRenderer
         ]);
     }
 
-    private function renderCheckbox(string $name, string $id, string $label, bool $checked, bool $isRequired, string $attrs, string $desc, string $invalid): string
+    private function renderCheckbox(string $name, string $id, string $label, string $value, bool $checked, bool $isRequired, string $attrs, string $desc, string $invalid): string
     {
         return FileLoader::capture('theme.default.form.admin_field', [
             'fieldPart' => 'checkbox',
             'name' => $name,
             'id' => $id,
+            'value' => $value,
             'label' => $label, 'checkedAttr' => $checked ? 'checked' : '', 'isRequired' => $isRequired,
             'attrs' => $attrs, 'desc' => $desc, 'invalid' => $invalid,
         ]);
     }
 
-    private function renderToggle(string $name, string $id, string $label, bool $checked, bool $isRequired, string $attrs, string $desc, string $invalid): string
+    private function renderToggle(string $name, string $id, string $label, string $value, bool $checked, bool $isRequired, string $attrs, string $desc, string $invalid): string
     {
         return FileLoader::capture('theme.default.form.admin_field', [
-            'fieldPart' => 'toggle', 'name' => $name, 'id' => $id, 'label' => $label,
+            'fieldPart' => 'toggle', 'name' => $name, 'id' => $id, 'value' => $value, 'label' => $label,
             'checkedAttr' => $checked ? 'checked' : '', 'isRequired' => $isRequired,
             'attrs' => $attrs, 'desc' => $desc, 'invalid' => $invalid,
         ]);

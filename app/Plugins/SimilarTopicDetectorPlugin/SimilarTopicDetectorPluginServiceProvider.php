@@ -48,20 +48,10 @@ final class SimilarTopicDetectorPluginServiceProvider implements FeatureProvider
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SimilarTopicDetectorPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('similar_topics', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'similar_topics',
+            \App\Core\Path::plugin('SimilarTopicDetectorPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

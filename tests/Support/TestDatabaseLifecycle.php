@@ -6,12 +6,12 @@ namespace Tests\Support;
 
 use App\Core\Container;
 use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Contracts\FailedJobRepositoryInterface;
-use App\Application\Contracts\PageLayoutRepositoryInterface;
-use App\Application\Contracts\OAuthIdentityRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\OAuthIdentityRepositoryInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
-use App\Application\Contracts\ReportRepositoryInterface;
-use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
 use App\Application\Contracts\SessionAuthenticatorInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
 use App\Auth\RbacEngine;
@@ -230,7 +230,7 @@ final class TestDatabaseLifecycle
     private function cleanCacheDirectory(): void
     {
         $cacheDirectory = (string)($_ENV['TEST_CACHE_DIRECTORY'] ?? '');
-        if ($cacheDirectory === '' || !str_starts_with(basename($cacheDirectory), 'forumm-phpunit-cache-')) {
+        if ($cacheDirectory === '' || !str_starts_with(basename($cacheDirectory), 'manux-phpunit-cache-')) {
             return;
         }
 

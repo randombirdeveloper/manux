@@ -1,31 +1,5 @@
 {{ render_partial('head', _context) }}
 {% if not (((shellModel is defined and shellModel is not null)) and is_object(shellModel) and not shellModel.isShellNodeVisible('shell-header', 'shell-header-compact', 'header')) %}
-{% set currentUserId = current_user_id() ?? 0 %}
-{% set currentUsername = (session_get('username') ?? (session_get('user')['username'] ?? '')) %}
-{% set currentUserAvatar = (currentUserAvatar is not empty)
-    ? currentUserAvatar
-    : (true ? current_user_avatar(currentUserId) : current_user_avatar(currentUserId)) %}
-{% set userInitials = mb_strtoupper(mb_substr(currentUsername != '' ? currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
-{% set currentUri = (server_get('REQUEST_URI') ?? '/') %}
-{% set siteTitle = (siteTitle ?? (config('app.name', 'Manux'))) %}
-{% set siteName = (siteName ?? siteTitle) %}
-{% set unreadNotificationsCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
-{% set isAdmin = current_user_has_capability('admin.access', currentUserId)
-    or current_user_has_capability('system.root', currentUserId) %}
-{% set headerConfig = header_config() %}
-{% set utilityConfig = headerConfig.getUtilityConfig() %}
-{% set skipText = __('theme.skip_to_content') %}
-{% set rawSidebarState = (cookie_get('sidebar_state') ?? (initialSidebarState ?? 'full')) %}
-{% set currentSidebarState = in_array(rawSidebarState, ['full', 'icons', 'closed'], true) ? rawSidebarState : 'full' %}
-{% set toggleAriaExpanded = currentSidebarState != 'closed' ? 'true' : 'false' %}
-{% set toggleAriaLabel = currentSidebarState == 'full'
-    ? __('theme.sidebar_nav.collapse_to_icons', [], currentLocale)
-    : (currentSidebarState == 'icons'
-        ? __('theme.sidebar_nav.hide_menu', [], currentLocale)
-        : __('theme.sidebar_nav.show_menu', [], currentLocale)) %}
-{% set showHeaderSearch = (shellModel is not defined or shellModel is null) or not is_object(shellModel) or shellModel.isShellNodeVisible('hdr-compact-search', 'hdr-search', 'quick-search', 'header-search') %}
-{% set showHeaderUtilities = (shellModel is not defined or shellModel is null) or not is_object(shellModel) or shellModel.isShellNodeVisible('hdr-compact-user', 'hdr-user', 'header-user-menu', 'header-account-menu') %}
 <a href="#main-content" class="skip-to-content sr-only">
     {{ sanitize(skipText) }}
 </a>

@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Cqrs;
 
-use App\Cqrs\Commands\Reaction\ReactToPostCommand;
-use App\Cqrs\Commands\Reaction\ReactToPostHandler;
+use App\Application\Contracts\RealtimeStreamProviderInterface;
+use App\Cqrs\Commands\Reaction\AddPostReactionCommand;
+use App\Cqrs\Commands\Reaction\AddPostReactionHandler;
 use App\Domain\Entities\Post;
-use App\Domain\Events\PostReactedEvent;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
-use App\Domain\Repositories\PostRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
-use App\Shared\Application\Transaction\TransactionManagerInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 use PHPUnit\Framework\TestCase;
-use Psr\EventDispatcher\EventDispatcherInterface;
 
 final class ReactToPostHandlerTest extends TestCase
 {
-    public function testReactToPostSuccessfullyDispatchesEvent(): void
+    public function testReactToPostSuccessfullyBroadcastsAndNotifies(): void
     {
         $repo = $this->createMock(PostReactionRepositoryInterface::class);
         $repo->expects(self::once())
@@ -36,31 +35,22 @@ final class ReactToPostHandlerTest extends TestCase
             ->with(10)
             ->willReturn($post);
 
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())
-            ->method('dispatch')
-            ->with(self::callback(function (object $event): bool {
-                return $event instanceof PostReactedEvent
-                    && $event->postId === 10
-                    && $event->userId === 5
-                    && $event->reactionType === 'love'
-                    && $event->authorId === 99;
-            }));
+        $stream = $this->createMock(RealtimeStreamProviderInterface::class);
+        $stream->expects(self::once())
+            ->method('broadcastEvent')
+            ->with('thread_3', 'reaction.updated', [
+                'post_id' => 10,
+                'reaction_type' => 'love',
+                'action' => 'added',
+                'user_id' => 5,
+            ]);
 
-        $tx = new class () implements TransactionManagerInterface {
-            public function run(callable $operation): mixed
-            {
-                return $operation();
-            }
+        $notifications = $this->createMock(NotificationRepositoryInterface::class);
+        $notifications->expects(self::once())
+            ->method('save');
 
-            public function transactional(callable $operation): mixed
-            {
-                return $operation();
-            }
-        };
-
-        $handler = new ReactToPostHandler($repo, $dispatcher, $tx, $postRepo);
-        $result = $handler->handle(new ReactToPostCommand(10, 5, 'love'));
+        $handler = new AddPostReactionHandler($repo, $postRepo, $stream, $notifications);
+        $result = $handler->handle(new AddPostReactionCommand(1, 10, 5, 'love'));
 
         self::assertTrue($result);
     }
@@ -68,23 +58,12 @@ final class ReactToPostHandlerTest extends TestCase
     public function testInvalidReactionTypeThrowsValidationException(): void
     {
         $repo = $this->createMock(PostReactionRepositoryInterface::class);
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $tx = new class () implements TransactionManagerInterface {
-            public function run(callable $operation): mixed
-            {
-                return $operation();
-            }
+        $postRepo = $this->createMock(PostRepositoryInterface::class);
 
-            public function transactional(callable $operation): mixed
-            {
-                return $operation();
-            }
-        };
-
-        $handler = new ReactToPostHandler($repo, $dispatcher, $tx);
+        $handler = new AddPostReactionHandler($repo, $postRepo);
 
         $this->expectException(ValidationException::class);
-        $handler->handle(new ReactToPostCommand(10, 5, 'invalid_type'));
+        $handler->handle(new AddPostReactionCommand(1, 10, 5, 'invalid_type'));
     }
 
     public function testMissingPostThrowsNotFoundException(): void
@@ -96,22 +75,9 @@ final class ReactToPostHandlerTest extends TestCase
             ->with(999)
             ->willReturn(null);
 
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $tx = new class () implements TransactionManagerInterface {
-            public function run(callable $operation): mixed
-            {
-                return $operation();
-            }
-
-            public function transactional(callable $operation): mixed
-            {
-                return $operation();
-            }
-        };
-
-        $handler = new ReactToPostHandler($repo, $dispatcher, $tx, $postRepo);
+        $handler = new AddPostReactionHandler($repo, $postRepo);
 
         $this->expectException(NotFoundException::class);
-        $handler->handle(new ReactToPostCommand(999, 5, 'like'));
+        $handler->handle(new AddPostReactionCommand(1, 999, 5, 'like'));
     }
 }

@@ -25,100 +25,70 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 space-y-6">
             <form id="adminTopicForm" action="{{ storeUrl }}" method="POST" class="space-y-6">
-                {{ true ? csrf_field() : '' }}
+                {{ csrf_field() }}
+
+                {% set categoryOptions = {} %}
+                {% for c in categories ?? [] %}
+                    {% set categoryOptions = categoryOptions|merge({ (c.id): localized_value(c.name) }) %}
+                {% endfor %}
+                {% set prefixOptions = {'': __('threads.no_prefix')} %}
+                {% for p in prefixes ?? [] %}
+                    {% set prefixOptions = prefixOptions|merge({ (p.id): localized_value(p.title ?? p.name ?? '') }) %}
+                {% endfor %}
+                {% set currentUserId = (currentUserId ?? 1) %}
+                {% set userOptions = {} %}
+                {% for u in users ?? [] %}
+                    {% set isCurrent = (u.id == currentUserId) %}
+                    {% set userOptions = userOptions|merge({ (u.id): u.username ~ ' (ID: #' ~ u.id ~ ') ' ~ (isCurrent ? '- ' ~ __('admin.modules.topics.me_active') : '') }) %}
+                {% endfor %}
 
                 <div class="admin-panel space-y-4">
                     {{ admin_field('text', 'title', {'id': 'adminInputTitle', 'label': __('admin.modules.topics.topic_title'), 'placeholder': __('threads.title_placeholder'), 'icon': 'fa-heading', 'required': true}) }}
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="admin-field-group">
-                            <label class="admin-field-label" for="adminSelectCategory">
-                                <span>{{ sanitize(__('admin.modules.categories.title')) }}</span>
-                            </label>
-                            <div class="admin-select-wrap">
-                                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
-                                <select id="adminSelectCategory" name="category_id" data-searchable="true" class="admin-select admin-select--with-icon">
-                                    {% if (categories is not empty) %}
-                                        {% for c in categories %}
-                                            <option value="{{ c.id }}">{{ sanitize(localized_value(c.name)) }}</option>
-                                        {% endfor %}
-                                    {% endif %}
-                                </select>
-                                <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
-                            </div>
-                        </div>
-                        <div class="admin-field-group">
-                            <label class="admin-field-label" for="adminSelectPrefix">
-                                <span>{{ sanitize(__('threads.prefix_label')) }}</span>
-                            </label>
-                            <div class="admin-select-wrap">
-                                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
-                                <select id="adminSelectPrefix" name="prefix_id" class="admin-select admin-select--with-icon">
-                                    <option value="">{{ sanitize(__('threads.no_prefix')) }}</option>
-                                    {% if (prefixes is not empty) %}
-                                        {% for p in prefixes %}
-                                            <option value="{{ p.id }}">{{ sanitize(localized_value((p.title ?? p.name ?? ''))) }}</option>
-                                        {% endfor %}
-                                    {% endif %}
-                                </select>
-                                <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
-                            </div>
-                        </div>
+                        {{ admin_field('select', 'category_id', {
+                            'id': 'adminSelectCategory',
+                            'label': __('admin.modules.categories.title'),
+                            'icon': 'fa-folder',
+                            'options': categoryOptions,
+                            'custom': false
+                        }) }}
+                        {{ admin_field('select', 'prefix_id', {
+                            'id': 'adminSelectPrefix',
+                            'label': __('threads.prefix_label'),
+                            'icon': 'fa-tags',
+                            'options': prefixOptions,
+                            'custom': false
+                        }) }}
                     </div>
 
-                    <div class="admin-field-group">
-                        <label class="admin-field-label" for="adminSelectUser">
-                            <span>{{ sanitize(__('admin.modules.topics.owner_label')) }}</span>
-                        </label>
-                        <div class="admin-select-wrap">
-                            <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
-                            <select id="adminSelectUser" name="user_id" data-searchable="true" class="admin-select admin-select--with-icon">
-                                {% set currentUserId = (session_get('user_id') ?? 1) %}
-{% for u in users ?? [] %}
-{% set isCurrent = (u.id == currentUserId) %}
-                                    <option value="{{ u.id }}" {{ isCurrent ? 'selected' : '' }}>
-                                        {{ sanitize(u.username)  ~  ' (ID: #'  ~  u.id  ~  ') '  ~  (isCurrent ? '- '  ~  __('admin.modules.topics.me_active') : '') }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                            <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
-                        </div>
-                        <p class="admin-field-help">{{ sanitize(__('admin.modules.topics.owner_desc')) }}</p>
-                    </div>
+                    {{ admin_field('select', 'user_id', {
+                        'id': 'adminSelectUser',
+                        'label': __('admin.modules.topics.owner_label'),
+                        'help': __('admin.modules.topics.owner_desc'),
+                        'icon': 'fa-user',
+                        'value': currentUserId,
+                        'options': userOptions,
+                        'custom': false
+                    }) }}
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label class="admin-panel flex items-center justify-between p-4 cursor-pointer">
-                        <div class="flex items-center gap-3">
-                            <div class="admin-panel__icon text-emerald-400">
-                                <i class="fa-solid fa-thumbtack"></i>
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold text-white">{{ sanitize(__('admin.modules.topics.pin')) }}</span>
-                                <span class="block text-[11px] text-dark-muted">{{ sanitize(__('admin.modules.topics.pin_desc')) }}</span>
-                            </div>
-                        </div>
-                        <div class="relative inline-flex items-center shrink-0">
-                            <input type="checkbox" id="adminTogglePinned" name="is_pinned" value="1" class="sr-only peer">
-                            <div class="custom-switch-track switch-emerald"></div>
-                        </div>
-                    </label>
+                    <div class="admin-panel p-4">
+                        {{ admin_field('toggle', 'is_pinned', {
+                            'id': 'adminTogglePinned',
+                            'label': __('admin.modules.topics.pin'),
+                            'help': __('admin.modules.topics.pin_desc')
+                        }) }}
+                    </div>
 
-                    <label class="admin-panel flex items-center justify-between p-4 cursor-pointer">
-                        <div class="flex items-center gap-3">
-                            <div class="admin-panel__icon text-amber-400">
-                                <i class="fa-solid fa-lock"></i>
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold text-white">{{ sanitize(__('admin.modules.topics.lock')) }}</span>
-                                <span class="block text-[11px] text-dark-muted">{{ sanitize(__('admin.modules.topics.lock_desc')) }}</span>
-                            </div>
-                        </div>
-                        <div class="relative inline-flex items-center shrink-0">
-                            <input type="checkbox" id="adminToggleLocked" name="is_locked" value="1" class="sr-only peer">
-                            <div class="custom-switch-track switch-amber"></div>
-                        </div>
-                    </label>
+                    <div class="admin-panel p-4">
+                        {{ admin_field('toggle', 'is_locked', {
+                            'id': 'adminToggleLocked',
+                            'label': __('admin.modules.topics.lock'),
+                            'help': __('admin.modules.topics.lock_desc')
+                        }) }}
+                    </div>
                 </div>
 
                 <div class="admin-panel space-y-3">

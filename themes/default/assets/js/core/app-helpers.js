@@ -210,6 +210,16 @@ export const setupSearchCards = (root = document) => {
 
 export const applyStoredStates = (root = document) => {
   setupSearchCards(root);
+  const colorScope = root instanceof Element || root instanceof Document ? root : document;
+  colorScope.querySelectorAll('[data-category-color]').forEach((el) => {
+    const color = el.getAttribute('data-category-color');
+    if (!color) return;
+    if (el.classList.contains('category-card')) {
+      el.style.setProperty('--category-accent', color);
+    } else {
+      el.style.setProperty('color', color);
+    }
+  });
   root.querySelectorAll('[data-collapse-target]:not([data-overview-collapse])').forEach(btn => {
     const storageKey = btn.getAttribute('data-collapse-storage');
     if (!storageKey) return;

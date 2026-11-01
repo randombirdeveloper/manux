@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Adapter\State;
 
+use Framework\Adapter\Database\PdoDriverDialect;
 use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionStateConflictException;
 use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
@@ -24,8 +25,7 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
     {
         $this->pdo = $pdo;
         $pdoId = spl_object_id($pdo);
-        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite' && !isset(self::$tablesEnsured[$pdoId])) {
+        if (PdoDriverDialect::isFallbackDriver($this->pdo) && !isset(self::$tablesEnsured[$pdoId])) {
             $this->ensureTablesExist();
             self::$tablesEnsured[$pdoId] = true;
         }
@@ -191,10 +191,7 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
 
     private function fetchRevisionForUpdate(string $scopeKey): int
     {
-        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $sql = $driver === 'sqlite'
-            ? 'SELECT revision FROM extension_state_revisions WHERE scope_key = :scope'
-            : 'SELECT revision FROM extension_state_revisions WHERE scope_key = :scope FOR UPDATE';
+        $sql = PdoDriverDialect::compileSelectRevisionForUpdateSql($this->pdo);
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':scope' => $scopeKey]);
@@ -224,56 +221,19 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
 
     private function upsertRevision(string $scopeKey, int $revision, string $now): void
     {
-        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $stmt = $this->pdo->prepare('INSERT INTO extension_state_revisions (scope_key, revision, updated_at) VALUES (?, ?, ?) ON CONFLICT(scope_key) DO UPDATE SET revision = excluded.revision, updated_at = excluded.updated_at');
-        } else {
-            $stmt = $this->pdo->prepare('INSERT INTO extension_state_revisions (scope_key, revision, updated_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE revision = VALUES(revision), updated_at = VALUES(updated_at)');
-        }
+        $stmt = $this->pdo->prepare(PdoDriverDialect::compileUpsertRevisionSql($this->pdo));
         $stmt->execute([$scopeKey, $revision, $now]);
     }
 
     private function getUpsertStateStatement(): \PDOStatement
     {
-        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            return $this->pdo->prepare('INSERT INTO extension_states (scope_key, extension_id, enabled, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(scope_key, extension_id) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at');
-        }
-
-        return $this->pdo->prepare('INSERT INTO extension_states (scope_key, extension_id, enabled, updated_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), updated_at = VALUES(updated_at)');
+        return $this->pdo->prepare(PdoDriverDialect::compileUpsertExtensionStateSql($this->pdo));
     }
 
     private function ensureTablesExist(): void
     {
-        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $this->pdo->exec('CREATE TABLE IF NOT EXISTS extension_state_revisions (
-                scope_key VARCHAR(191) NOT NULL PRIMARY KEY,
-                revision INTEGER NOT NULL DEFAULT 1,
-                updated_at DATETIME NOT NULL
-            )');
-            $this->pdo->exec('CREATE TABLE IF NOT EXISTS extension_states (
-                scope_key VARCHAR(191) NOT NULL,
-                extension_id VARCHAR(191) NOT NULL,
-                enabled INTEGER NOT NULL DEFAULT 1,
-                updated_at DATETIME NOT NULL,
-                PRIMARY KEY (scope_key, extension_id)
-            )');
-            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_extension_states_ext ON extension_states(extension_id)');
-        } else {
-            $this->pdo->exec('CREATE TABLE IF NOT EXISTS extension_state_revisions (
-                scope_key VARCHAR(191) NOT NULL PRIMARY KEY,
-                revision INT UNSIGNED NOT NULL DEFAULT 1,
-                updated_at DATETIME NOT NULL
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
-            $this->pdo->exec('CREATE TABLE IF NOT EXISTS extension_states (
-                scope_key VARCHAR(191) NOT NULL,
-                extension_id VARCHAR(191) NOT NULL,
-                enabled TINYINT(1) NOT NULL DEFAULT 1,
-                updated_at DATETIME NOT NULL,
-                PRIMARY KEY (scope_key, extension_id),
-                INDEX idx_extension_states_ext (extension_id)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        foreach (PdoDriverDialect::compileCreateExtensionStateTablesSql($this->pdo) as $sql) {
+            $this->pdo->exec($sql);
         }
     }
 }

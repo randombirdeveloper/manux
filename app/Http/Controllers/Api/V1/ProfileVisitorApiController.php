@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
 use App\Http\Psr7Response;

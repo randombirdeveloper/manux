@@ -1,5 +1,5 @@
 {% set presentation = loginPresentation ?? _context %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
+{% set currentLocale = (currentLocale ?? 'tr') %}
 {% set sakuraActive = (presentation['sakura_enabled'] is not defined or presentation['sakura_enabled'] is null) or (presentation['sakura_enabled'] is not empty) %}
 {% set modeOptions = {'dark': {'icon': 'fa-moon', 'lbl': __('admin.login_appearance.mode_dark')}, 'light': {'icon': 'fa-sun', 'lbl': __('admin.login_appearance.mode_light')}, 'midnight': {'icon': 'fa-star', 'lbl': __('admin.login_appearance.mode_midnight')}, 'ocean': {'icon': 'fa-water', 'lbl': __('admin.login_appearance.mode_ocean')}} %}
 {% set accentOptions = {'crimson': __('admin.login_appearance.accent_crimson'), 'emerald': __('admin.login_appearance.accent_emerald'), 'indigo': __('admin.login_appearance.accent_indigo'), 'amber': __('admin.login_appearance.accent_amber'), 'cyan': __('admin.login_appearance.accent_cyan')} %}

@@ -56,11 +56,11 @@ class ActiveMembersComponentTest extends TestCase
         $mockUser2->username = 'bob';
         $mockUser2->avatar = '';
 
-        $mockRepo = $this->createMock(\App\Domain\Repositories\UserRepositoryInterface::class);
+        $mockRepo = $this->createMock(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
         $mockRepo->method('findBy')->willReturn([$mockUser1, $mockUser2]);
         $mockRepo->method('count')->willReturn(2);
 
-        \App\Core\Container::getInstance()->bind(\App\Domain\Repositories\UserRepositoryInterface::class, fn () => $mockRepo);
+        \App\Core\Container::getInstance()->bind(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class, fn () => $mockRepo);
 
         $comp = new ActiveMembersComponent();
         $html = $comp->render([], ['widget_id' => 'am_test']);
@@ -83,11 +83,11 @@ class ActiveMembersComponentTest extends TestCase
             $users[] = $u;
         }
 
-        $mockRepo = $this->createMock(\App\Domain\Repositories\UserRepositoryInterface::class);
+        $mockRepo = $this->createMock(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
         $mockRepo->method('findBy')->willReturn($users);
         $mockRepo->method('count')->willReturn(7);
 
-        \App\Core\Container::getInstance()->bind(\App\Domain\Repositories\UserRepositoryInterface::class, fn () => $mockRepo);
+        \App\Core\Container::getInstance()->bind(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class, fn () => $mockRepo);
 
         $comp = new ActiveMembersComponent();
         $html = $comp->render([], ['widget_id' => 'am_toggle_test']);

@@ -4,29 +4,44 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Infrastructure\Persistence;
 
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\Query\JoinClause;
-use App\Database\Query\QueryBuilder;
 use App\Modules\Discovery\Application\Port\FeedSourceInterface;
 use App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer;
+use App\Modules\Discovery\Domain\Enums\FeedSortMode;
+use App\Modules\Discovery\Domain\Enums\FeedSourceType;
 
 class ForumFeedSource implements FeedSourceInterface
 {
-    private EntityManager $em;
-    private FeedTopicFeatureIndexer $indexer;
+    private ?EntityStoreInterface $em;
+    private ?FeedTopicFeatureIndexer $indexer;
 
-    public function __construct(?EntityManager $em = null, ?FeedTopicFeatureIndexer $indexer = null)
+    public function __construct(?EntityStoreInterface $em = null, ?FeedTopicFeatureIndexer $indexer = null)
     {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
-        $this->indexer = $indexer ?? new FeedTopicFeatureIndexer($this->em);
+        $this->em = $em;
+        $this->indexer = $indexer;
+    }
+
+    private function getEntityManager(): EntityStoreInterface
+    {
+        return $this->em ??= (function_exists('app') && app()->has(EntityStoreInterface::class)
+            ? app(EntityStoreInterface::class)
+            : (function_exists('app') && app()->has(EntityManager::class)
+                ? app(EntityManager::class)
+                : new EntityManager(new Connection())));
+    }
+
+    private function getIndexer(): FeedTopicFeatureIndexer
+    {
+        return $this->indexer ??= new FeedTopicFeatureIndexer($this->getEntityManager());
     }
 
     public function getSourceKey(): string
     {
-        return 'forum';
+        return FeedSourceType::FORUM->value;
     }
 
     public function isAvailable(): bool
@@ -36,15 +51,17 @@ class ForumFeedSource implements FeedSourceInterface
 
     public function fetchCandidates(string $tenantId, int $limit = 500, array $options = []): array
     {
-        $numericTenantId = $this->indexer->resolveNumericTenantId($tenantId);
+        $em = $this->getEntityManager();
+        $indexer = $this->getIndexer();
+        $numericTenantId = $indexer->resolveNumericTenantId($tenantId);
 
         if ($tenantId !== 'default' && $numericTenantId === null) {
             return [];
         }
 
-        $sort = (string)($options['sort'] ?? 'for_you');
+        $sortMode = FeedSortMode::fromOrDefault((string)($options['sort'] ?? FeedSortMode::FOR_YOU->value));
 
-        $builder = $this->em->query('feed_topic_features', 'f')
+        $builder = $em->query('feed_topic_features', 'f')
             ->select('f.*', 'c.name as category_name', 'c.slug as category_slug')
             ->join('categories', 'c.id', '=', 'f.category_id', 'c')
             ->join('threads', function (JoinClause $j): void {
@@ -55,15 +72,15 @@ class ForumFeedSource implements FeedSourceInterface
 
         if ($tenantId === 'default') {
             if ($numericTenantId !== null) {
-                $builder->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                $builder->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('t.tenant_id', $numericTenantId)->orWhereNull('t.tenant_id');
-                })->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                })->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('c.tenant_id', $numericTenantId)->orWhereNull('c.tenant_id');
                 });
             } else {
-                $builder->where(function (QueryBuilder $q): void {
+                $builder->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('t.tenant_id')->orWhere('t.tenant_id', 1);
-                })->where(function (QueryBuilder $q): void {
+                })->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('c.tenant_id')->orWhere('c.tenant_id', 1);
                 });
             }
@@ -72,9 +89,9 @@ class ForumFeedSource implements FeedSourceInterface
                 ->where('c.tenant_id', $numericTenantId);
         }
 
-        if ($sort === 'latest') {
+        if ($sortMode === FeedSortMode::LATEST) {
             $builder->orderBy('f.thread_created_at', 'DESC');
-        } elseif ($sort === 'popular') {
+        } elseif ($sortMode === FeedSortMode::POPULAR) {
             $builder->orderBy('f.reply_count', 'DESC')
                 ->orderBy('f.view_count', 'DESC')
                 ->orderBy('f.thread_created_at', 'DESC');
@@ -85,7 +102,7 @@ class ForumFeedSource implements FeedSourceInterface
         $rows = $builder->limit(max(1, min(1000, $limit)))->get();
 
         if (empty($rows)) {
-            $this->indexer->ensureTopicFeatures($tenantId);
+            $indexer->ensureTopicFeatures($tenantId);
             $rows = $builder->limit(max(1, min(1000, $limit)))->get();
         }
 
@@ -106,8 +123,8 @@ class ForumFeedSource implements FeedSourceInterface
                 'view_count' => (int)$row['view_count'],
                 'thread_created_at' => (string)$row['thread_created_at'],
                 'last_activity_at' => (string)($row['last_activity_at'] ?? $row['updated_at'] ?? $row['thread_created_at'] ?? ''),
-                'source_type' => 'forum',
-                'source' => 'forum',
+                'source_type' => FeedSourceType::FORUM->value,
+                'source' => FeedSourceType::FORUM->value,
                 'score' => 1.0,
             ];
         }

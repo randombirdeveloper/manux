@@ -140,12 +140,12 @@ class BlogPublicController
         $media = $this->mediaService->getById($id);
 
         if ($media === null) {
-            return new Psr7Response(404, ['Content-Type' => 'text/plain'], 'File not found');
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404());
         }
 
         $path = $this->mediaService->getAbsolutePath($media);
         if (!file_exists($path)) {
-            return new Psr7Response(404, ['Content-Type' => 'text/plain'], 'File missing');
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404());
         }
 
         $content = file_get_contents($path);

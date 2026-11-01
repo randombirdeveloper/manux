@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\HttpClientInterface;
-use App\Application\Contracts\OAuthIdentityRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\OAuthIdentityRepositoryInterface;
 use App\Application\Auth\OAuthAccountLinker;
 use App\Auth\Contracts\OAuthProviderResolverInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;

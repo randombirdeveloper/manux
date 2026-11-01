@@ -126,7 +126,8 @@ final class StyleLoaderTest extends TestCase
         $styles = $this->loader->renderStyles();
         $this->assertStringContainsString('id="style-inter"', $styles);
         $this->assertStringNotContainsString('id="style-outfit"', $styles);
-        $this->assertStringContainsString('rel="preconnect"', $styles);
+        $this->assertStringContainsString('href="/assets/vendor/fonts/outfit.css"', $styles);
+        $this->assertStringNotContainsString('rel="preconnect"', $styles);
     }
 
     public function testExpandedFontLoadingAndFontAwesomeHelpers(): void
@@ -143,8 +144,8 @@ final class StyleLoaderTest extends TestCase
 
         $styles = $this->loader->renderStyles();
         $this->assertStringContainsString('id="style-fontawesome"', $styles);
-        $this->assertStringContainsString('href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"', $styles);
-        $this->assertStringContainsString('href="https://cdnjs.cloudflare.com"', $styles);
+        $this->assertStringContainsString('href="/assets/vendor/fontawesome/css/all.min.css"', $styles);
+        $this->assertStringNotContainsString('href="https://cdnjs.cloudflare.com"', $styles);
         $this->assertStringContainsString('href="https://fonts.googleapis.com"', $styles);
         $this->assertStringContainsString('href="https://fonts.gstatic.com"', $styles);
         $this->assertStringContainsString('id="style-theme_fonts"', $styles);
@@ -367,7 +368,7 @@ final class StyleLoaderTest extends TestCase
 
         $this->assertArrayHasKey('htmx_ext_head_support', $scriptMap);
         $headSupport = $scriptMap['htmx_ext_head_support'];
-        $this->assertSame('sha384-alEpTwaoXBHw9xh1d3fDZ4lNnOqQYkcIaRQTSQXgSZnAhcnj1H4F27lOZ1Eci1Sp', $headSupport['integrity']);
+        $this->assertSame('sha384-' . base64_encode(hash_file('sha384', dirname(__DIR__, 2) . '/public/assets/vendor/htmx/head-support.js', true)), $headSupport['integrity']);
         $this->assertSame('anonymous', $headSupport['crossorigin']);
         $this->assertFalse($headSupport['in_footer']);
 

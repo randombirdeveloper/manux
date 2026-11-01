@@ -12,13 +12,34 @@ use App\Core\Path;
 use App\Core\Routing\RouteFileLoader;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
 use Framework\Contracts\Extension\ExtensionConfigSchemaInterface;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class ContentShieldPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, ExtensionConfigSchemaInterface
+final class ContentShieldPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, ExtensionConfigSchemaInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'content_shield',
+                routeName: 'admin.content_shield.index',
+                labelKey: 'content_shield.admin_title',
+                iconClass: 'fa-shield-cat',
+                group: AdminNavGroup::SYSTEM,
+                order: 25,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'content_shield',
+                parentKey: 'security_group',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -95,13 +116,15 @@ final class ContentShieldPluginServiceProvider implements FeatureProviderInterfa
     public function boot(RuntimeContext $context): void
     {
         ContentShieldPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\Theme\ThemeHookEngine::getInstance()->addHook('content_shield_head', function (): string {
             if (!ContentShieldPlugin::isAttached()) {
                 return '';
             }
-            return '<link rel="stylesheet" href="/assets/plugins/content-shield/css/content-shield.css">' . "\n" .
-                   '<script defer src="/assets/plugins/content-shield/js/content-shield.js"></script>' . "\n";
+            return \App\Core\FileLoader::capture('plugin.content_shield.partials/head_assets');
         });
 
         $detector = $context->has(\App\Plugins\ContentShieldPlugin\Services\ProfanityDetector::class) ? $context->get(\App\Plugins\ContentShieldPlugin\Services\ProfanityDetector::class) : null;
@@ -172,20 +195,10 @@ final class ContentShieldPluginServiceProvider implements FeatureProviderInterfa
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = function_exists('supported_locales') ? supported_locales() : ['tr', 'en', 'de'];
-        foreach ($locales as $locale) {
-            $dir = Path::plugin('ContentShieldPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('content_shield', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'content_shield',
+            \App\Core\Path::plugin('ContentShieldPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array
@@ -205,6 +218,7 @@ final class ContentShieldPluginServiceProvider implements FeatureProviderInterfa
                     'admin/sandbox',
                     'cards/warning_card',
                     'cards/blurred_content',
+                    'partials/head_assets',
                 ]),
             ];
         }

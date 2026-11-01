@@ -46,8 +46,7 @@ final class XenForoStreamReader implements StreamReaderInterface
         $idCol = $this->resolvePrimaryKey();
         $lastId = isset($cursor['last_id']) ? (int)$cursor['last_id'] : 0;
 
-        $sql = "SELECT * FROM `{$table}` WHERE `{$idCol}` > ? ORDER BY `{$idCol}` ASC LIMIT " . (int)$limit;
-        $rows = $this->source->query($sql, [$lastId]);
+        $rows = $this->source->readKeysetBatch($table, $idCol, $lastId, $limit);
 
         $items = array_map([$this, 'normalizeRecord'], $rows);
 

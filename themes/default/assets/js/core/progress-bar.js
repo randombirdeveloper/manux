@@ -1,5 +1,7 @@
 import { resetNavigationInteractionState } from './interaction-state.js';
 
+const PAGE_NAVIGATION_TIMEOUT_MS = 15000;
+
 export const setupProgressBar = () => {
   if (typeof document === 'undefined') return;
   if (document.__spaProgressBarBound) return;
@@ -12,6 +14,7 @@ export const setupProgressBar = () => {
   let finishTimer = null;
   let errorTimer = null;
   let timeoutTimer = null;
+  let activeNavUrl = '';
   const navigationIdsByRequest = new WeakMap();
   const NAVIGATION_TIMEOUT_MS = 30000;
 
@@ -61,7 +64,7 @@ export const setupProgressBar = () => {
     if (mainEl) {
       mainEl.removeAttribute('aria-busy');
       mainEl.removeAttribute('inert');
-      mainEl.classList.remove('page-content-pending', 'page-content-swapping');
+      mainEl.classList.remove('page-content-pending', 'page-content-swapping', 'page-content-leaving');
     }
     const centerLoader = typeof document !== 'undefined' ? document.getElementById('spa-center-loader') : null;
     if (centerLoader) {
@@ -73,13 +76,12 @@ export const setupProgressBar = () => {
   const beginNavigationVisualState = () => {
     const body = typeof document !== 'undefined' ? document.body : null;
     if (body) {
-      body.classList.add('is-page-transitioning', 'is-page-assets-pending');
+      body.classList.add('is-page-transitioning');
     }
     const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
     if (mainEl) {
       mainEl.setAttribute('aria-busy', 'true');
       mainEl.classList.remove('page-content-swapping');
-      mainEl.classList.add('page-content-pending');
     }
     const centerLoader = getCenterLoader();
     if (centerLoader) {
@@ -134,34 +136,55 @@ export const setupProgressBar = () => {
     }
   };
 
+  const readRequestNavId = (detail) => detail?.__navigationId
+    ?? detail?.__progressNavId
+    ?? detail?.requestConfig?.__navigationId
+    ?? detail?.requestConfig?.__progressNavId
+    ?? (detail?.xhr && typeof detail.xhr === 'object' ? navigationIdsByRequest.get(detail.xhr) : undefined);
+
+  const readRequestUrl = (detail) => detail?.pathInfo?.requestPath
+    || detail?.requestConfig?.path
+    || detail?.xhr?.responseURL
+    || activeNavUrl;
+
+  const fallbackToFullPageLoad = (event) => {
+    const detail = event.detail;
+    const verb = String(detail?.verb || detail?.requestConfig?.verb || 'GET').toUpperCase();
+    const status = detail?.xhr?.status;
+    const isServerFailure = status >= 500 || event.type === 'htmx:timeout';
+    const targetUrl = readRequestUrl(detail);
+    if (verb !== 'GET' || !isServerFailure || !targetUrl || typeof window === 'undefined') {
+      return false;
+    }
+    window.location.href = targetUrl;
+    return true;
+  };
+
   const handleError = (event) => {
     const status = event.detail?.xhr?.status;
+    const requestNavId = readRequestNavId(event.detail);
+    if (requestNavId && requestNavId !== activeNavId) return;
+
     const transitionInProgress = document.body?.classList.contains('is-page-transitioning');
     const isActivePageNavigation = isPageNavigation(event.detail) || transitionInProgress;
     if (isActivePageNavigation) {
-      const requestNavId = event.detail?.__navigationId
-        ?? event.detail?.__progressNavId
-        ?? event.detail?.requestConfig?.__navigationId
-        ?? event.detail?.requestConfig?.__progressNavId
-        ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
-      if (!requestNavId || requestNavId === activeNavId || transitionInProgress) {
-        const bar = getBar();
-        resetNavigationInteractionState();
-        if (bar) {
-          const thisNavId = activeNavId;
-          clearAllTimers();
+      const bar = getBar();
+      resetNavigationInteractionState();
+      if (bar) {
+        const thisNavId = activeNavId;
+        clearAllTimers();
 
-          bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished');
-          bar.classList.add('is-error');
+        bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished');
+        bar.classList.add('is-error');
 
-          errorTimer = setTimeout(() => {
-            if (activeNavId === thisNavId) {
-              resetBar(bar);
-              activeNavId = 0;
-            }
-          }, 500);
-        }
+        errorTimer = setTimeout(() => {
+          if (activeNavId === thisNavId) {
+            resetBar(bar);
+            activeNavId = 0;
+          }
+        }, 500);
       }
+      if (fallbackToFullPageLoad(event)) return;
     }
 
     if (!status || status >= 500 || event.type === 'htmx:sendError' || event.type === 'htmx:timeout') {
@@ -251,9 +274,11 @@ export const setupProgressBar = () => {
     resetBar(bar);
 
     const existingNavId = event.detail?.__navigationId ?? event.detail?.__assetNavId;
-    const navId = existingNavId || (++currentNavId);
+    const sharedNavId = typeof window !== 'undefined' ? window.NavigationAssetManager?.getActiveNavigationId?.() : 0;
+    const navId = existingNavId || sharedNavId || (++currentNavId);
     currentNavId = Math.max(currentNavId, navId);
     activeNavId = navId;
+    activeNavUrl = event.detail?.pathInfo?.requestPath || event.detail?.requestConfig?.path || '';
     navStartTime = Date.now();
     if (event.detail) {
       event.detail.__navigationId = navId;
@@ -328,11 +353,16 @@ export const setupProgressBar = () => {
 
     if (!isPageNavigation(event.detail) || event.detail?.shouldSwap === false) return;
 
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
     if (mainEl) {
-      mainEl.classList.add('page-content-pending');
+      if (prefersReducedMotion) {
+        mainEl.classList.add('page-content-pending');
+      } else {
+        mainEl.classList.add('page-content-leaving');
+      }
     }
-    if (document.body) {
+    if (prefersReducedMotion && document.body) {
       document.body.classList.add('is-page-assets-pending');
     }
 
@@ -361,17 +391,22 @@ export const setupProgressBar = () => {
 
     const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
     if (mainEl) {
-      mainEl.classList.remove('page-content-swapping');
+      mainEl.classList.remove('page-content-swapping', 'page-content-leaving');
       mainEl.classList.add('page-content-pending');
     }
     if (document.body) {
       document.body.classList.add('is-page-assets-pending');
     }
+    const centerLoader = getCenterLoader();
+    if (centerLoader) {
+      centerLoader.classList.add('is-visible');
+      centerLoader.setAttribute('aria-hidden', 'false');
+    }
   });
 
   document.addEventListener('app:pageReady', (event) => {
     const eventNavId = event.detail?.navigationId ?? event.detail?.__progressNavId;
-    if (activeNavId && eventNavId !== activeNavId) {
+    if (activeNavId && eventNavId && eventNavId < activeNavId) {
       return;
     }
     const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
@@ -406,5 +441,8 @@ document.addEventListener('htmx:configRequest', (event) => {
   const token = document.querySelector('meta[name="csrf-token"]');
   if (token && event.detail && event.detail.headers) {
     event.detail.headers['X-CSRF-Token'] = token.content;
+  }
+  if (event.detail?.headers?.['HX-Boosted'] === 'true' && String(event.detail.verb).toUpperCase() === 'GET') {
+    event.detail.timeout = PAGE_NAVIGATION_TIMEOUT_MS;
   }
 });

@@ -6,10 +6,9 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
-use App\Domain\Repositories\SettingsRepositoryInterface as LegacySettingsRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 
-class EntityManagerSettingsRepository implements SettingsRepositoryInterface, LegacySettingsRepositoryInterface
+class EntityManagerSettingsRepository implements SettingsRepositoryInterface
 {
     private EntityStoreInterface $em;
 

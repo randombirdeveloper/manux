@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Installer\Services;
 
+use App\Database\PdoConnectionFactory;
+use App\Domain\Enums\DatabaseDriver;
 use PDO;
 use Throwable;
 
@@ -11,14 +13,14 @@ final class DatabaseTester
 {
     public function testConnection(array $config): array
     {
-        $driver = strtolower(trim((string)($config['driver'] ?? 'mariadb')));
+        $driver = DatabaseDriver::tryFromValue((string)($config['driver'] ?? DatabaseDriver::MARIADB->value)) ?? DatabaseDriver::MARIADB;
         $host = (string)($config['host'] ?? '127.0.0.1');
         $port = (int)($config['port'] ?? 3306);
         $database = trim((string)($config['database'] ?? ''));
         $username = trim((string)($config['username'] ?? ''));
         $password = (string)($config['password'] ?? '');
 
-        if ($driver === 'sqlite') {
+        if ($driver->isFallbackDriver()) {
             try {
                 if ($database === '') {
                     $database = \App\Core\Path::storage('database.sqlite');
@@ -36,18 +38,10 @@ final class DatabaseTester
                         $database = \App\Core\Path::base($database);
                     }
                 }
-                if ($database !== ':memory:') {
-                    $dbDir = dirname($database);
-                    if (!is_dir($dbDir)) {
-                        @mkdir($dbDir, 0775, true);
-                    }
-                }
-                $pdo = new PDO('sqlite:' . $database, null, null, [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                ]);
+                $pdo = PdoConnectionFactory::create($driver, ['database' => $database]);
                 $pdo->exec('CREATE TABLE IF NOT EXISTS __installer_test (id INTEGER PRIMARY KEY)');
                 $pdo->exec('DROP TABLE __installer_test');
-                return ['success' => true, 'version' => 'SQLite ' . $pdo->getAttribute(PDO::ATTR_SERVER_VERSION)];
+                return ['success' => true, 'version' => 'Fallback ' . $pdo->getAttribute(PDO::ATTR_SERVER_VERSION)];
             } catch (Throwable $e) {
                 return ['success' => false, 'error' => $e->getMessage()];
             }

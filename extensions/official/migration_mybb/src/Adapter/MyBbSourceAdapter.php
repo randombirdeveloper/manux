@@ -69,9 +69,9 @@ final class MyBbSourceAdapter implements MigrationSourceAdapterInterface
 
         if ($settingsTable !== null) {
             try {
-                $rows = $source->query("SELECT `value` FROM `{$settingsTable}` WHERE `name` = 'versioncode' LIMIT 1");
-                if (!empty($rows[0]['value'])) {
-                    $version = '1.8.' . $rows[0]['value'];
+                $val = $source->findColumnValue($settingsTable, 'name', 'versioncode', 'value');
+                if ($val !== null && $val !== '') {
+                    $version = '1.8.' . (string)$val;
                 }
             } catch (\Throwable) {
                 $version = '1.8.x';

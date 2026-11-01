@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Manux Forum Installationsassistent',
+    'title' => 'Manux Installationsassistent',
     'subtitle' => 'Datenbank konfigurieren, Administratorkonto erstellen und Forum vorbereiten.',
     'step_requirements' => 'Systemanforderungen',
     'step_database' => 'Datenbank-Konfiguration',
@@ -32,13 +32,13 @@ return [
     'btn_install_now' => 'Installation starten',
     'installing_schema' => 'Datenbanktabellen werden migriert...',
     'installing_seed' => 'Systemstandards und Administrator werden initialisiert...',
-    'installed_success' => 'Manux Forum wurde erfolgreich installiert!',
+    'installed_success' => 'Manux wurde erfolgreich installiert!',
     'installed_success_desc' => 'Ihr Forum ist nun vollständig eingerichtet und bereit für Mitglieder.',
     'cron_instruction' => 'Richten Sie den Hosting-Cron-Job auf Ihrem Server ein:',
     'btn_go_to_admin' => 'Zum Admin-Bereich',
     'btn_go_to_home' => 'Zum Forum',
     'btn_migrate_community' => 'Bestehendes Forum migrieren',
-    'already_installed' => 'Manux Forum ist bereits installiert.',
+    'already_installed' => 'Manux ist bereits installiert.',
     'db_name_placeholder' => 'z. B. forum_db',
     'ready_to_install' => 'Bereit zur Installation',
     'summary_database' => 'Datenbank',

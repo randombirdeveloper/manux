@@ -16,7 +16,7 @@ use Framework\Adapter\Source\LocalDirectoryExtensionSource;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 
 $baseDir = dirname(__DIR__);
-$fixtureDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-test-fixtures';
+$fixtureDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'manux-test-fixtures';
 if (!is_dir($fixtureDir)) {
     mkdir($fixtureDir, 0775, true);
 }

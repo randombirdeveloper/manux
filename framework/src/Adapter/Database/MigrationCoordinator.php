@@ -13,22 +13,7 @@ final class MigrationCoordinator
 
     public function ensureTableExists(PDO $pdo): void
     {
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $pdo->exec('CREATE TABLE IF NOT EXISTS ' . self::TABLE_NAME . ' (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                extension_id VARCHAR(100) NOT NULL,
-                migration_class VARCHAR(255) NOT NULL UNIQUE,
-                executed_at DATETIME NOT NULL
-            )');
-        } else {
-            $pdo->exec('CREATE TABLE IF NOT EXISTS ' . self::TABLE_NAME . ' (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                extension_id VARCHAR(100) NOT NULL,
-                migration_class VARCHAR(255) NOT NULL UNIQUE,
-                executed_at DATETIME NOT NULL
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-        }
+        $pdo->exec(PdoDriverDialect::compileCreateExtensionMigrationsTableSql($pdo, self::TABLE_NAME));
     }
 
     public function getExecutedMigrations(PDO $pdo): array

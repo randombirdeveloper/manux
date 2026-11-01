@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Core\Env;
+use App\Database\Config\DatabaseConfigResolver;
+use App\Database\Dialects\DialectFactory;
+use App\Database\Dialects\DialectInterface;
+use App\Domain\Enums\DatabaseDriver;
 use App\Exceptions\ConfigurationException;
-use App\Exceptions\DatabaseConnectionException;
 use PDO;
 use Throwable;
 
@@ -15,6 +18,7 @@ class Connection
     private static ?Connection $sharedInstance = null;
     private mixed $pdo = null;
     private mixed $readPdo = null;
+    private ?DialectInterface $dialect = null;
     private array $config;
     private array $statementCache = [];
     private int $statementCacheLimit = 50;
@@ -23,10 +27,12 @@ class Connection
     {
         self::$sharedInstance = $instance;
     }
+
     public static function getSharedInstance(): ?Connection
     {
         return self::$sharedInstance;
     }
+
     public function getConfig(): array
     {
         return $this->config;
@@ -40,7 +46,10 @@ class Connection
 
         if ($config instanceof PDO || $config instanceof MemoryPdo) {
             $this->pdo = $config;
-            $this->config = ['driver' => 'memory'];
+            $driver = $config instanceof PDO
+                ? DatabaseDriver::fromPdo($config)->value
+                : DatabaseDriver::MEMORY->value;
+            $this->config = ['driver' => $driver];
         } else {
             if (empty($config)) {
                 if (self::$sharedInstance !== null && self::$sharedInstance !== $this) {
@@ -49,9 +58,9 @@ class Connection
                     $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? 50);
                     return;
                 }
-                $resolved = \App\Database\Config\DatabaseConfigResolver::resolve();
-                $defaultDriver = (string)($resolved['default'] ?? 'mariadb');
-                $this->config = $resolved['connections'][$defaultDriver] ?? ($resolved['connections']['mariadb'] ?? ['driver' => $defaultDriver]);
+                $resolved = DatabaseConfigResolver::resolve();
+                $defaultDriver = (string)($resolved['default'] ?? DatabaseDriver::MARIADB->value);
+                $this->config = $resolved['connections'][$defaultDriver] ?? ($resolved['connections'][DatabaseDriver::MARIADB->value] ?? ['driver' => $defaultDriver]);
             } else {
                 $this->config = $config;
             }
@@ -61,7 +70,32 @@ class Connection
 
     public function getDriver(): string
     {
-        return (string)($this->config['driver'] ?? Env::string('DB_CONNECTION', 'mariadb'));
+        return (string)($this->config['driver'] ?? Env::string('DB_CONNECTION', DatabaseDriver::MARIADB->value));
+    }
+
+    public function getDriverEnum(): DatabaseDriver
+    {
+        $configured = DatabaseDriver::tryFromValue($this->getDriver());
+        if ($configured !== null && $configured->isFallbackDriver()) {
+            return $configured;
+        }
+
+        if ($this->pdo instanceof PDO) {
+            return DatabaseDriver::fromPdo($this->pdo);
+        }
+
+        return $configured ?? DatabaseDriver::MARIADB;
+    }
+
+    public function getDialect(): DialectInterface
+    {
+        if ($this->dialect === null) {
+            $this->dialect = $this->pdo !== null
+                ? DialectFactory::fromPdo($this->pdo)
+                : DialectFactory::create($this->getDriverEnum());
+        }
+
+        return $this->dialect;
     }
 
     public function getPdoDriver(): string
@@ -70,20 +104,22 @@ class Connection
         if ($pdo instanceof PDO) {
             return (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         }
-        return 'memory';
+        return DatabaseDriver::MEMORY->value;
     }
 
     public function isMariaDb(): bool
     {
-        return in_array(strtolower($this->getDriver()), ['mariadb', 'mysql'], true) || $this->getPdoDriver() === 'mysql';
+        return !$this->getDialect()->isFallbackDriver();
     }
+
     public function isMySql(): bool
     {
         return $this->isMariaDb();
     }
+
     public function isSqlite(): bool
     {
-        return in_array(strtolower($this->getDriver()), ['sqlite', 'memory'], true) || $this->getPdoDriver() === 'sqlite';
+        return $this->getDialect()->isFallbackDriver();
     }
 
     public function ping(): bool
@@ -156,6 +192,7 @@ class Connection
     {
         if ($this->pdo === null) {
             $this->pdo = PdoConnectionFactory::create($this->getDriver(), $this->config);
+            $this->dialect = DialectFactory::fromPdo($this->pdo);
         }
 
         if ($this->pdo instanceof PDO && QueryProfiler::getInstance()->isEnabled()) {

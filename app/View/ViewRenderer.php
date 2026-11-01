@@ -7,25 +7,32 @@ namespace App\View;
 final class ViewRenderer
 {
     private static array $pathCache = [];
+    private static array $existsCache = [];
+    private static ?TemplateEngine $fallbackEngine = null;
 
     public static function resolve(string $filePath): string
     {
-        $cached = self::$pathCache[$filePath] ?? null;
-        if ($cached !== null && file_exists($cached)) {
-            return $cached;
+        if (isset(self::$pathCache[$filePath])) {
+            return self::$pathCache[$filePath];
         }
-        return self::$pathCache[$filePath] = \App\Core\FileLoader::path($filePath);
+        $resolved = \App\Core\FileLoader::path($filePath);
+        if (self::fileExists($resolved)) {
+            self::$pathCache[$filePath] = $resolved;
+        }
+        return $resolved;
     }
 
     public static function clearCache(): void
     {
         self::$pathCache = [];
+        self::$existsCache = [];
+        self::$fallbackEngine = null;
     }
 
     public static function capture(string $filePath, array $data = []): string
     {
         [$resolvedPath, $templateId, $engine] = self::resolveThemeAware($filePath, $data);
-        if (!file_exists($resolvedPath)) {
+        if (!self::fileExists($resolvedPath)) {
             return '';
         }
 
@@ -39,7 +46,7 @@ final class ViewRenderer
 
         try {
             if (str_ends_with($resolvedPath, '.twig')) {
-                $activeEngine = $engine ?? new TemplateEngine();
+                $activeEngine = $engine ?? (self::$fallbackEngine ??= new TemplateEngine());
                 if ($templateId !== null) {
                     return $activeEngine->render($templateId, $data, null);
                 }
@@ -52,12 +59,7 @@ final class ViewRenderer
                 return TemplateEngine::filterInactivePlugins($html);
             }
 
-            ob_start();
-            (static function (string $__path, array $__data): void {
-                extract($__data, EXTR_SKIP);
-                require $__path;
-            })($resolvedPath, $data);
-            return TemplateEngine::filterInactivePlugins((string)ob_get_clean());
+            throw new \InvalidArgumentException(__('theme.v5.pure_twig_required'));
         } finally {
             if ($pushed) {
                 LayoutContext::pop();
@@ -100,7 +102,7 @@ final class ViewRenderer
         $templateId = preg_replace('/\.(php|twig)$/', '', $relative) ?? $relative;
 
         $themeResolved = $themeManager->resolveTemplate($templateId);
-        if (is_file($themeResolved) && $themeResolved !== $resolvedPath) {
+        if (self::fileExists($themeResolved) && $themeResolved !== $resolvedPath) {
             $activeEngine = ($engine !== null && $engine->getThemeManager()->getActiveTheme() === $themeManager->getActiveTheme())
                 ? $engine
                 : new TemplateEngine($themeManager);
@@ -108,5 +110,16 @@ final class ViewRenderer
         }
 
         return [$resolvedPath, null, $engine];
+    }
+
+    private static function fileExists(string $path): bool
+    {
+        if (isset(self::$existsCache[$path])) {
+            return true;
+        }
+        if (is_file($path)) {
+            return self::$existsCache[$path] = true;
+        }
+        return false;
     }
 }

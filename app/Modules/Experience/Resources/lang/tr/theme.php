@@ -26,6 +26,7 @@ return [
         'preview_expired' => 'Tema önizleme anahtarı geçersiz veya süresi dolmuş.',
         'preview_invalid' => 'Önizleme teması, tema API v5 sözleşmesini karşılamıyor.',
         'provider_forbidden' => 'Temalar PHP servis sağlayıcısı kaydedemez.',
+        'pure_twig_required' => 'Tüm görünüm şablonları Twig (.twig) motorunu kullanmalıdır; PHP görünüm dosyaları kesinlikle yasaktır.',
         'routes_forbidden' => 'Temalar rota kaydedemez.',
         'scaffold_encode_failed' => 'Tema manifesti kodlanamadı.',
         'scaffold_exists' => ':path konumunda zaten bir tema var.',

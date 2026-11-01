@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Contracts\ReportRepositoryInterface as ContractReportRepositoryInterface;
 use App\Domain\Entities\Report;
-use App\Domain\Repositories\ReportRepositoryInterface as LegacyReportRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 
-final class EntityReportRepository implements ReportRepositoryInterface, LegacyReportRepositoryInterface, ContractReportRepositoryInterface
+final class EntityReportRepository implements ReportRepositoryInterface
 {
     public function __construct(private EntityStoreInterface $store)
     {

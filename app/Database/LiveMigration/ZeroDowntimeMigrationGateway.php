@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database\LiveMigration;
 
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
 use App\Database\MemoryPdo;
 use PDO;
 use Throwable;
@@ -228,10 +229,6 @@ final class ZeroDowntimeMigrationGateway
 
     private function quoteIdentifier(PDO|MemoryPdo $pdo, string $identifier): string
     {
-        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'memory';
-        if ($driver === 'sqlite' || $driver === 'memory') {
-            return '"' . str_replace('"', '""', $identifier) . '"';
-        }
-        return '`' . str_replace('`', '``', $identifier) . '`';
+        return DialectFactory::fromPdo($pdo)->escapeIdentifier($identifier);
     }
 }

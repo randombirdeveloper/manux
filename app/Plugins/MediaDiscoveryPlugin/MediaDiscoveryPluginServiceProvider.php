@@ -37,15 +37,10 @@ final class MediaDiscoveryPluginServiceProvider implements FeatureProviderInterf
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('MediaDiscoveryPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('media_discovery', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'media_discovery',
+            \App\Core\Path::plugin('MediaDiscoveryPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

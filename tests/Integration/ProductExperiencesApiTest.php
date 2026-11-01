@@ -33,6 +33,28 @@ final class ProductExperiencesApiTest extends TestCase
 
     public function testContinueHubReturnsPersonalizedSections(): void
     {
+        $now = date('Y-m-d H:i:s');
+        $this->em->query('thread_drafts')->insert([
+            'user_id' => 42,
+            'tenant_id' => 'default',
+            'category_id' => 1,
+            'title' => 'My Default Draft',
+            'content' => 'Draft body',
+            'draft_type' => 'thread',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->em->query('thread_drafts')->insert([
+            'user_id' => 42,
+            'tenant_id' => 'other-tenant',
+            'category_id' => 2,
+            'title' => 'Other Tenant Draft',
+            'content' => 'Other body',
+            'draft_type' => 'thread',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
         $service = new ContinueHubQueryService($this->em);
         $controller = new ContinueHubApiController($service);
 
@@ -49,6 +71,8 @@ final class ProductExperiencesApiTest extends TestCase
         self::assertArrayHasKey('followed_updates', $body['data']);
         self::assertArrayHasKey('active_drafts', $body['data']);
         self::assertArrayHasKey('unanswered_topics', $body['data']);
+        self::assertCount(1, $body['data']['active_drafts']);
+        self::assertSame('My Default Draft', $body['data']['active_drafts'][0]['title']);
     }
 
     public function testOnboardingLifecycle(): void

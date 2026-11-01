@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\UserBlockPlugin\Controllers;
 
 use App\Domain\Entities\Role;
-use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;

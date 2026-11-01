@@ -6,8 +6,8 @@ namespace Tests\Integration\Experience;
 
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface;
 use App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository;

@@ -50,15 +50,10 @@ final class VersusPluginServiceProvider implements FeatureProviderInterface, Mig
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('VersusPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('versus', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'versus',
+            \App\Core\Path::plugin('VersusPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

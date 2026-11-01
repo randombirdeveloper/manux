@@ -9,7 +9,7 @@ use App\Cqrs\Commands\Notification\MarkAllNotificationsReadHandler;
 use App\Cqrs\Commands\Notification\MarkNotificationReadCommand;
 use App\Cqrs\Commands\Notification\MarkNotificationReadHandler;
 use App\Domain\Entities\NotificationEntity;
-use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use PHPUnit\Framework\TestCase;

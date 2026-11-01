@@ -17,11 +17,14 @@ final class UniversalCatalog implements UniversalCatalogInterface
 
     private bool $loaded = false;
 
+    private bool $hasExtensionSources = false;
+
+    private bool $featuresLoaded = false;
+
     public static function getDefaultInstance(): self
     {
         if (self::$defaultInstance === null) {
             self::$defaultInstance = new self();
-            self::$defaultInstance->ensureLoaded();
         }
 
         return self::$defaultInstance;
@@ -32,6 +35,11 @@ final class UniversalCatalog implements UniversalCatalogInterface
         self::$defaultInstance = $instance;
     }
 
+    public function markExtensionInitialized(): void
+    {
+        $this->hasExtensionSources = true;
+    }
+
     public function ensureLoaded(): void
     {
         if ($this->loaded) {
@@ -40,13 +48,16 @@ final class UniversalCatalog implements UniversalCatalogInterface
 
         $this->loaded = true;
         $this->loadFromFiles();
-        $this->loadFromFeatures();
     }
 
     public function registerSource(UniversalSource $source): void
     {
+        $this->ensureLoaded();
         $group = $source->getGroup();
         $featureId = $source->getFeatureId();
+        if ($featureId !== 'core') {
+            $this->hasExtensionSources = true;
+        }
         $data = $source->getData();
 
         if (!isset($this->catalogs[$group])) {
@@ -59,13 +70,22 @@ final class UniversalCatalog implements UniversalCatalogInterface
     public function has(string $key): bool
     {
         $this->ensureLoaded();
-        return $this->resolvePath($key) !== null;
+        $val = $this->resolvePath($key);
+        if ($val === null && !$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+            $val = $this->resolvePath($key);
+        }
+        return $val !== null;
     }
 
     public function get(string $key, array $replace = []): mixed
     {
         $this->ensureLoaded();
         $value = $this->resolvePath($key);
+        if ($value === null && !$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+            $value = $this->resolvePath($key);
+        }
 
         if ($value === null) {
             return null;
@@ -81,18 +101,27 @@ final class UniversalCatalog implements UniversalCatalogInterface
     public function getGroup(string $group): array
     {
         $this->ensureLoaded();
+        if (!isset($this->catalogs[$group]) && !$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return $this->catalogs[$group] ?? [];
     }
 
     public function hasGroup(string $group): bool
     {
         $this->ensureLoaded();
+        if (!isset($this->catalogs[$group]) && !$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return isset($this->catalogs[$group]);
     }
 
     public function all(): array
     {
         $this->ensureLoaded();
+        if (!$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return $this->catalogs;
     }
 
@@ -101,6 +130,8 @@ final class UniversalCatalog implements UniversalCatalogInterface
         $this->catalogs = [];
         $this->provenance = [];
         $this->loaded = false;
+        $this->hasExtensionSources = false;
+        $this->featuresLoaded = false;
     }
 
     public function unregisterFeature(string $featureId): void
@@ -221,29 +252,36 @@ final class UniversalCatalog implements UniversalCatalogInterface
         if (!is_dir($universalDir)) {
             return;
         }
-
-        $files = glob($universalDir . '/*.php') ?: [];
-        foreach ($files as $file) {
-            $group = pathinfo($file, PATHINFO_FILENAME);
-            $this->registerSource(new UniversalSource('core', $group, [], $file));
+        $mtime = (int)@filemtime($universalDir);
+        $cacheFile = \App\Core\Path::storage('framework/cache/universal-catalog.cache.php');
+        if ($mtime > 0 && is_file($cacheFile)) {
+            $cached = \App\Core\FileLoader::load($cacheFile);
+            if (is_array($cached) && ($cached['mtime'] ?? 0) === $mtime && is_array($cached['catalogs'] ?? null) && is_array($cached['provenance'] ?? null)) {
+                $this->catalogs = $cached['catalogs'];
+                $this->provenance = $cached['provenance'];
+                return;
+            }
         }
-
-        $jsonFiles = glob($universalDir . '/*.json') ?: [];
-        foreach ($jsonFiles as $file) {
-            $group = pathinfo($file, PATHINFO_FILENAME);
+        foreach (glob($universalDir . '/*.php') ?: [] as $file) {
+            $this->registerSource(new UniversalSource('core', pathinfo($file, PATHINFO_FILENAME), [], $file));
+        }
+        foreach (glob($universalDir . '/*.json') ?: [] as $file) {
             $decoded = json_decode((string)file_get_contents($file), true);
             if (is_array($decoded)) {
-                $this->registerSource(new UniversalSource('core', $group, $decoded, $file));
+                $this->registerSource(new UniversalSource('core', pathinfo($file, PATHINFO_FILENAME), $decoded, $file));
             }
+        }
+        if ($mtime > 0 && (is_dir(dirname($cacheFile)) || @mkdir(dirname($cacheFile), 0775, true))) {
+            $payload = ['mtime' => $mtime, 'catalogs' => $this->catalogs, 'provenance' => $this->provenance];
+            @file_put_contents($cacheFile, "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($payload, true) . ";\n", LOCK_EX);
         }
     }
 
     private function loadFromFeatures(): void
     {
+        $this->featuresLoaded = true;
         $registry = FeatureRegistry::getDefaultInstance();
-        $manifests = $registry->getManifests();
-
-        foreach ($manifests as $manifest) {
+        foreach ($registry->getManifests() as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
             if ($provider instanceof UniversalContributorInterface || method_exists($provider, 'universal')) {
                 foreach ($provider->universal() as $source) {

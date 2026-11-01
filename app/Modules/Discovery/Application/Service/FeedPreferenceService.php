@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
-use App\Database\Query\QueryBuilder;
-use Throwable;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Database\Query\Expression;
 
 class FeedPreferenceService
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function getPreferences(string $tenantId, int $userId): array
@@ -91,7 +87,7 @@ class FeedPreferenceService
         $nextRev = $current['revision'] + 1;
         $now = date('Y-m-d H:i:s');
 
-        $this->em->getConnection()->transactional(function () use ($tenantId, $userId, $ratio, $learn, $nextRev, $now, $data): void {
+        $this->em->transactional(function () use ($tenantId, $userId, $ratio, $learn, $nextRev, $now, $data): void {
             $this->em->query('feed_preferences')->where('tenant_id', $tenantId)->where('user_id', $userId)->update([
                 'discovery_ratio' => $ratio, 'learn_from_behavior' => $learn, 'revision' => $nextRev, 'updated_at' => $now,
             ]);
@@ -155,13 +151,7 @@ class FeedPreferenceService
         }
 
         $pref = $this->getPreferences($tenantId, $userId);
-        $conn = $this->em->getConnection();
-        $ownsTransaction = !$conn->inTransaction();
-        if ($ownsTransaction) {
-            $conn->beginTransaction();
-        }
-
-        try {
+        $this->em->transactional(function () use ($tenantId, $userId, $targetType, $targetId, $action, $now, $pref): void {
             $alreadyExists = $this->em->query('feed_preference_targets')
                 ->where('tenant_id', $tenantId)
                 ->where('user_id', $userId)
@@ -171,10 +161,7 @@ class FeedPreferenceService
                 ->count();
 
             if ($alreadyExists > 0) {
-                if ($ownsTransaction) {
-                    $conn->commit();
-                }
-                return true;
+                return;
             }
 
             $this->em->query('feed_preference_targets')->insert([
@@ -198,19 +185,10 @@ class FeedPreferenceService
                 ->where('tenant_id', $tenantId)
                 ->where('user_id', $userId)
                 ->update([
-                    'revision' => QueryBuilder::raw('revision + 1'),
+                    'revision' => new Expression('revision + 1'),
                     'updated_at' => $now,
                 ]);
-
-            if ($ownsTransaction) {
-                $conn->commit();
-            }
-        } catch (Throwable $e) {
-            if ($ownsTransaction && $conn->inTransaction()) {
-                $conn->rollBack();
-            }
-            throw $e;
-        }
+        });
 
         return true;
     }
@@ -272,7 +250,7 @@ class FeedPreferenceService
             ->where('tenant_id', $tenantId)
             ->where('user_id', $userId)
             ->update([
-                'revision' => QueryBuilder::raw('revision + 1'),
+                'revision' => new Expression('revision + 1'),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
     }

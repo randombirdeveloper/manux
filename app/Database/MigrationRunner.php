@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Database\Dialects\DialectFactory;
 use PDO;
 
 class MigrationRunner
 {
+    private static array $migrationCache = [];
     private Connection $connection;
     private string $migrationsDir;
 
@@ -42,14 +44,14 @@ class MigrationRunner
                     continue;
                 }
 
-                $migration = \App\Core\ConfigLoader::loadFile($file);
+                $migration = self::$migrationCache[$file] ??= \App\Core\ConfigLoader::loadFile($file);
                 if (!$migration instanceof Migration) {
                     continue;
                 }
 
                 $migration->up($migrationDatabase);
 
-                $stmt = $pdo->prepare("INSERT INTO migrations (migration, batch, executed_at) VALUES (:migration, :batch, :executed_at)");
+                $stmt = $pdo->prepare('INSERT INTO migrations (migration, batch, executed_at) VALUES (:migration, :batch, :executed_at)');
                 if ($stmt !== false) {
                     $stmt->execute([
                         'migration' => $name,
@@ -66,8 +68,7 @@ class MigrationRunner
                     (new \App\Security\PermissionSynchronizer())->sync($this->connection);
                 }
             } catch (\Throwable $e) {
-                $err = $e->getMessage();
-                error_log($err);
+                error_log($e->getMessage());
             }
 
             return $ran;
@@ -97,7 +98,7 @@ class MigrationRunner
                 return [];
             }
 
-            $stmt = $pdo->prepare("SELECT migration FROM migrations WHERE batch = :batch ORDER BY id DESC");
+            $stmt = $pdo->prepare('SELECT migration FROM migrations WHERE batch = :batch ORDER BY id DESC');
             if ($stmt !== false) {
                 $stmt->execute(['batch' => $lastBatch]);
                 $migrations = (array)$stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -117,7 +118,7 @@ class MigrationRunner
                     }
                 }
 
-                $delStmt = $pdo->prepare("DELETE FROM migrations WHERE migration = :migration");
+                $delStmt = $pdo->prepare('DELETE FROM migrations WHERE migration = :migration');
                 if ($delStmt !== false) {
                     $delStmt->execute(['migration' => $migrationName]);
                 }
@@ -133,30 +134,12 @@ class MigrationRunner
 
     private function ensureMigrationsTable(PDO|MemoryPdo $pdo): void
     {
-        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-
-        if ($driver === 'sqlite') {
-            $sql = "CREATE TABLE IF NOT EXISTS migrations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                migration VARCHAR(255) NOT NULL,
-                batch INT NOT NULL,
-                executed_at VARCHAR(19) NOT NULL
-            )";
-        } else {
-            $sql = "CREATE TABLE IF NOT EXISTS migrations (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                migration VARCHAR(255) NOT NULL,
-                batch INT NOT NULL,
-                executed_at VARCHAR(19) NOT NULL
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-        }
-
-        $pdo->exec($sql);
+        $pdo->exec(DialectFactory::fromPdo($pdo)->compileCreateMigrationsTableSql());
     }
 
     private function getExecutedMigrations(PDO|MemoryPdo $pdo): array
     {
-        $stmt = $pdo->query("SELECT migration FROM migrations");
+        $stmt = $pdo->query('SELECT migration FROM migrations');
         if (!$stmt) {
             return [];
         }
@@ -179,7 +162,7 @@ class MigrationRunner
 
     private function getLastBatchNumber(PDO|MemoryPdo $pdo): int
     {
-        $stmt = $pdo->query("SELECT MAX(batch) FROM migrations");
+        $stmt = $pdo->query('SELECT MAX(batch) FROM migrations');
         return $stmt ? (int)$stmt->fetchColumn() : 0;
     }
 

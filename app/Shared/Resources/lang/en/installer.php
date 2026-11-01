@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Manux Forum Installation Wizard',
+    'title' => 'Manux Installation Wizard',
     'subtitle' => 'Configure database, create administrator account, and prepare your forum for launch.',
     'step_requirements' => 'System Requirements',
     'step_database' => 'Database Configuration',
@@ -32,13 +32,13 @@ return [
     'btn_install_now' => 'Start Installation',
     'installing_schema' => 'Migrating database tables...',
     'installing_seed' => 'Bootstrapping system defaults and administrator...',
-    'installed_success' => 'Manux Forum has been successfully installed!',
+    'installed_success' => 'Manux has been successfully installed!',
     'installed_success_desc' => 'Your forum is now completely set up and ready for members.',
     'cron_instruction' => 'Configure the hosting cron job on your cPanel or server:',
     'btn_go_to_admin' => 'Go to Admin Panel',
     'btn_go_to_home' => 'Visit Forum',
     'btn_migrate_community' => 'Migrate Existing Forum',
-    'already_installed' => 'Manux Forum is already installed.',
+    'already_installed' => 'Manux is already installed.',
     'db_name_placeholder' => 'e.g. forum_db',
     'ready_to_install' => 'Ready to Install',
     'summary_database' => 'Database',

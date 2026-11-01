@@ -131,7 +131,11 @@ class DriversAndInfrastructureExhaustiveTest extends TestCase
 
         if (function_exists('imagecreatetruecolor')) {
             $img = imagecreatetruecolor(100, 100);
-            imagejpeg($img, $tempImg);
+            if (function_exists('imagejpeg')) {
+                imagejpeg($img, $tempImg);
+            } else {
+                imagepng($img, $tempImg);
+            }
             imagedestroy($img);
 
             $this->assertTrue($processor->resize($tempImg, 50, 50));

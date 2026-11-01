@@ -13,9 +13,29 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
+final class SocialMediaPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'social',
+                routeName: 'admin.social',
+                labelKey: 'admin.nav.social',
+                iconClass: 'fa-share-nodes',
+                group: AdminNavGroup::COMMUNICATION,
+                order: 5,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'social_media',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('social_media', FeatureType::PLUGIN, self::class, 100);
@@ -38,6 +58,9 @@ final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
         if (class_exists(SocialMediaPlugin::class)) {
             SocialMediaPlugin::bootPlugin();
         }
@@ -97,20 +120,10 @@ final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SocialMediaPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('social_media', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'social_media',
+            \App\Core\Path::plugin('SocialMediaPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

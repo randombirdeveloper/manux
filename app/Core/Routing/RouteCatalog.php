@@ -26,6 +26,10 @@ final class RouteCatalog
 
     private bool $loaded = false;
 
+    private bool $hasExtensionSources = false;
+
+    private bool $featuresLoaded = false;
+
     public function __construct(?LocalizedPathResolver $pathResolver = null)
     {
         $this->pathResolver = $pathResolver ?? new LocalizedPathResolver();
@@ -35,7 +39,6 @@ final class RouteCatalog
     {
         if (self::$defaultInstance === null) {
             self::$defaultInstance = new self();
-            self::$defaultInstance->ensureLoaded();
         }
 
         return self::$defaultInstance;
@@ -46,6 +49,25 @@ final class RouteCatalog
         self::$defaultInstance = $instance;
     }
 
+    public static function fromRegistry(array $registry = []): self
+    {
+        if ($registry === []) {
+            return self::getDefaultInstance();
+        }
+
+        $catalog = new self();
+        $catalog->loaded = true;
+        $catalog->featuresLoaded = true;
+        foreach ($registry as $name => $routeData) {
+            if (is_array($routeData)) {
+                $routeData['name'] ??= (string)$name;
+                $catalog->register(RouteDefinition::fromArray($routeData));
+            }
+        }
+
+        return $catalog;
+    }
+
     public function ensureLoaded(): void
     {
         if ($this->loaded) {
@@ -53,6 +75,9 @@ final class RouteCatalog
         }
 
         $this->loaded = true;
+        if ($this->hasExtensionSources && isset($this->routes['forum.index'])) {
+            return;
+        }
 
         $cachePath = self::getCachePath();
         if (file_exists($cachePath)) {
@@ -63,6 +88,7 @@ final class RouteCatalog
                         $this->routes[$name] = RouteDefinition::fromArray($routeData);
                     }
                 }
+                $this->featuresLoaded = true;
                 return;
             }
         }
@@ -115,6 +141,22 @@ final class RouteCatalog
         $this->routes[$name] = $route;
     }
 
+    public function registerExtensionRoute(RouteDefinition $route): void
+    {
+        $this->hasExtensionSources = true;
+        $name = $route->getName();
+        if ($name !== '') {
+            $this->routes[$name] = $route;
+        }
+    }
+
+    public function unregisterExtensionRoute(string $name): void
+    {
+        if ($name !== '') {
+            unset($this->routes[$name]);
+        }
+    }
+
     public function registerAlias(string $alias, string $targetRouteName): void
     {
         $this->aliases[$alias] = $targetRouteName;
@@ -125,29 +167,43 @@ final class RouteCatalog
         return $this->aliases[$name] ?? $name;
     }
 
-    public function has(string $name): bool
+    public function markExtensionManaged(): void
+    {
+        $this->hasExtensionSources = true;
+    }
+
+    private function ensureAllLoaded(): void
     {
         $this->ensureLoaded();
-        $target = $this->resolveAlias($name);
-        return isset($this->routes[$target]);
+        if (!$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
+    }
+
+    public function has(string $name): bool
+    {
+        return $this->get($name) !== null;
     }
 
     public function get(string $name): ?RouteDefinition
     {
         $this->ensureLoaded();
         $target = $this->resolveAlias($name);
+        if (!isset($this->routes[$target]) && !$this->hasExtensionSources && !$this->featuresLoaded) {
+            $this->loadFromFeatures();
+        }
         return $this->routes[$target] ?? null;
     }
 
     public function all(): array
     {
-        $this->ensureLoaded();
+        $this->ensureAllLoaded();
         return $this->routes;
     }
 
     public function forScope(RouteScope $scope): array
     {
-        $this->ensureLoaded();
+        $this->ensureAllLoaded();
         return array_filter($this->routes, static fn (RouteDefinition $r): bool => $r->getScope() === $scope);
     }
 
@@ -157,19 +213,15 @@ final class RouteCatalog
         if ($container !== null && $container->has(FeatureAvailabilityInterface::class)) {
             return $container->get(FeatureAvailabilityInterface::class)->isFeatureActive($plugin);
         }
-
         return true;
     }
 
     public function getActiveRoutes(): array
     {
-        $this->ensureLoaded();
+        $this->ensureAllLoaded();
         return array_filter($this->routes, function (RouteDefinition $route): bool {
             $plugin = $route->getPlugin();
-            if ($plugin !== null && $plugin !== '') {
-                return $this->isPluginActive($plugin);
-            }
-            return true;
+            return ($plugin === null || $plugin === '') || $this->isPluginActive($plugin);
         });
     }
 
@@ -180,7 +232,6 @@ final class RouteCatalog
             $msg = function_exists('__') ? __('errors.route_not_found', ['name' => $name]) : "Route '{$name}' not found.";
             throw new \InvalidArgumentException($msg);
         }
-
         return $this->pathResolver->resolveUrl($route, $params, $locale);
     }
 
@@ -196,12 +247,11 @@ final class RouteCatalog
 
     public function toArray(): array
     {
-        $this->ensureLoaded();
+        $this->ensureAllLoaded();
         $arr = [];
         foreach ($this->routes as $name => $def) {
             $arr[$name] = $def->toArray();
         }
-
         return $arr;
     }
 
@@ -216,22 +266,26 @@ final class RouteCatalog
             'login.path' => 'login',
         ];
         $this->loaded = false;
+        $this->hasExtensionSources = false;
+        $this->featuresLoaded = false;
         $this->pathResolver = new LocalizedPathResolver();
     }
 
-    private function loadFromFeatures(): void
+    public function loadFromFeatures(string $onlyExtension = ''): void
     {
+        if ($onlyExtension === '') {
+            $this->featuresLoaded = true;
+        }
         $registry = FeatureRegistry::getDefaultInstance();
-        $manifests = $registry->getManifests();
+        $ids = $onlyExtension !== '' ? ($registry->hasManifest($onlyExtension) ? [$onlyExtension] : []) : array_map(static fn ($m) => $m->getId(), $registry->getManifests());
 
-        foreach ($manifests as $manifest) {
-            $provider = $registry->getProvider($manifest->getId());
+        foreach ($ids as $id) {
+            $provider = $registry->getProvider($id);
             if ($provider instanceof \Framework\Contracts\Extension\RouteContributorInterface || method_exists($provider, 'routes')) {
                 foreach ($provider->routes() as $route) {
-                    if ($route instanceof RouteDefinition) {
-                        $this->register($route);
-                    } elseif (is_array($route)) {
-                        $this->register(RouteDefinition::fromArray($route));
+                    $def = $route instanceof RouteDefinition ? $route : (is_array($route) ? RouteDefinition::fromArray($route) : null);
+                    if ($def !== null && !isset($this->routes[$def->getName()])) {
+                        $this->register($def);
                     }
                 }
             }

@@ -26,10 +26,24 @@ final class ContainerCacheManager
             }
         }
 
+        $serializableSingletons = [];
+        foreach ($singletons as $abstract => $val) {
+            if (isset($serializableBindings[$abstract])) {
+                $serializableSingletons[$abstract] = true;
+            }
+        }
+
+        $serializableScoped = [];
+        foreach ($scoped as $abstract => $val) {
+            if (isset($serializableBindings[$abstract])) {
+                $serializableScoped[$abstract] = true;
+            }
+        }
+
         $data = [
             'bindings' => $serializableBindings,
-            'singletons' => $singletons,
-            'scoped' => $scoped,
+            'singletons' => $serializableSingletons,
+            'scoped' => $serializableScoped,
         ];
 
         $content = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($data, true) . ";\n";

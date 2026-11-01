@@ -55,20 +55,10 @@ final class SecurityEnhancementsPluginServiceProvider implements FeatureProvider
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('SecurityEnhancementsPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('security_enhancements', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'security_enhancements',
+            \App\Core\Path::plugin('SecurityEnhancementsPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

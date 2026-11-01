@@ -37,7 +37,7 @@ final readonly class HeadViewModel
         ?ThemeResolutionService $themeResolver = null
     ) {
         $this->locale = $locale ?? (string)($_SESSION['locale'] ?? ($_GET['lang'] ?? 'tr'));
-        $this->siteTitle = (string)Config::get('app.name', 'Manux Forum');
+        $this->siteTitle = (string)Config::get('app.name', 'Manux');
         $rawTitle = trim(localized_value((string)$title, $this->locale));
         $this->pageTitle = ($rawTitle !== '' && $rawTitle !== $this->siteTitle) ? $rawTitle : '';
         $this->fullTitle = $this->pageTitle !== '' ? "{$this->pageTitle} - {$this->siteTitle}" : $this->siteTitle;

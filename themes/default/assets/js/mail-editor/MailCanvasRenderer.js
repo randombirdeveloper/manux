@@ -38,7 +38,7 @@ export class MailCanvasRenderer {
                         <div style="font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${previewSummary}</div>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 4px;" onclick="event.stopPropagation();">
+                <div class="mail-canvas-block__actions" style="display: flex; align-items: center; gap: 4px;">
                     <button type="button" class="btn-block-up" style="background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; padding: 4px;" ${index === 0 ? 'disabled style="opacity:0.3;"' : ''} title="${this.state.config.translations.moveUp}">
                         <i class="fa-solid fa-chevron-up"></i>
                     </button>
@@ -59,6 +59,7 @@ export class MailCanvasRenderer {
                 this.onSelectBlock(index);
             });
 
+            blockCard.querySelector('.mail-canvas-block__actions')?.addEventListener('click', (e) => e.stopPropagation());
             blockCard.querySelector('.btn-block-up').addEventListener('click', () => this.onAction('move', index, index - 1));
             blockCard.querySelector('.btn-block-down').addEventListener('click', () => this.onAction('move', index, index + 1));
             blockCard.querySelector('.btn-block-dup').addEventListener('click', () => this.onAction('duplicate', index));

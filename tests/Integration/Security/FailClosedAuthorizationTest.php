@@ -6,7 +6,7 @@ namespace Tests\Integration\Security;
 
 use App\Core\Container;
 use App\Domain\Repositories\ModerationActionRepositoryInterface;
-use App\Domain\Repositories\ReportRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Http\Controllers\Api\V1\AdminModerationController;
 use App\Http\Controllers\Api\V1\ClubApiController;

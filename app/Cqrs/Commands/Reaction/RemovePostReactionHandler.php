@@ -8,7 +8,7 @@ use App\Application\Contracts\RealtimeStreamProviderInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Enums\ReactionType;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;

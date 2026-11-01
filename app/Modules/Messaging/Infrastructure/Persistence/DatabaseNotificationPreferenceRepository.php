@@ -6,10 +6,9 @@ namespace App\Modules\Messaging\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\NotificationPreference;
-use App\Domain\Repositories\NotificationPreferenceRepositoryInterface as LegacyNotificationPreferenceRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\NotificationPreferenceRepositoryInterface;
 
-class DatabaseNotificationPreferenceRepository implements NotificationPreferenceRepositoryInterface, LegacyNotificationPreferenceRepositoryInterface
+class DatabaseNotificationPreferenceRepository implements NotificationPreferenceRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

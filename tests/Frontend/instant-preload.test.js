@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { initInstantPreload } from '../../themes/default/assets/js/navigation/instant-preload.js';
 
 describe('Instant Hover Preloading Test', () => {
     let dom;
     let window;
     let document;
-
+    let fetchMock;
+    let initInstantPreload;
     const setupDom = () => {
         const html = `
             <!doctype html>
@@ -36,10 +36,14 @@ describe('Instant Hover Preloading Test', () => {
         globalThis.window = window;
     };
 
-    beforeEach(() => {
+    beforeEach(async () => {
         vi.useFakeTimers();
+        vi.resetModules();
         setupDom();
+        fetchMock = vi.fn(() => Promise.resolve(new Response('', { headers: { 'Cache-Control': 'public, max-age=60' } })));
+        globalThis.fetch = fetchMock;
         window.__instantPreloadInitialized = false;
+        ({ initInstantPreload } = await import('../../themes/default/assets/js/navigation/instant-preload.js'));
         initInstantPreload();
     });
 
@@ -48,20 +52,46 @@ describe('Instant Hover Preloading Test', () => {
         vi.useRealTimers();
     });
 
-    it('prefetches valid internal link after 65ms hover debounce', () => {
+    it('prefetches valid internal link with htmx headers after 120ms hover debounce', () => {
         const link = document.getElementById('link-valid');
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        link.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+
+        vi.advanceTimersByTime(100);
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(30);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        const [url, options] = fetchMock.mock.calls[0];
+        expect(url).toBe('https://forum.example.test/categories/general');
+        expect(options.headers['HX-Request']).toBe('true');
+        expect(options.headers['HX-Boosted']).toBe('true');
         expect(document.head.querySelector('link[rel="prefetch"]')).toBeNull();
+    });
 
-        const mouseoverEvent = new window.MouseEvent('mouseover', { bubbles: true });
-        link.dispatchEvent(mouseoverEvent);
+    it('aborts the in-flight prefetch when a real htmx request starts', () => {
+        document.getElementById('link-valid').dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(130);
 
-        vi.advanceTimersByTime(50);
-        expect(document.head.querySelector('link[rel="prefetch"]')).toBeNull();
+        const { signal } = fetchMock.mock.calls[0][1];
+        expect(signal.aborted).toBe(false);
 
-        vi.advanceTimersByTime(20);
-        const prefetchEl = document.head.querySelector('link[rel="prefetch"]');
-        expect(prefetchEl).not.toBeNull();
-        expect(prefetchEl.href).toBe('https://forum.example.test/categories/general');
+        document.dispatchEvent(new window.CustomEvent('htmx:beforeRequest'));
+        expect(signal.aborted).toBe(true);
+    });
+
+    it('stops prefetching once a response proves it cannot be reused', async () => {
+        fetchMock.mockImplementation(() => Promise.resolve(new Response('', { headers: { 'Cache-Control': 'private, no-store' } })));
+        document.body.insertAdjacentHTML('beforeend', '<a href="/categories/second" id="link-second">Second</a>');
+
+        document.getElementById('link-valid').dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(130);
+        await vi.advanceTimersByTimeAsync(0);
+
+        document.getElementById('link-second').dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(130);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it('ignores non-eligible links such as API, logout, and external targets', () => {
@@ -74,7 +104,7 @@ describe('Instant Hover Preloading Test', () => {
         const linkExternal = document.getElementById('link-external');
         linkExternal.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
 
-        vi.advanceTimersByTime(100);
-        expect(document.head.querySelector('link[rel="prefetch"]')).toBeNull();
+        vi.advanceTimersByTime(200);
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

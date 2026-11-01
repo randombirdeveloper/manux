@@ -65,20 +65,10 @@ final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterfa
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('TwoFactorAuthPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('two_factor_auth', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'two_factor_auth',
+            \App\Core\Path::plugin('TwoFactorAuthPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

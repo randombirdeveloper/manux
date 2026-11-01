@@ -6,7 +6,7 @@ namespace App\Seo;
 
 final class OpenGraphBuilder
 {
-    public function buildTags(array $data, string $siteName = 'Forum Framework'): array
+    public function buildTags(array $data, string $siteName = 'Manux'): array
     {
         $title = (string)($data['title'] ?? $siteName);
         $description = (string)($data['description'] ?? '');

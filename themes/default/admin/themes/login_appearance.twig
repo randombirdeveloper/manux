@@ -100,32 +100,35 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="form-label">{{ sanitize(__('admin.login_appearance.card_surface')) }}</label>
-                            <select name="card_surface" class="admin-select">
-                                <option value="light_glass" {{ config.cardSurface == 'light_glass' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.surface_light_glass')) }}</option>
-                                <option value="opaque" {{ config.cardSurface == 'opaque' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.surface_opaque')) }}</option>
-                            </select>
+                            {{ admin_field('select', 'card_surface', {
+                                'label': __('admin.login_appearance.card_surface'),
+                                'value': config.cardSurface,
+                                'custom': false,
+                                'options': {
+                                    'light_glass': __('admin.login_appearance.surface_light_glass'),
+                                    'opaque': __('admin.login_appearance.surface_opaque')
+                                }
+                            }) }}
                         </div>
                         <div>
-                            <label class="form-label">{{ sanitize(__('admin.login_appearance.card_corners')) }}</label>
-                            <select name="card_corners" class="admin-select">
-                                <option value="rounded" {{ config.cardCorners == 'rounded' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.corners_rounded')) }}</option>
-                                <option value="soft" {{ config.cardCorners == 'soft' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.corners_soft')) }}</option>
-                            </select>
+                            {{ admin_field('select', 'card_corners', {
+                                'label': __('admin.login_appearance.card_corners'),
+                                'value': config.cardCorners,
+                                'custom': false,
+                                'options': {
+                                    'rounded': __('admin.login_appearance.corners_rounded'),
+                                    'soft': __('admin.login_appearance.corners_soft')
+                                }
+                            }) }}
                         </div>
                     </div>
 
                     <div>
-                        <label class="admin-radio-card cursor-pointer border border-dark-border rounded-xl p-3.5 flex items-center justify-between has-[:checked]:border-brand-600 has-[:checked]:bg-brand-500/10">
-                            <div class="flex items-center gap-3">
-                                <span class="text-lg">🌸</span>
-                                <div>
-                                    <div class="text-sm font-semibold text-white">{{ sanitize(__('admin.login_appearance.sakura_enabled')) }}</div>
-                                    <div class="text-xs text-dark-muted">{{ sanitize(__('admin.login_appearance.toggle_sakura')) }}</div>
-                                </div>
-                            </div>
-                            <input type="checkbox" name="sakura_enabled" value="1" {{ config.sakuraEnabled ? 'checked' : '' }} class="custom-checkbox">
-                        </label>
+                        {{ admin_field('toggle', 'sakura_enabled', {
+                            'label': '🌸 ' ~ __('admin.login_appearance.sakura_enabled'),
+                            'help': __('admin.login_appearance.toggle_sakura'),
+                            'checked': config.sakuraEnabled ? true : false
+                        }) }}
                     </div>
                 </div>
 
@@ -165,12 +168,16 @@
                     </div>
 
                     <div>
-                        <label class="form-label">{{ sanitize(__('admin.login_appearance.anim_speed')) }}</label>
-                        <select name="animation_speed" class="admin-select">
-                            <option value="slow" {{ config.animationSpeed == 'slow' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.speed_slow')) }}</option>
-                            <option value="normal" {{ config.animationSpeed == 'normal' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.speed_normal')) }}</option>
-                            <option value="fast" {{ config.animationSpeed == 'fast' ? 'selected' : '' }}>{{ sanitize(__('admin.login_appearance.speed_fast')) }}</option>
-                        </select>
+                        {{ admin_field('select', 'animation_speed', {
+                            'label': __('admin.login_appearance.anim_speed'),
+                            'value': config.animationSpeed,
+                            'custom': false,
+                            'options': {
+                                'slow': __('admin.login_appearance.speed_slow'),
+                                'normal': __('admin.login_appearance.speed_normal'),
+                                'fast': __('admin.login_appearance.speed_fast')
+                            }
+                        }) }}
                     </div>
                 </div>
 

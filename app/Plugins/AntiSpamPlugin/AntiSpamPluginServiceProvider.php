@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class AntiSpamPluginServiceProvider implements FeatureProviderInterface
+final class AntiSpamPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'antispam',
+                routeName: 'admin.antispam',
+                labelKey: 'plugins.antispam.title',
+                iconClass: 'fa-user-shield',
+                group: AdminNavGroup::SYSTEM,
+                order: 20,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'anti_spam',
+                parentKey: 'security_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('anti_spam', FeatureType::PLUGIN, self::class, 100);
@@ -43,6 +64,9 @@ final class AntiSpamPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         AntiSpamPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -59,20 +83,10 @@ final class AntiSpamPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('AntiSpamPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('anti_spam', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'anti_spam',
+            \App\Core\Path::plugin('AntiSpamPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

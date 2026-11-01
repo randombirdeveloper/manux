@@ -51,7 +51,7 @@ final class AppInstallerRegistryFactory
             TranslationContributorInterface::class,
             'translations',
             new AppTranslationInstaller(\App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()),
-            20
+            8
         );
         $registry->registerInstaller(
             'views',
@@ -114,7 +114,25 @@ final class AppInstallerRegistryFactory
             }
         );
         $registry->registerInstaller('permissions', PermissionContributorInterface::class, 'permissions', new PermissionInstaller(), 90);
-        $registry->registerInstaller('menus', MenuContributorInterface::class, 'menuItems', new MenuInstaller(), 100);
+        $registry->registerInstaller(
+            'menus',
+            MenuContributorInterface::class,
+            'menuItems',
+            new MenuInstaller(
+                installHook: static function (string $extensionId, array $contributions): void {
+                    $navRegistry = \App\Navigation\AdminNavigationRegistry::getDefaultInstance();
+                    foreach ($contributions as $contribution) {
+                        if ($contribution instanceof \App\Navigation\AdminNavItem || $contribution instanceof \Framework\Contracts\Extension\NavigationContribution || is_array($contribution)) {
+                            $navRegistry->registerContribution($contribution, $extensionId);
+                        }
+                    }
+                },
+                uninstallHook: static function (string $extensionId): void {
+                    \App\Navigation\AdminNavigationRegistry::getDefaultInstance()->removeByExtension($extensionId);
+                }
+            ),
+            100
+        );
         $registry->registerInstaller('slots', SlotContributorInterface::class, 'slots', new AppSlotInstaller(), 110);
         $registry->registerInstaller('healthChecks', HealthCheckContributorInterface::class, 'healthChecks', new HealthCheckInstaller(), 120);
         $registry->registerInstaller('seo', SeoContributorInterface::class, 'seo', new SeoInstaller(), 130);

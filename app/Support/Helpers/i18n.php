@@ -184,6 +184,21 @@ if (!function_exists('localized_value')) {
             return '';
         }
 
+        if (is_string($value)) {
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                return '';
+            }
+            if (!str_starts_with($trimmed, '{') || !str_ends_with($trimmed, '}')) {
+                return $trimmed;
+            }
+            $decoded = json_decode($trimmed, true);
+            if (!is_array($decoded)) {
+                return $trimmed;
+            }
+            $value = $decoded;
+        }
+
         if (is_array($value)) {
             $loc = $locale ?? current_locale();
             if (isset($value[$loc]) && is_string($value[$loc]) && trim($value[$loc]) !== '') {
@@ -197,32 +212,7 @@ if (!function_exists('localized_value')) {
             return is_string($first) ? trim($first) : '';
         }
 
-        if (!is_string($value) || trim($value) === '') {
-            return (string)$value;
-        }
-
-        $trimmed = trim($value);
-        if (!str_starts_with($trimmed, '{') || !str_ends_with($trimmed, '}')) {
-            return $trimmed;
-        }
-
-        $decoded = json_decode($trimmed, true);
-        if (!is_array($decoded)) {
-            return $trimmed;
-        }
-
-        $loc = $locale ?? current_locale();
-        if (isset($decoded[$loc]) && is_string($decoded[$loc]) && trim($decoded[$loc]) !== '') {
-            return trim($decoded[$loc]);
-        }
-
-        $fallback = (string)(\App\Core\Config::get('localization.fallback') ?? 'en');
-        if (isset($decoded[$fallback]) && is_string($decoded[$fallback]) && trim($decoded[$fallback]) !== '') {
-            return trim($decoded[$fallback]);
-        }
-
-        $first = reset($decoded);
-        return is_string($first) ? trim($first) : '';
+        return (string)$value;
     }
 }
 

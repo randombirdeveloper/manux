@@ -1,6 +1,6 @@
 {
     "name": "manux/marketplace-service",
-    "description": "Standalone Extension Marketplace Service for Manux Forum Ecosystem",
+    "description": "Standalone Extension Marketplace Service for Manux Ecosystem",
     "type": "project",
     "license": "MIT",
     "autoload": {

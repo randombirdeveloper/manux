@@ -11,7 +11,7 @@ use App\Cqrs\Commands\Tag\DeleteTagHandler;
 use App\Cqrs\Commands\Tag\UpdateTagCommand;
 use App\Cqrs\Commands\Tag\UpdateTagHandler;
 use App\Domain\Entities\Tag;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use PHPUnit\Framework\TestCase;

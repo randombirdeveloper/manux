@@ -9,9 +9,9 @@ use App\Application\Moderation\ModerationPermissionService;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserBan;
-use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
 use App\Domain\Repositories\UserBanRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Http\Controllers\Api\V1\ProfileModerationApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
@@ -59,7 +59,7 @@ final class ProfileModerationApiControllerTest extends TestCase
             $this->warningRepository,
             $this->reasonRepository,
             $this->users,
-            null
+            $this->auditLogger
         );
 
         $this->translator->method('trans')->willReturnCallback(static fn (string $key): string => $key);

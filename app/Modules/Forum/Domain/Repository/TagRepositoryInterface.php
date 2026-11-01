@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Forum\Domain\Repository;
 
-interface TagRepositoryInterface
+use App\Domain\Repositories\RepositoryInterface;
+
+interface TagRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?object;
 

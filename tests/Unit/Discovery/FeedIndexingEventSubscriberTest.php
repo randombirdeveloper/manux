@@ -6,10 +6,9 @@ namespace Tests\Unit\Discovery;
 
 use App\Domain\Events\ThreadDeletedEvent;
 use App\Events\EventDispatcher;
-use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
 use App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer;
 use App\Modules\Discovery\Application\Subscriber\FeedIndexingEventSubscriber;
-use App\Modules\Forum\Domain\Event\ThreadCreated;
 use PHPUnit\Framework\TestCase;
 
 class FeedIndexingEventSubscriberTest extends TestCase
@@ -28,7 +27,7 @@ class FeedIndexingEventSubscriberTest extends TestCase
         $listeners = $listenersProperty->getValue($dispatcher);
 
         self::assertArrayHasKey(ThreadCreated::class, $listeners);
-        self::assertArrayHasKey(ThreadCreatedEvent::class, $listeners);
+        self::assertArrayHasKey(ThreadCreated::class, $listeners);
         self::assertArrayHasKey(ThreadDeletedEvent::class, $listeners);
     }
 

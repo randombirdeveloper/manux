@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\NotificationEntity;
-use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 
 class EntityManagerNotificationRepository implements NotificationRepositoryInterface
 {

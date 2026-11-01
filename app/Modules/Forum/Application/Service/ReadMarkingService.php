@@ -28,22 +28,32 @@ final class ReadMarkingService
             return;
         }
         $timestamp = $readAt ?? date('Y-m-d H:i:s');
-        $this->memoryThreadReads[$tenantId][$userId][$threadId] = [
-            'last_read_post_id' => $lastReadPostId,
-            'updated_at' => $timestamp,
-        ];
+        $prevMem = $this->memoryThreadReads[$tenantId][$userId][$threadId] ?? null;
+        if (is_array($prevMem) && (int)($prevMem['last_read_post_id'] ?? 0) >= $lastReadPostId && (string)($prevMem['updated_at'] ?? '') >= $timestamp) {
+            return;
+        }
+        $effectivePostId = is_array($prevMem) ? max($lastReadPostId, (int)($prevMem['last_read_post_id'] ?? 0)) : $lastReadPostId;
+        $this->memoryThreadReads[$tenantId][$userId][$threadId] = ['last_read_post_id' => $effectivePostId, 'updated_at' => $timestamp];
         if ($this->entityStore === null) {
             return;
         }
         try {
-            $existing = $this->entityStore->findOneBy(ReadPosition::class, [
-                'user_id' => $userId, 'thread_id' => $threadId, 'tenant_id' => $tenantId,
-            ]);
+            if (is_array($prevMem) && $this->entityStore instanceof \App\Database\EntityManager) {
+                $this->entityStore->tableUpsert('read_positions', [
+                    'user_id' => $userId, 'thread_id' => $threadId, 'tenant_id' => $tenantId,
+                    'last_read_post_id' => $effectivePostId, 'updated_at' => $timestamp,
+                ], ['user_id', 'thread_id', 'tenant_id']);
+                return;
+            }
+            $existing = $this->entityStore->findOneBy(ReadPosition::class, ['user_id' => $userId, 'thread_id' => $threadId, 'tenant_id' => $tenantId]);
             if ($existing instanceof ReadPosition) {
-                if ($lastReadPostId >= $existing->last_read_post_id) {
-                    $existing->last_read_post_id = $lastReadPostId;
+                if ($lastReadPostId < $existing->last_read_post_id && $timestamp <= (string)$existing->updated_at) {
+                    $this->memoryThreadReads[$tenantId][$userId][$threadId] = ['last_read_post_id' => $existing->last_read_post_id, 'updated_at' => $existing->updated_at];
+                    return;
                 }
+                $existing->last_read_post_id = max($lastReadPostId, $existing->last_read_post_id);
                 $existing->updated_at = $timestamp;
+                $this->memoryThreadReads[$tenantId][$userId][$threadId]['last_read_post_id'] = $existing->last_read_post_id;
                 $this->entityStore->save($existing);
                 return;
             }
@@ -51,7 +61,7 @@ final class ReadMarkingService
             $pos->user_id = $userId;
             $pos->thread_id = $threadId;
             $pos->tenant_id = $tenantId;
-            $pos->last_read_post_id = $lastReadPostId;
+            $pos->last_read_post_id = $effectivePostId;
             $pos->updated_at = $timestamp;
             $this->entityStore->save($pos);
         } catch (Throwable $e) {
@@ -65,11 +75,21 @@ final class ReadMarkingService
             return;
         }
         $timestamp = $readAt ?? date('Y-m-d H:i:s');
+        $prevCat = $this->memoryCategoryReads[$tenantId][$userId][$categoryId] ?? null;
+        if (is_string($prevCat) && $prevCat >= $timestamp) {
+            return;
+        }
         $this->memoryCategoryReads[$tenantId][$userId][$categoryId] = $timestamp;
         if ($this->entityStore === null) {
             return;
         }
         try {
+            if ($this->entityStore instanceof \App\Database\EntityManager) {
+                $this->entityStore->tableUpsert('category_read_positions', [
+                    'user_id' => $userId, 'category_id' => $categoryId, 'tenant_id' => $tenantId, 'last_read_at' => $timestamp,
+                ], ['user_id', 'category_id', 'tenant_id']);
+                return;
+            }
             $existing = $this->entityStore->findOneBy(CategoryReadPosition::class, [
                 'user_id' => $userId, 'category_id' => $categoryId, 'tenant_id' => $tenantId,
             ]);
@@ -125,28 +145,22 @@ final class ReadMarkingService
         if ($this->entityStore !== null && !empty($threadIds)) {
             try {
                 $dbThreadReads = $this->entityStore->findBy(ReadPosition::class, [
-                    'user_id' => $userId,
-                    'thread_id' => array_values(array_unique($threadIds)),
-                    'tenant_id' => $tenantId,
+                    'user_id' => $userId, 'thread_id' => array_values(array_unique($threadIds)), 'tenant_id' => $tenantId,
                 ]);
                 foreach ($dbThreadReads as $rec) {
                     if ($rec instanceof ReadPosition) {
-                        $threadReads[$rec->thread_id] = [
-                            'last_read_post_id' => $rec->last_read_post_id,
-                            'updated_at' => $rec->updated_at,
+                        $this->memoryThreadReads[$tenantId][$userId][$rec->thread_id] = $threadReads[$rec->thread_id] = [
+                            'last_read_post_id' => $rec->last_read_post_id, 'updated_at' => $rec->updated_at,
                         ];
                     }
                 }
-
                 if (!empty($categoryIds)) {
                     $dbCategoryReads = $this->entityStore->findBy(CategoryReadPosition::class, [
-                        'user_id' => $userId,
-                        'category_id' => array_values(array_unique($categoryIds)),
-                        'tenant_id' => $tenantId,
+                        'user_id' => $userId, 'category_id' => array_values(array_unique($categoryIds)), 'tenant_id' => $tenantId,
                     ]);
                     foreach ($dbCategoryReads as $catRec) {
                         if ($catRec instanceof CategoryReadPosition) {
-                            $categoryReads[$catRec->category_id] = $catRec->last_read_at;
+                            $this->memoryCategoryReads[$tenantId][$userId][$catRec->category_id] = $categoryReads[$catRec->category_id] = $catRec->last_read_at;
                         }
                     }
                 }
@@ -211,13 +225,10 @@ final class ReadMarkingService
 
         if ($lastReadPostId === 0 && $this->entityStore !== null && $userId > 0) {
             try {
-                $rec = $this->entityStore->findOneBy(ReadPosition::class, [
-                    'user_id' => $userId,
-                    'thread_id' => $threadId,
-                    'tenant_id' => $tenantId,
-                ]);
+                $rec = $this->entityStore->findOneBy(ReadPosition::class, ['user_id' => $userId, 'thread_id' => $threadId, 'tenant_id' => $tenantId]);
                 if ($rec instanceof ReadPosition) {
                     $lastReadPostId = $rec->last_read_post_id;
+                    $this->memoryThreadReads[$tenantId][$userId][$threadId] = ['last_read_post_id' => $lastReadPostId, 'updated_at' => $rec->updated_at];
                 }
             } catch (Throwable $e) {
                 error_log($e->getMessage());

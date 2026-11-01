@@ -8,10 +8,10 @@ use App\Application\Moderation\ModerationPermissionService;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\PostRevision;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\PostRevisionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRevisionRepositoryInterface;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\I18n\Translator;
 use App\Security\AuditLoggerInterface;
 

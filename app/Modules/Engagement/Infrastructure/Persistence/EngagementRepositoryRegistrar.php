@@ -71,6 +71,28 @@ final class EngagementRepositoryRegistrar
             return new DatabaseLeaderboardQueryPort($context->get(Connection::class));
         });
 
+        $context->singleton(\App\Modules\Engagement\Application\Port\ContinueHubQueryPortInterface::class, function () use ($context) {
+            $em = $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null;
+            return new DatabaseContinueHubQueryPort($em);
+        });
+
+        $context->singleton(\App\Modules\Engagement\Application\Service\ContinueHubQueryService::class, function () use ($context) {
+            return new \App\Modules\Engagement\Application\Service\ContinueHubQueryService(
+                $context->get(\App\Modules\Engagement\Application\Port\ContinueHubQueryPortInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Engagement\Application\Port\ClubPersistencePortInterface::class, function () use ($context) {
+            $em = $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null;
+            return new DatabaseClubPersistencePort($em);
+        });
+
+        $context->singleton(\App\Modules\Engagement\Application\Service\ClubService::class, function () use ($context) {
+            return new \App\Modules\Engagement\Application\Service\ClubService(
+                $context->get(\App\Modules\Engagement\Application\Port\ClubPersistencePortInterface::class)
+            );
+        });
+
         $context->singleton(\App\Domain\Repositories\UserFollowRepositoryInterface::class, function () use ($context) {
             return new \App\Infrastructure\Persistence\EntityManagerUserFollowRepository(
                 $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null

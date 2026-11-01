@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\Role;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Role;
-use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 

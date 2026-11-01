@@ -20,7 +20,7 @@ final class CacheSerializationSecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->tempCacheDir = sys_get_temp_dir() . '/forumm_cache_sec_test_' . bin2hex(random_bytes(8));
+        $this->tempCacheDir = sys_get_temp_dir() . '/manux_cache_sec_test_' . bin2hex(random_bytes(8));
         @mkdir($this->tempCacheDir, 0755, true);
     }
 

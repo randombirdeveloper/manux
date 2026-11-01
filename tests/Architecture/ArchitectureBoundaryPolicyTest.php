@@ -18,6 +18,7 @@ final class ArchitectureBoundaryPolicyTest extends TestCase
             $baseDir . '/Cqrs',
             $baseDir . '/Http',
             $baseDir . '/View',
+            $baseDir . '/Modules/Engagement/Application',
         ];
 
         $pluginDirs = glob($baseDir . '/Plugins/*');
@@ -73,6 +74,45 @@ final class ArchitectureBoundaryPolicyTest extends TestCase
 
                 if (preg_match('/->(?:prepare|query|exec|getPdo)\s*\(/', $content) === 1) {
                     $violations[] = $path . ' (Raw SQL / PDO method call)';
+                }
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
+
+    public function testModularApplicationLayersDoNotDependOnConcretePersistenceInfrastructure(): void
+    {
+        $baseDir = dirname(__DIR__, 2) . '/app/Modules';
+        $moduleAppDirs = [
+            $baseDir . '/Discovery/Application',
+            $baseDir . '/Engagement/Application',
+        ];
+
+        $violations = [];
+        foreach ($moduleAppDirs as $root) {
+            if (!is_dir($root)) {
+                continue;
+            }
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+            foreach ($iterator as $file) {
+                if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
+                    continue;
+                }
+                $path = $file->getPathname();
+                $content = (string)file_get_contents($path);
+
+                if (preg_match('/(?:use\s+PDO\b|\\\\PDO\b|\bPDO::)/', $content) === 1) {
+                    $violations[] = $path . ' (PDO usage)';
+                }
+                if (preg_match('/(?:use\s+App\\\\Database\\\\Connection\b|App\\\\Database\\\\Connection|\bConnection\s+\$)/', $content) === 1) {
+                    $violations[] = $path . ' (Connection usage)';
+                }
+                if (preg_match('/(?:use\s+App\\\\Database\\\\EntityManager\b|App\\\\Database\\\\EntityManager|new\s+EntityManager\b|\bEntityManager\s+\$)/', $content) === 1) {
+                    $violations[] = $path . ' (EntityManager usage)';
+                }
+                if (preg_match('/(?:use\s+App\\\\Database\\\\Query\\\\QueryBuilder\b|App\\\\Database\\\\Query\\\\QueryBuilder)/', $content) === 1) {
+                    $violations[] = $path . ' (QueryBuilder usage)';
                 }
             }
         }

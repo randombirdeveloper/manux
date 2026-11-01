@@ -19,9 +19,9 @@ final class FakeAuthorization implements PrincipalAuthorizationInterface, Permis
         $this->allowAll = $allowAll;
     }
 
-    public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
+    public function allows(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
     {
-        $permission = $permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
+        $permission = $permission instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
         $key = $userId . ':' . $permission;
         if (array_key_exists($key, $this->permissions)) {
             return (bool)$this->permissions[$key];
@@ -39,14 +39,14 @@ final class FakeAuthorization implements PrincipalAuthorizationInterface, Permis
         return $this->roles[$userId] ?? 1;
     }
 
-    public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+    public function hasCapability(int $userId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
     {
         return $this->allows($userId, $capability, $tenantId);
     }
 
-    public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+    public function roleHasCapability(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
     {
-        $capStr = $capability instanceof \App\Contracts\Security\PermissionKeyInterface ? $capability->key() : ($capability instanceof \BackedEnum ? (string)$capability->value : $capability);
+        $capStr = $capability instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $capability->key() : ($capability instanceof \BackedEnum ? (string)$capability->value : $capability);
         return $this->roleHasPermission($roleId, $capStr);
     }
 
@@ -60,9 +60,9 @@ final class FakeAuthorization implements PrincipalAuthorizationInterface, Permis
         return [];
     }
 
-    public function roleHasPermission(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
+    public function roleHasPermission(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
     {
-        $slug = $permissionSlug instanceof \App\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
+        $slug = $permissionSlug instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
         $key = 'role:' . $roleId . ':' . $slug;
         if (array_key_exists($key, $this->permissions)) {
             return (bool)$this->permissions[$key];

@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-return require __DIR__ . '/../../app/Shared/Resources/lang/tr/communities.php';
+return \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()->getGroup('tr', 'communities');

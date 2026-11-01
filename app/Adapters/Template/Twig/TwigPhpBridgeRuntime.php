@@ -39,18 +39,6 @@ final class TwigPhpBridgeRuntime
     {
         return (int)$value;
     }
-    public function floatvalVal(mixed $value): float
-    {
-        return (float)$value;
-    }
-    public function strvalVal(mixed $value): string
-    {
-        return is_scalar($value) ? (string)$value : '';
-    }
-    public function boolvalVal(mixed $value): bool
-    {
-        return (bool)$value;
-    }
     public function rawurlencodeVal(mixed $str): string
     {
         return rawurlencode((string)$str);
@@ -58,10 +46,6 @@ final class TwigPhpBridgeRuntime
     public function urlencodeVal(mixed $str): string
     {
         return urlencode((string)$str);
-    }
-    public function urldecodeVal(mixed $str): string
-    {
-        return urldecode((string)$str);
     }
     public function ucfirstVal(mixed $str): string
     {
@@ -91,14 +75,6 @@ final class TwigPhpBridgeRuntime
     {
         return strip_tags((string)$str);
     }
-    public function htmlspecialcharsDecodeVal(mixed $str): string
-    {
-        return htmlspecialchars_decode((string)$str, ENT_QUOTES);
-    }
-    public function parseUrlVal(mixed $url, ?int $component = -1): mixed
-    {
-        return parse_url((string)$url, $component ?? PHP_URL_PATH);
-    }
     public function numberFormatVal(mixed $num, int $decimals = 0, string $decPoint = '.', string $thousandsSep = ','): string
     {
         return number_format((float)$num, $decimals, $decPoint, $thousandsSep);
@@ -114,10 +90,6 @@ final class TwigPhpBridgeRuntime
     public function arrayKeysVal(mixed $array): array
     {
         return is_array($array) ? array_keys($array) : [];
-    }
-    public function arrayValuesVal(mixed $array): array
-    {
-        return is_array($array) ? array_values($array) : [];
     }
     public function arrayUniqueVal(mixed $array): array
     {
@@ -137,13 +109,6 @@ final class TwigPhpBridgeRuntime
         $target = is_array($array) ? $array : [];
         $target[$key] = $value;
         return $target;
-    }
-    public function objectSetVal(mixed $object, string $key, mixed $value): mixed
-    {
-        if (is_object($object)) {
-            $object->{$key} = $value;
-        }
-        return $object;
     }
     public function jsonEncodeVal(mixed $value): string
     {
@@ -173,50 +138,6 @@ final class TwigPhpBridgeRuntime
     {
         return (is_object($obj) || is_string($obj)) && method_exists($obj, $method);
     }
-    public function propertyExistsVal(mixed $obj, string $prop): bool
-    {
-        return (is_object($obj) || is_string($obj)) && property_exists($obj, $prop);
-    }
-    public function arrayChunkVal(mixed $arr, int $length, bool $preserveKeys = false): array
-    {
-        return is_array($arr) && $length > 0 ? array_chunk($arr, $length, $preserveKeys) : [];
-    }
-    public function arrayColumnVal(mixed $arr, string|int|null $colKey, string|int|null $indexKey = null): array
-    {
-        return is_array($arr) ? array_column($arr, $colKey, $indexKey) : [];
-    }
-    public function arrayReverseVal(mixed $arr, bool $preserveKeys = false): array
-    {
-        return is_array($arr) ? array_reverse($arr, $preserveKeys) : [];
-    }
-    public function arraySearchVal(mixed $needle, mixed $haystack, bool $strict = false): int|string|false
-    {
-        return is_array($haystack) ? array_search($needle, $haystack, $strict) : false;
-    }
-    public function basenameVal(mixed $path, string $suffix = ''): string
-    {
-        return basename((string)$path, $suffix);
-    }
-    public function isNullVal(mixed $val): bool
-    {
-        return $val === null;
-    }
-    public function isBoolVal(mixed $val): bool
-    {
-        return is_bool($val);
-    }
-    public function isIntVal(mixed $val): bool
-    {
-        return is_int($val);
-    }
-    public function isScalarVal(mixed $val): bool
-    {
-        return is_scalar($val);
-    }
-    public function pregSplitVal(string $pattern, mixed $subject, int $limit = -1): array
-    {
-        return preg_split($pattern, (string)$subject, $limit) ?: [];
-    }
     public function arrayDiffKeyVal(mixed $arr, mixed ...$rest): array
     {
         return is_array($arr) ? array_diff_key($arr, ...array_filter($rest, 'is_array')) : [];
@@ -228,10 +149,6 @@ final class TwigPhpBridgeRuntime
     public function uniqidVal(string $prefix = '', bool $moreEntropy = false): string
     {
         return uniqid($prefix, $moreEntropy);
-    }
-    public function dirnameVal(mixed $path, int $levels = 1): string
-    {
-        return dirname((string)$path, max(1, $levels));
     }
     public function ucwordsVal(mixed $str): string
     {
@@ -249,10 +166,6 @@ final class TwigPhpBridgeRuntime
     {
         return (string)$needle !== '' ? substr_count((string)$haystack, (string)$needle) : 0;
     }
-    public function isCallableVal(mixed $val): bool
-    {
-        return is_callable($val);
-    }
     public function htmlEntityDecodeVal(mixed $str): string
     {
         return html_entity_decode((string)$str, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -260,10 +173,6 @@ final class TwigPhpBridgeRuntime
     public function pathAppVal(string $sub = ''): string
     {
         return Path::app($sub);
-    }
-    public function pathPublicVal(string $sub = ''): string
-    {
-        return Path::public($sub);
     }
     public function pathThemesVal(string $sub = ''): string
     {

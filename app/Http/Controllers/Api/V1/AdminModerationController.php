@@ -8,7 +8,7 @@ use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\ModerationAction;
 use App\Domain\Entities\Report;
 use App\Domain\Repositories\ModerationActionRepositoryInterface;
-use App\Domain\Repositories\ReportRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 

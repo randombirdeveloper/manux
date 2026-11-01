@@ -7,34 +7,69 @@ namespace App\I18n;
 class Translator
 {
     private string $locale;
+    private bool $localeExplicitlySet = false;
     private string $fallbackLocale;
     private string $langPath;
     private array $loaded = [];
+    private array $lineCache = [];
+    private array $overrideCache = [];
+    private int $syncedRegistryVersion = -1;
+    private static array $sharedLoaded = [];
+    private static array $sharedLineCache = [];
+    private static int $sharedRegistryVersion = -1;
+    private ?\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface $overrideRepo = null;
+    private bool $overrideRepoResolved = false;
 
     public function __construct(string $locale = 'en', string $fallbackLocale = 'en', ?string $langPath = null)
     {
+        $hasSessionLocale = false;
         if (isset($_SESSION['locale']) && is_string($_SESSION['locale']) && $_SESSION['locale'] !== '') {
             $locale = $_SESSION['locale'];
+            $hasSessionLocale = true;
         } elseif (isset($_SESSION['lang']) && is_string($_SESSION['lang']) && $_SESSION['lang'] !== '') {
             $locale = $_SESSION['lang'];
+            $hasSessionLocale = true;
+        } elseif (func_num_args() >= 1) {
+            $this->localeExplicitlySet = true;
         }
 
         $this->locale = $locale;
         $this->fallbackLocale = $fallbackLocale;
         $this->langPath = $langPath ?? \App\Core\Path::lang();
 
-        \App\Domain\LocaleContext::set($this->locale);
+        if ($hasSessionLocale || $this->localeExplicitlySet) {
+            \App\Domain\LocaleContext::set($this->locale);
+        } elseif (\App\Domain\LocaleContext::get() === '') {
+            \App\Domain\LocaleContext::set($this->locale);
+        }
     }
 
     public function getLocale(): string
     {
-        return $this->locale;
+        return $this->resolveEffectiveLocale(null);
     }
 
     public function setLocale(string $locale): void
     {
         $this->locale = $locale;
+        $this->localeExplicitlySet = true;
         \App\Domain\LocaleContext::set($locale);
+    }
+
+    private function resolveEffectiveLocale(?string $locale): string
+    {
+        if ($locale !== null) {
+            return $locale;
+        }
+        if (!$this->localeExplicitlySet) {
+            if (isset($_SESSION['locale']) && is_string($_SESSION['locale']) && $_SESSION['locale'] !== '') {
+                return $_SESSION['locale'];
+            }
+            if (isset($_SESSION['lang']) && is_string($_SESSION['lang']) && $_SESSION['lang'] !== '') {
+                return $_SESSION['lang'];
+            }
+        }
+        return $this->locale;
     }
 
     public function getFallbackLocale(): string
@@ -49,7 +84,7 @@ class Translator
 
     public function has(string $key, ?string $locale = null): bool
     {
-        $targetLocale = $locale ?? $this->locale;
+        $targetLocale = $this->resolveEffectiveLocale($locale);
 
         $line = $this->getLine($targetLocale, $key);
 
@@ -62,7 +97,7 @@ class Translator
 
     public function trans(string $key, array $replace = [], ?string $locale = null): string
     {
-        $targetLocale = $locale ?? $this->locale;
+        $targetLocale = $this->resolveEffectiveLocale($locale);
 
         $line = $this->getLine($targetLocale, $key);
 
@@ -72,6 +107,10 @@ class Translator
 
         if ($line === null) {
             return $key;
+        }
+
+        if ($replace === []) {
+            return $line;
         }
 
         return $this->makeReplacements($line, $replace);
@@ -128,13 +167,32 @@ class Translator
             return $override;
         }
 
+        $isDefaultPath = ($this->langPath === \App\Core\Path::lang());
+        if ($isDefaultPath) {
+            $regVersion = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()->getVersion();
+            if (self::$sharedRegistryVersion !== $regVersion) {
+                self::$sharedLoaded = [];
+                self::$sharedLineCache = [];
+                self::$sharedRegistryVersion = $regVersion;
+            }
+            if ($this->syncedRegistryVersion !== $regVersion) {
+                $this->loaded = &self::$sharedLoaded;
+                $this->lineCache = &self::$sharedLineCache;
+                $this->syncedRegistryVersion = $regVersion;
+            }
+        }
+
+        if (isset($this->lineCache[$locale]) && array_key_exists($key, $this->lineCache[$locale])) {
+            return $this->lineCache[$locale][$key];
+        }
+
         $parts = explode('.', $key);
         $group = array_shift($parts);
 
         $this->loadGroup($locale, $group);
 
         if (!isset($this->loaded[$locale][$group])) {
-            return null;
+            return $this->lineCache[$locale][$key] = null;
         }
 
         $array = $this->loaded[$locale][$group];
@@ -143,15 +201,15 @@ class Translator
             if (is_array($array) && array_key_exists($segment, $array)) {
                 $array = $array[$segment];
             } else {
-                return null;
+                return $this->lineCache[$locale][$key] = null;
             }
         }
 
         if (is_array($array) && isset($array['title']) && is_string($array['title'])) {
-            return $array['title'];
+            return $this->lineCache[$locale][$key] = $array['title'];
         }
 
-        return is_string($array) ? $array : null;
+        return $this->lineCache[$locale][$key] = (is_string($array) ? $array : null);
     }
 
     private function loadGroup(string $locale, string $group): void
@@ -177,7 +235,7 @@ class Translator
 
         $file = "{$this->langPath}/{$safeLocale}/{$safeGroup}.php";
 
-        $this->loaded[$safeLocale][$safeGroup] = (array)\App\Core\ConfigLoader::loadFile($file);
+        $this->loaded[$safeLocale][$safeGroup] = is_file($file) ? (array)\App\Core\ConfigLoader::loadFile($file) : [];
 
         if ($safeLocale !== $locale || $safeGroup !== $group) {
             $this->loaded[$locale][$group] = $this->loaded[$safeLocale][$safeGroup];
@@ -186,7 +244,9 @@ class Translator
 
     private function makeReplacements(string $line, array $replace): string
     {
-        uksort($replace, static fn (string|int $left, string|int $right): int => strlen((string)$right) <=> strlen((string)$left));
+        if (count($replace) > 1) {
+            uksort($replace, static fn (string|int $left, string|int $right): int => strlen((string)$right) <=> strlen((string)$left));
+        }
 
         foreach ($replace as $key => $value) {
             $line = str_replace(
@@ -205,17 +265,36 @@ class Translator
             return null;
         }
 
-        try {
-            if (app()->has(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class)) {
-                $repo = app(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class);
-                $tenant = isset($_SESSION['tenant_id']) ? (string)$_SESSION['tenant_id'] : 'default';
-                $theme = isset($_SESSION['theme']) ? (string)$_SESSION['theme'] : 'default';
-                return $repo->getOverride($locale, $key, $theme, $tenant);
+        if (!$this->overrideRepoResolved) {
+            $this->overrideRepoResolved = true;
+            try {
+                $container = app();
+                if ($container->hasBindingOrInstance(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class)) {
+                    $resolved = $container->get(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class);
+                    if ($resolved instanceof \App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface) {
+                        $this->overrideRepo = $resolved;
+                    }
+                }
+            } catch (\Throwable) {
+                $this->overrideRepo = null;
             }
-        } catch (\Throwable) {
+        }
+
+        if ($this->overrideRepo === null) {
             return null;
         }
 
-        return null;
+        $tenant = isset($_SESSION['tenant_id']) ? (string)$_SESSION['tenant_id'] : 'default';
+        $theme = isset($_SESSION['theme']) ? (string)$_SESSION['theme'] : 'default';
+        $scopeKey = "{$tenant}_{$theme}_{$locale}";
+        if (!array_key_exists($scopeKey, $this->overrideCache)) {
+            try {
+                $this->overrideCache[$scopeKey] = $this->overrideRepo->getOverrides($locale, $theme, $tenant);
+            } catch (\Throwable) {
+                $this->overrideCache[$scopeKey] = [];
+            }
+        }
+
+        return $this->overrideCache[$scopeKey][$key] ?? null;
     }
 }

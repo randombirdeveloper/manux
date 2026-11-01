@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 
 class GetUserNotificationsHandler implements QueryHandlerInterface
 {

@@ -22,6 +22,11 @@ final class TemplateRenderPipeline
 
     public function resolveThemeContextData(): array
     {
+        $activeSlug = $this->themeManager->getActiveTheme();
+        if (isset($this->themeContextCache[$activeSlug])) {
+            return $this->themeContextCache[$activeSlug];
+        }
+
         return ThemeIsolationGuard::resolveContextWithFallback($this->themeManager, function (): array {
             $themeContext = $this->themeManager->getContext();
             $cacheKey = implode(':', [
@@ -52,7 +57,7 @@ final class TemplateRenderPipeline
                 $settings = array_replace($settings, $knownSettings);
             }
 
-            return $this->themeContextCache[$cacheKey] = [
+            $resolved = [
                 'slug' => $themeContext->theme->slug,
                 'locale' => $themeContext->locale,
                 'rtl' => $themeContext->rightToLeft,
@@ -61,6 +66,12 @@ final class TemplateRenderPipeline
                 'cssVariables' => $tokenResolver->cssVariables($tokens),
                 'settings' => $settings,
             ];
+
+            if (!$themeContext->preview) {
+                $this->themeContextCache[$themeContext->theme->slug] = $resolved;
+            }
+
+            return $this->themeContextCache[$cacheKey] = $resolved;
         });
     }
 

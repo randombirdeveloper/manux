@@ -19,6 +19,9 @@ class ThemeManager
     private ThemeManifestRepository $manifestRepository;
     private ThemeCascadeResolver $cascadeResolver;
     private ThemeAssetResolver $assetResolver;
+    private array $searchPathsCache = [];
+    private array $resolvedTemplateCache = [];
+    private array $contextCache = [];
 
     public function __construct(string $activeTheme = 'default', ?string $themesPath = null)
     {
@@ -50,6 +53,11 @@ class ThemeManager
         return $this->previewTheme ?? $this->activeTheme;
     }
 
+    public function getThemesPath(): string
+    {
+        return $this->themesPath;
+    }
+
     public function setActiveTheme(string $theme): void
     {
         $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($theme);
@@ -57,12 +65,18 @@ class ThemeManager
             throw new InvalidArgumentException(__('theme.v5.activation_invalid'));
         }
         $this->activeTheme = $safeTheme;
+        $this->searchPathsCache = [];
+        $this->resolvedTemplateCache = [];
+        $this->contextCache = [];
     }
 
     public function setPreviewTheme(?string $theme): void
     {
         if ($theme === null) {
             $this->previewTheme = null;
+            $this->searchPathsCache = [];
+            $this->resolvedTemplateCache = [];
+            $this->contextCache = [];
             return;
         }
         $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($theme);
@@ -70,6 +84,9 @@ class ThemeManager
             throw new InvalidArgumentException(__('theme.v5.preview_invalid'));
         }
         $this->previewTheme = $safeTheme;
+        $this->searchPathsCache = [];
+        $this->resolvedTemplateCache = [];
+        $this->contextCache = [];
     }
 
     public function applyPreviewToken(string $token, string $subject = '', ?\App\View\Theme\ThemePreviewToken $verifier = null): bool
@@ -79,6 +96,9 @@ class ThemeManager
             return false;
         }
         $this->previewTheme = $slug;
+        $this->searchPathsCache = [];
+        $this->resolvedTemplateCache = [];
+        $this->contextCache = [];
         return true;
     }
 
@@ -90,7 +110,11 @@ class ThemeManager
 
     public function resolveTemplate(string $template): string
     {
-        return $this->cascadeResolver->resolveTemplate($template, $this->getContext());
+        $cacheKey = $this->getActiveTheme() . ':' . $template;
+        if (isset($this->resolvedTemplateCache[$cacheKey])) {
+            return $this->resolvedTemplateCache[$cacheKey];
+        }
+        return $this->resolvedTemplateCache[$cacheKey] = $this->cascadeResolver->resolveTemplate($template, $this->getContext());
     }
 
     public function themeAsset(string $path, bool $isDev = false): string
@@ -115,13 +139,18 @@ class ThemeManager
 
     public function getContext(string $locale = 'en', bool $rightToLeft = false, string $tenantId = 'default'): ThemeContext
     {
+        $cacheKey = $this->getActiveTheme() . ':' . $locale . ':' . ($rightToLeft ? '1' : '0') . ':' . $tenantId . ':' . ($this->previewTheme !== null ? '1' : '0');
+        if (isset($this->contextCache[$cacheKey])) {
+            return $this->contextCache[$cacheKey];
+        }
+
         $baseTheme = $this->getThemeManifest(ThemeManifest::BASE_SLUG);
         if ($baseTheme === null) {
             throw new InvalidArgumentException(__('theme.v5.base_missing'));
         }
         $activeTheme = $this->getThemeManifest($this->getActiveTheme()) ?? $baseTheme;
         $hierarchy = $this->cascadeResolver->resolveHierarchy($activeTheme, $baseTheme);
-        return new ThemeContext(
+        return $this->contextCache[$cacheKey] = new ThemeContext(
             theme: $activeTheme,
             baseTheme: $baseTheme,
             locale: $locale,
@@ -134,7 +163,11 @@ class ThemeManager
 
     public function getTemplateSearchPaths(): array
     {
-        return $this->getContext()->templateDirectories();
+        $active = $this->getActiveTheme();
+        if (isset($this->searchPathsCache[$active])) {
+            return $this->searchPathsCache[$active];
+        }
+        return $this->searchPathsCache[$active] = $this->getContext()->templateDirectories();
     }
 
     public function getThemeManifest(string $theme): ?ThemeManifest

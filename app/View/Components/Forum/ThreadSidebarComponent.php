@@ -6,7 +6,6 @@ namespace App\View\Components\Forum;
 
 use App\Application\Contracts\SimilarTopicFinderInterface;
 use App\Core\UploadPathConfig;
-use App\View\AvatarIdentityResolver;
 use App\View\Components\AbstractComponent;
 use Throwable;
 
@@ -158,13 +157,7 @@ final class ThreadSidebarComponent extends AbstractComponent
             $avatarUrl = (string)$user['avatar'] !== '' ? UploadPathConfig::getAvatarUrl((string)$user['avatar']) : '';
             $profileUrl = ($uId > 0 && function_exists('route')) ? route('user.profile', ['username' => $user['name'], 'id' => (string)$uId]) : '#';
 
-            if (function_exists('render_partial')) {
-                $avatarItemHtml = render_partial('avatar', ['username' => $user['name'], 'avatarUrl' => $avatarUrl, 'userId' => $uId, 'size' => 36, 'loading' => 'lazy', 'class' => 'sidebar-participants__avatar-box']);
-            } else {
-                $initials = AvatarIdentityResolver::resolveInitials($user['name']);
-                $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($user['name'], $uId);
-                $avatarItemHtml = "<div class='user-avatar-wrap w-9 h-9 min-w-9 min-h-9 text-xs' data-user-avatar data-avatar-size='36'><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
-            }
+            $avatarItemHtml = render_partial('avatar', ['username' => $user['name'], 'avatarUrl' => $avatarUrl, 'userId' => $uId, 'size' => 36, 'loading' => 'lazy', 'class' => 'sidebar-participants__avatar-box']);
 
             $items[] = [
                 'id' => $uId,

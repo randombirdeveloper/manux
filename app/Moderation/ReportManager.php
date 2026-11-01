@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Moderation;
 
-use App\Application\Contracts\ReportRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 use App\Domain\Entities\Report;
 
 class ReportManager

@@ -41,6 +41,12 @@ final class CqrsHandlerRegistrationParityTest extends TestCase
         $this->assertNotEmpty($commands);
 
         $container = Container::getInstance();
+        if (!$container->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)) {
+            (new \App\Providers\DatabaseServiceProvider($container))->register();
+        }
+        if (!$container->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+            (new \App\Providers\AuthServiceProvider($container))->register();
+        }
         $provider = new CqrsServiceProvider($container);
         $provider->register();
 
@@ -78,6 +84,9 @@ final class CqrsHandlerRegistrationParityTest extends TestCase
         $this->assertNotEmpty($queries);
 
         $container = Container::getInstance();
+        if (!$container->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)) {
+            (new \App\Providers\DatabaseServiceProvider($container))->register();
+        }
         $provider = new CqrsServiceProvider($container);
         $provider->register();
 

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Application\Auth\EmailChangeService;
-use App\Application\Auth\UserSessionService;
+use App\Modules\IdentityAccess\Application\Service\UserSessionService;
 use App\Application\Services\UserSettingsDataProvider;
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserPrivacySetting;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\Domain\Repositories\UserPreferenceRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;

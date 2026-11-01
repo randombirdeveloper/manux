@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Auth\Contracts\PermissionCheckerInterface;
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Entities\Permission;
 use App\Domain\Entities\Role;
 use App\Domain\Enums\SystemCapability;

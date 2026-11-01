@@ -148,9 +148,7 @@ final class EventRegistry
 
     private function registerDefaults(): void
     {
-        $this->register('thread.created', \App\Events\ThreadCreatedEvent::class, [
-            \App\Modules\Forum\Domain\Event\ThreadCreated::class,
-            'App\\Events\\ThreadCreatedEvent',
+        $this->register('thread.created', \App\Modules\Forum\Domain\Event\ThreadCreated::class, [
             'App\\Modules\\Forum\\Domain\\Event\\ThreadCreated',
         ]);
         $this->register('moderation.action', \App\Events\ModerationActionEvent::class, [

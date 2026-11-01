@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Database\Query;
 
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
+use App\Database\Dialects\DialectInterface;
 use App\Database\MemoryPdo;
 use PDO;
-use Throwable;
 
 class QueryExecutor
 {
@@ -26,24 +27,18 @@ class QueryExecutor
         return $this->connection;
     }
 
-    public function getDriverName(): string
+    public function getDialect(): DialectInterface
     {
-        $pdo = $this->getPdo();
-        if ($pdo instanceof PDO) {
-            try {
-                $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-                if ($driver !== '') {
-                    return $driver;
-                }
-            } catch (Throwable $e) {
-                error_log('[query.builder] driver attribute lookup failed: ' . $e->getMessage());
-            }
+        if ($this->connection instanceof Connection) {
+            return $this->connection->getDialect();
         }
 
-        if ($this->connection instanceof Connection) {
-            return $this->connection->isSqlite() ? 'sqlite' : 'mysql';
-        }
-        return 'sqlite';
+        return DialectFactory::fromPdo($this->getPdo());
+    }
+
+    public function getDriverName(): string
+    {
+        return $this->getDialect()->getDriverName();
     }
 
     public function get(QueryBuilder $builder): array
@@ -93,7 +88,7 @@ class QueryExecutor
     public function count(QueryBuilder $builder, string $column = '*'): int
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("COUNT(" . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('COUNT(' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);
@@ -103,7 +98,7 @@ class QueryExecutor
     public function countDistinct(QueryBuilder $builder, string $column): int
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("COUNT(DISTINCT " . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('COUNT(DISTINCT ' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);
@@ -113,7 +108,7 @@ class QueryExecutor
     public function sum(QueryBuilder $builder, string $column): int|float
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("SUM(" . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('SUM(' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);
@@ -123,7 +118,7 @@ class QueryExecutor
     public function avg(QueryBuilder $builder, string $column): int|float
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("AVG(" . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('AVG(' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);
@@ -133,7 +128,7 @@ class QueryExecutor
     public function min(QueryBuilder $builder, string $column): mixed
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("MIN(" . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('MIN(' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);
@@ -143,7 +138,7 @@ class QueryExecutor
     public function max(QueryBuilder $builder, string $column): mixed
     {
         $clone = clone $builder;
-        $clone->clearSelect()->selectRaw("MAX(" . SqlCompiler::escapeColumn($column) . ") AS aggregate");
+        $clone->clearSelect()->selectRaw('MAX(' . SqlCompiler::escapeColumn($column) . ') AS aggregate');
         $clone->reorder();
         $clone->clearLimit();
         $row = $this->first($clone);

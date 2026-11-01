@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Application\Auth\UserSessionService;
+use App\Modules\IdentityAccess\Application\Service\UserSessionService;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;

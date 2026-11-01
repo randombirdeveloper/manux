@@ -36,19 +36,10 @@ final class TopicTemplatesPluginServiceProvider implements FeatureProviderInterf
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('TopicTemplatesPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('topic_templates', $locale, $group, [], $file);
-                }
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'topic_templates',
+            \App\Core\Path::plugin('TopicTemplatesPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

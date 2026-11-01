@@ -22,8 +22,8 @@ final class PollAdvancedFeaturesTest extends TestCase
     {
         $this->store = new FakeEntityStore();
         $translator = new Translator('en');
-        $polls = new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->store);
-        $options = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->store);
+        $polls = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository($this->store);
+        $options = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->store);
         $votes = new \App\Infrastructure\Persistence\EntityManagerVoteRepository($this->store);
         $this->controller = new PollApiController($polls, $options, $votes, $translator, null);
 

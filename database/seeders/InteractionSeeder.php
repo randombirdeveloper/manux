@@ -132,7 +132,7 @@ class InteractionSeeder extends Seeder
                     'type' => 'thread_reply',
                     'data' => json_encode([
                         'title' => 'Konunuza Yeni Yanıt',
-                        'message' => 'moderator kullanıcısı Manux Forum Hoş Geldiniz konusuna yanıt yazdı.',
+                        'message' => 'moderator kullanıcısı Manux Hoş Geldiniz konusuna yanıt yazdı.',
                         'icon' => 'fa-comment',
                         'color' => 'text-brand-400',
                         'bg' => 'bg-brand-500/15',

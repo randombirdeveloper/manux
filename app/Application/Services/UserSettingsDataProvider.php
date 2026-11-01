@@ -9,7 +9,7 @@ use App\Domain\Repositories\BookmarkRepositoryInterface;
 use App\Domain\Repositories\PendingEmailChangeRepositoryInterface;
 use App\Domain\Repositories\SubscriptionRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class UserSettingsDataProvider
 {

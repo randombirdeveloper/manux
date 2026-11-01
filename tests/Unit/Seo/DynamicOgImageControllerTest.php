@@ -24,7 +24,7 @@ final class DynamicOgImageControllerTest extends TestCase
         $thread->category_id = 1;
         $thread->user_id = 2;
         $thread->reply_count = 5;
-        $thread->view_count = 120;
+        $thread->views = 120;
 
         $category = new Category();
         $category->id = 1;
@@ -33,7 +33,7 @@ final class DynamicOgImageControllerTest extends TestCase
 
         $user = new User();
         $user->id = 2;
-        $user->username = 'tester';
+        $user->username = 'şahin';
 
         $threadRepo = $this->createMock(ThreadRepositoryInterface::class);
         $threadRepo->method('find')->with(10)->willReturn($thread);
@@ -54,7 +54,8 @@ final class DynamicOgImageControllerTest extends TestCase
         $this->assertStringContainsString('<svg', $body);
         $this->assertStringContainsString('Modern PHP Framework', $body);
         $this->assertStringContainsString('General Discussion', $body);
-        $this->assertStringContainsString('tester', $body);
+        $this->assertStringContainsString('şahin', $body);
+        $this->assertStringContainsString('>Ş</text>', $body);
     }
 
     public function testReturns404WhenThreadNotFound(): void

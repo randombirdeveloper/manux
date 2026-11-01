@@ -13,17 +13,20 @@ final class ExtensionLifecycleManager
     private ExtensionStateStoreInterface $stateStore;
     private DependencyResolver $resolver;
     private ?ContributionAggregator $aggregator;
+    private ExtensionDependencyGuard $dependencyGuard;
 
     public function __construct(
         BootCoordinator $coordinator,
         ExtensionStateStoreInterface $stateStore,
         ?DependencyResolver $resolver = null,
-        ?ContributionAggregator $aggregator = null
+        ?ContributionAggregator $aggregator = null,
+        ?ExtensionDependencyGuard $dependencyGuard = null
     ) {
         $this->coordinator = $coordinator;
         $this->stateStore = $stateStore;
         $this->resolver = $resolver ?? new DependencyResolver();
         $this->aggregator = $aggregator;
+        $this->dependencyGuard = $dependencyGuard ?? new ExtensionDependencyGuard();
     }
 
     public function activate(string $extensionId): int
@@ -34,6 +37,8 @@ final class ExtensionLifecycleManager
         }
 
         $activeIds = $this->stateStore->getActiveExtensionIds();
+        $this->dependencyGuard->assertCanAttach($manifests[$extensionId], $activeIds, $manifests);
+
         if (!in_array($extensionId, $activeIds, true)) {
             $activeIds[] = $extensionId;
         }
@@ -67,6 +72,7 @@ final class ExtensionLifecycleManager
             return $lastRevision;
         }
 
+        $this->dependencyGuard->assertNoAttachedDependents($extensionId, $activeManifests);
         $this->resolver->assertCanDeactivate($extensionId, $activeManifests);
 
         if ($this->aggregator !== null) {
@@ -78,6 +84,10 @@ final class ExtensionLifecycleManager
 
     public function getState(string $extensionId): ExtensionState
     {
+        if ($this->coordinator->isFailed($extensionId)) {
+            return ExtensionState::SAFE_MODE;
+        }
+
         $manifests = $this->coordinator->getDiscoveredManifests();
         if (empty($manifests)) {
             $manifests = $this->coordinator->discover();

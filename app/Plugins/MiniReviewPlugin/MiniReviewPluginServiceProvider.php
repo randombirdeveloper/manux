@@ -52,15 +52,10 @@ final class MiniReviewPluginServiceProvider implements FeatureProviderInterface,
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('MiniReviewPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('minireview', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'minireview',
+            \App\Core\Path::plugin('MiniReviewPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

@@ -6,7 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tag;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 
 class EntityManagerTagRepository implements TagRepositoryInterface
 {

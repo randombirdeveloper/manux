@@ -7,7 +7,8 @@ namespace App\Modules\Forum\Application\Service;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Query\QueryBuilder;
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use Throwable;
 
 final class ThreadViewBufferService
@@ -33,34 +34,26 @@ final class ThreadViewBufferService
         }
 
         try {
-            $qb = $this->entityStore->query('thread_view_buffer');
-            $existing = $qb
-                ->select('views_delta')
-                ->where('thread_id', $threadId)
-                ->where('tenant_id', $tenantId)
-                ->first();
-
             $now = date('Y-m-d H:i:s');
             $writeQb = $this->entityStore->query('thread_view_buffer');
             if (!$writeQb instanceof QueryBuilder) {
                 return;
             }
-            if ($existing !== null) {
-                $currentDelta = (int)($existing['views_delta'] ?? 0);
-                $writeQb
-                    ->where('thread_id', $threadId)
-                    ->where('tenant_id', $tenantId)
-                    ->update([
-                        'views_delta' => $currentDelta + $delta,
+            $affected = $writeQb
+                ->where('thread_id', $threadId)
+                ->where('tenant_id', $tenantId)
+                ->increment('views_delta', $delta, ['updated_at' => $now]);
+
+            if ($affected === 0) {
+                $upsertQb = $this->entityStore->query('thread_view_buffer');
+                if ($upsertQb instanceof QueryBuilder) {
+                    $upsertQb->upsert([
+                        'thread_id' => $threadId,
+                        'tenant_id' => $tenantId,
+                        'views_delta' => $this->buffer[$tenantId][$threadId],
                         'updated_at' => $now,
-                    ]);
-            } else {
-                $writeQb->insert([
-                    'thread_id' => $threadId,
-                    'tenant_id' => $tenantId,
-                    'views_delta' => $delta,
-                    'updated_at' => $now,
-                ]);
+                    ], ['tenant_id', 'thread_id'], ['views_delta', 'updated_at']);
+                }
             }
         } catch (Throwable $e) {
             error_log($e->getMessage());
@@ -101,48 +94,59 @@ final class ThreadViewBufferService
             ? [$tenantId => $this->buffer[$tenantId] ?? []]
             : $this->buffer;
 
+        $useBulkIncrement = $this->entityStore !== null
+            && ($this->threads === null || $this->threads instanceof EntityManagerThreadRepository);
+
         foreach ($tenantsToFlush as $tId => $threadDeltas) {
+            $flushedIdsForTenant = [];
+            $threadIdsByDelta = [];
+
             foreach ($threadDeltas as $tid => $rawDelta) {
                 $delta = (int)$rawDelta;
                 if ($delta <= 0) {
                     continue;
                 }
 
-                $applied = false;
+                $threadId = (int)$tid;
+                $flushedIdsForTenant[] = $threadId;
+                unset($this->buffer[$tId][$tid]);
+
+                if ($useBulkIncrement) {
+                    $threadIdsByDelta[$delta][] = $threadId;
+                    continue;
+                }
+
                 if ($this->threads !== null) {
-                    $thread = $this->threads->find((int)$tid);
+                    $thread = $this->threads->find($threadId);
                     if ($thread instanceof Thread) {
                         $thread->views = max(0, $thread->views + $delta);
                         $this->threads->save($thread);
-                        $applied = true;
+                        $flushedThreads++;
                     }
-                } elseif ($this->entityStore !== null) {
+                }
+            }
+
+            if ($useBulkIncrement && $this->entityStore !== null) {
+                foreach ($threadIdsByDelta as $deltaAmount => $ids) {
                     try {
-                        $this->entityStore->increment(Thread::class, 'views', $delta, ['id' => (int)$tid]);
-                        $applied = true;
+                        $flushedThreads += $this->entityStore->increment(Thread::class, 'views', (int)$deltaAmount, ['id' => $ids]);
                     } catch (Throwable $e) {
                         error_log($e->getMessage());
                     }
                 }
+            }
 
-                if ($applied) {
-                    $flushedThreads++;
-                }
-
-                unset($this->buffer[$tId][$tid]);
-
-                if ($this->entityStore !== null) {
-                    try {
-                        $delQb = $this->entityStore->query('thread_view_buffer');
-                        if ($delQb instanceof QueryBuilder) {
-                            $delQb
-                                ->where('thread_id', (int)$tid)
-                                ->where('tenant_id', (string)$tId)
-                                ->delete();
-                        }
-                    } catch (Throwable $e) {
-                        error_log($e->getMessage());
+            if ($this->entityStore !== null && $flushedIdsForTenant !== []) {
+                try {
+                    $delQb = $this->entityStore->query('thread_view_buffer');
+                    if ($delQb instanceof QueryBuilder) {
+                        $delQb
+                            ->whereIn('thread_id', $flushedIdsForTenant)
+                            ->where('tenant_id', (string)$tId)
+                            ->delete();
                     }
+                } catch (Throwable $e) {
+                    error_log($e->getMessage());
                 }
             }
         }

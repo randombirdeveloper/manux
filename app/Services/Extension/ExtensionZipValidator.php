@@ -98,6 +98,11 @@ final class ExtensionZipValidator
                 return ['valid' => false, 'error' => __('admin.modules.plugins.error_dangerous_extension')];
             }
 
+            if (str_contains(strtolower($name), '/views/') && $extension === 'php') {
+                $zip->close();
+                return ['valid' => false, 'error' => __('cli.extension_validate_php_view_forbidden', ['id' => $baseName, 'file' => $name])];
+            }
+
             if ($baseName === 'extension.json') {
                 $hasManifest = true;
             }

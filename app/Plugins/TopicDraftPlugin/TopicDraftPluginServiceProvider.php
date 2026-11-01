@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class TopicDraftPluginServiceProvider implements FeatureProviderInterface
+final class TopicDraftPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'drafts',
+                routeName: 'admin.drafts.settings',
+                labelKey: 'plugins.draft.title',
+                iconClass: 'fa-file-pen',
+                group: AdminNavGroup::CONTENT,
+                order: 90,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'topic_draft',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('topic_draft', FeatureType::PLUGIN, self::class, 100);
@@ -34,6 +55,9 @@ final class TopicDraftPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         TopicDraftPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -50,20 +74,10 @@ final class TopicDraftPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('TopicDraftPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('topic_draft', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'topic_draft',
+            \App\Core\Path::plugin('TopicDraftPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

@@ -383,8 +383,8 @@ final class AdminNewModulesTest extends TestCase
     private function createPollController(): AdminPollController
     {
         $translator = new \App\I18n\Translator();
-        $polls = new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->em);
-        $options = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em);
+        $polls = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository($this->em);
+        $options = new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em);
         return new AdminPollController(
             new \App\Application\Admin\Polls\PollCommandService($polls, $options),
             new \App\Application\Admin\Polls\PollQueryService($polls, $options),

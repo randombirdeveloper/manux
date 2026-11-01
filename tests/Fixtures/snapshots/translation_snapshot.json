@@ -294,6 +294,8 @@
                 "forgot_password_submit": "Send Reset Link",
                 "forgot_password_subtitle": "Admin Account Password Reset",
                 "forgot_password_title": "Password Reset",
+                "forbidden_desc": "You do not have permission to access this administrative resource.",
+                "forbidden_title": "403 - Access Forbidden",
                 "login_failed_title": "Login Failed",
                 "login_processing": "Signing in...",
                 "login_success": "Login successful, redirecting...",
@@ -2148,7 +2150,7 @@
                 "none": "None",
                 "copied": "Link copied to clipboard!",
                 "copy_failed": "Failed to copy link.",
-                "app_name": "Manux Forum & Blog",
+                "app_name": "Manux",
                 "anonymous_author": "Anonymous",
                 "guest": "Guest",
                 "pagination": "Pagination",
@@ -3681,6 +3683,7 @@
             "database_driver_mismatch": "The database driver configuration has conflicting environment settings.",
             "database_locked": "Database operation timed out due to high concurrency lock",
             "entity_metadata_missing": "Persistence metadata is missing for :entity.",
+            "error": "Error",
             "fatal_error": "A fatal system error was encountered",
             "forbidden": "You do not have permission to perform this operation",
             "general": "An error occurred while processing the request.",
@@ -3977,7 +3980,7 @@
             "filter_applied": "Filter hook :tag applied successfully."
         },
         "installer": {
-            "title": "Manux Forum Installation Wizard",
+            "title": "Manux Installation Wizard",
             "subtitle": "Configure database, create administrator account, and prepare your forum for launch.",
             "step_requirements": "System Requirements",
             "step_database": "Database Configuration",
@@ -4006,13 +4009,13 @@
             "btn_install_now": "Start Installation",
             "installing_schema": "Migrating database tables...",
             "installing_seed": "Bootstrapping system defaults and administrator...",
-            "installed_success": "Manux Forum has been successfully installed!",
+            "installed_success": "Manux has been successfully installed!",
             "installed_success_desc": "Your forum is now completely set up and ready for members.",
             "cron_instruction": "Configure the hosting cron job on your cPanel or server:",
             "btn_go_to_admin": "Go to Admin Panel",
             "btn_go_to_home": "Visit Forum",
             "btn_migrate_community": "Migrate Existing Forum",
-            "already_installed": "Manux Forum is already installed.",
+            "already_installed": "Manux is already installed.",
             "db_name_placeholder": "e.g. forum_db",
             "ready_to_install": "Ready to Install",
             "summary_database": "Database",
@@ -4449,7 +4452,7 @@
             },
             "threads": {
                 "rules": {
-                    "title": "Manux Forum Rules",
+                    "title": "Manux Rules",
                     "content": "<h2>Manux community rules</h2><ol><li>Debate ideas without attacking people.</li><li>Clearly mark any section containing spoilers.</li><li>Piracy links, hate speech and harassment are prohibited.</li><li>Open topics in the relevant anime or manga category.</li><li>Credit creators and link sources when using references.</li></ol><p>These rules keep the community safe, spoiler-aware and enjoyable.</p>"
                 },
                 "welcome": {
@@ -5156,7 +5159,7 @@
         },
         "migration": {
             "title": "Migration Center",
-            "subtitle": "Zero-downtime data migration and verification engine from legacy forum platforms to Manux Forum.",
+            "subtitle": "Zero-downtime data migration and verification engine from legacy forum platforms to Manux.",
             "new_migration": "Start New Migration",
             "runs_history": "Migration Runs & Sessions",
             "run_uuid": "Run UUID",
@@ -7036,7 +7039,8 @@
             "view_card": "Card",
             "view_compact": "Compact",
             "view_mode": "View Mode",
-            "view_thread": "View Topic"
+            "view_thread": "View Topic",
+            "omni_post_in_thread": "Post in Thread #:id"
         },
         "season_hub": {
             "title": "Seasonal Anime Hub",
@@ -7232,7 +7236,7 @@
                 "accepted": "Accepted"
             },
             "og": {
-                "site_name": "Forum Framework"
+                "site_name": "Manux"
             },
             "jsonld": {
                 "accepted_answer": "Accepted Solution"
@@ -7291,6 +7295,7 @@
                 "preview_expired": "The theme preview token is invalid or has expired.",
                 "preview_invalid": "The selected preview theme does not satisfy the theme API v5 contract.",
                 "provider_forbidden": "Themes cannot register PHP service providers.",
+                "pure_twig_required": "All view templates must use the Twig (.twig) engine; PHP view files are strictly forbidden.",
                 "routes_forbidden": "Themes cannot register routes.",
                 "scaffold_encode_failed": "The theme manifest could not be encoded.",
                 "scaffold_exists": "A theme already exists at :path.",
@@ -8458,6 +8463,8 @@
                 "forgot_password_submit": "Sıfırlama Bağlantısı Gönder",
                 "forgot_password_subtitle": "Yönetici Hesabı Şifre Sıfırlama",
                 "forgot_password_title": "Şifre Sıfırlama",
+                "forbidden_desc": "Bu yönetimsel kaynağa erişim yetkiniz bulunmamaktadır.",
+                "forbidden_title": "403 - Erişim Yasak",
                 "login_failed_title": "Giriş Başarısız",
                 "login_processing": "Giriş yapılıyor...",
                 "login_success": "Giriş başarılı, yönlendiriliyorsunuz...",
@@ -10312,7 +10319,7 @@
                 "none": "Yok",
                 "copied": "Bağlantı panoya kopyalandı!",
                 "copy_failed": "Bağlantı kopyalanamadı.",
-                "app_name": "Manux Forum & Blog",
+                "app_name": "Manux",
                 "anonymous_author": "Anonim",
                 "guest": "Misafir",
                 "pagination": "Sayfalama",
@@ -11845,6 +11852,7 @@
             "database_driver_mismatch": "Veritabanı sürücü yapılandırmasında çelişen ortam ayarları var.",
             "database_locked": "Veritabanı yoğun eşzamanlılık kilidi nedeniyle zaman aşımına uğradı",
             "entity_metadata_missing": ":entity için kalıcılık metaverisi bulunamadı.",
+            "error": "Hata",
             "fatal_error": "Kritik bir sistem hatası ile karşılaşıldı",
             "forbidden": "Bu işlemi gerçekleştirmek için yetkiniz bulunmamaktadır",
             "general": "İşlem gerçekleştirilirken bir hata oluştu.",
@@ -11858,17 +11866,17 @@
             "interface_not_implemented": "arayüzü uygulamıyor",
             "internal_error": "Beklenmeyen bir sunucu hatası meydana geldi",
             "invalid_captcha": "Geçersiz güvenlik kodu doğrulama yanıtı.",
-            "invalid_route_handler": "Rota i?leyicisi ge?ersiz.",
-            "invalid_schema_identifier": "?ema tan?mlay?c?s? ge?ersiz.",
+            "invalid_route_handler": "Rota işleyicisi geçersiz.",
+            "invalid_schema_identifier": "Şema tanımlayıcısı geçersiz.",
             "invalid_tenant_id": "Kiracı kimliği geçersiz.",
-            "invalid_upload_content": "Y?klenen dosya i?eri?i izin verilen bi?imlerden biriyle e?le?miyor.",
+            "invalid_upload_content": "Yüklenen dosya içeriği izin verilen biçimlerden biriyle eşleşmiyor.",
             "job_failed": "Kuyruk işi başarısız oldu.",
             "mail_configuration_invalid": "E-posta aktarım yapılandırması geçersiz.",
             "mail_delivery_failed": "E-posta teslimi başarısız oldu.",
             "mail_header_invalid": "E-posta başlık verisi geçersiz.",
             "media_optimization_failed": "Medya optimizasyonu başarısız oldu.",
             "method_missing": "metodu eksik",
-            "method_not_allowed": "?stek y?ntemine bu kaynak i?in izin verilmiyor.",
+            "method_not_allowed": "İstek yöntemine bu kaynak için izin verilmiyor.",
             "missing_primary_key": "Birincil anahtarı (primary key) olmayan varlık güncellenemez",
             "not_found": "İstenen kaynak bulunamadı",
             "oauth_account_link_required": "Bu OAuth hesabını bağlamak için önce oturum açın.",
@@ -11883,13 +11891,13 @@
             "realtime_configuration_missing": "Gerçek zamanlı entegrasyon yapılandırması eksik.",
             "realtime_endpoint_invalid": "Gerçek zamanlı entegrasyon uç noktası geçersiz.",
             "realtime_topic_invalid": "Gerçek zamanlı konu geçersiz.",
-            "route_binding_failed": "Rota parametreleri ge?ersiz.",
+            "route_binding_failed": "Rota parametreleri geçersiz.",
             "route_not_found": ":name adlı rota bulunamadı.",
-            "route_parameter_invalid": ":parameter rota parametresi ge?ersiz.",
+            "route_parameter_invalid": ":parameter rota parametresi geçersiz.",
             "route_parameter_missing": ":parameter rota parametresi eksik.",
             "search_index_invalid": "Arama dizini adı geçersiz.",
             "search_lookup_failed": "Arama sorgusu başarısız oldu.",
-            "security_secret_missing": "En az 32 baytl?k bir g?venlik anahtar? yap?land?r?lmal?d?r.",
+            "security_secret_missing": "En az 32 baytlık bir güvenlik anahtarı yapılandırılmalıdır.",
             "signed_url_invalid": "İmzalı medya bağlantısı geçersiz veya süresi dolmuş.",
             "slow_query": "Yavaş veritabanı sorgusu tespit edildi.",
             "storage_configuration_missing": "Nesne depolama yapılandırması eksik.",
@@ -11902,8 +11910,8 @@
             "unhandled_exception": "İşlenmeyen bir uygulama hatası oluştu.",
             "validation_failed": "Gönderilen veri geçersizdir.",
             "required_field": "Bu alan zorunludur.",
-            "webhook_delivery_failed": "Webhook teslimat? ba?ar?s?z oldu.",
-            "webhook_target_rejected": "Webhook hedefi i?in eri?ime izin verilmiyor.",
+            "webhook_delivery_failed": "Webhook teslimatı başarısız oldu.",
+            "webhook_target_rejected": "Webhook hedefi için erişime izin verilmiyor.",
             "not_found_404_subtitle": "Aradığınız sayfa silinmiş, taşınmış veya bağlantı adresi yanlış yazılmış olabilir.",
             "quick_search_title": "Forum İçinde Arama Yapın",
             "quick_search_placeholder": "Konu, mesaj veya anahtar kelime arayın...",
@@ -12141,7 +12149,7 @@
             "filter_applied": ":tag filtre kancası başarıyla uygulandı."
         },
         "installer": {
-            "title": "Manux Forum Kurulum Sihirbazı",
+            "title": "Manux Kurulum Sihirbazı",
             "subtitle": "Veritabanınızı yapılandırın, yönetici hesabınızı oluşturun ve forumunuzu kullanıma hazırlayın.",
             "step_requirements": "Sistem Gereksinimleri",
             "step_database": "Veritabanı Yapılandırması",
@@ -12170,13 +12178,13 @@
             "btn_install_now": "Kurulumu Başlat",
             "installing_schema": "Veritabanı şeması ve tablolar oluşturuluyor...",
             "installing_seed": "Sistem rolleri, ayarları ve yönetici hesabı oluşturuluyor...",
-            "installed_success": "Manux Forum başarıyla kuruldu ve yayına hazır!",
+            "installed_success": "Manux başarıyla kuruldu ve yayına hazır!",
             "installed_success_desc": "Forumunuz artık tamamen kuruldu ve üyeler için hazır.",
             "cron_instruction": "Arka plan işleri için hosting cPanel / sunucu cron görevinizi şu şekilde ekleyin:",
             "btn_go_to_admin": "Yönetim Paneline Git",
             "btn_go_to_home": "Forumu Görüntüle",
             "btn_migrate_community": "Eski Forumu Taşı",
-            "already_installed": "Manux Forum zaten kurulu.",
+            "already_installed": "Manux zaten kurulu.",
             "db_name_placeholder": "Örn: forum_db",
             "ready_to_install": "Kuruluma Hazır",
             "summary_database": "Veritabanı",
@@ -12613,7 +12621,7 @@
             },
             "threads": {
                 "rules": {
-                    "title": "Manux Forum Kuralları",
+                    "title": "Manux Kuralları",
                     "content": "<h2>Manux topluluk kuralları</h2><ol><li>Fikirleri tartışın, kişilere saldırmayın.</li><li>Spoiler içeren bölümleri açıkça işaretleyin.</li><li>Korsan indirme bağlantıları, nefret söylemi ve taciz yasaktır.</li><li>Konu başlıklarını ilgili anime veya manga kategorisinde açın.</li><li>Kaynak kullandığınızda eser sahibini ve bağlantıyı belirtin.</li></ol><p>Kurallar topluluğu güvenli, spoiler konusunda dikkatli ve keyifli tutmak için uygulanır.</p>"
                 },
                 "welcome": {
@@ -13320,7 +13328,7 @@
         },
         "migration": {
             "title": "Geçiş Merkezi",
-            "subtitle": "Eski forum platformlarından Manux Forum mimarisine kesintisiz veri aktarımı ve doğrulama motoru.",
+            "subtitle": "Eski forum platformlarından Manux mimarisine kesintisiz veri aktarımı ve doğrulama motoru.",
             "new_migration": "Yeni Geçiş Başlat",
             "runs_history": "Geçiş Geçmişi ve Oturumlar",
             "run_uuid": "Oturum Kimliği (UUID)",
@@ -15200,7 +15208,8 @@
             "view_card": "Kart",
             "view_compact": "Kompakt",
             "view_mode": "Görünüm Modu",
-            "view_thread": "Konuyu Aç"
+            "view_thread": "Konuyu Aç",
+            "omni_post_in_thread": "Konu #:id içindeki mesaj"
         },
         "season_hub": {
             "title": "Sezonluk Anime Merkezi",
@@ -15396,7 +15405,7 @@
                 "accepted": "Kabul edildi"
             },
             "og": {
-                "site_name": "Forum Framework"
+                "site_name": "Manux"
             },
             "jsonld": {
                 "accepted_answer": "Kabul Edilen Çözüm"
@@ -15455,6 +15464,7 @@
                 "preview_expired": "Tema önizleme anahtarı geçersiz veya süresi dolmuş.",
                 "preview_invalid": "Önizleme teması, tema API v5 sözleşmesini karşılamıyor.",
                 "provider_forbidden": "Temalar PHP servis sağlayıcısı kaydedemez.",
+                "pure_twig_required": "Tüm görünüm şablonları Twig (.twig) motorunu kullanmalıdır; PHP görünüm dosyaları kesinlikle yasaktır.",
                 "routes_forbidden": "Temalar rota kaydedemez.",
                 "scaffold_encode_failed": "Tema manifesti kodlanamadı.",
                 "scaffold_exists": ":path konumunda zaten bir tema var.",
@@ -16622,6 +16632,8 @@
                 "forgot_password_submit": "Link zum Zurücksetzen senden",
                 "forgot_password_subtitle": "Administrator-Passwort zurücksetzen",
                 "forgot_password_title": "Passwort zurücksetzen",
+                "forbidden_desc": "Sie haben keine Berechtigung, auf diese administrative Ressource zuzugreifen.",
+                "forbidden_title": "403 - Zugriff verweigert",
                 "login_failed_title": "Anmeldung fehlgeschlagen",
                 "login_processing": "Wird angemeldet...",
                 "login_success": "Anmeldung erfolgreich, Weiterleitung...",
@@ -18476,7 +18488,7 @@
                 "none": "Keine",
                 "copied": "Link in die Zwischenablage kopiert!",
                 "copy_failed": "Link konnte nicht kopiert werden.",
-                "app_name": "Manux Forum & Blog",
+                "app_name": "Manux",
                 "anonymous_author": "Anonym",
                 "guest": "Gast",
                 "pagination": "Seitennummerierung",
@@ -20009,6 +20021,7 @@
             "database_driver_mismatch": "Die Datenbanktreiber-Konfiguration enthält widersprüchliche Umgebungseinstellungen.",
             "database_locked": "Zeitüberschreitung der Datenbankoperation aufgrund hoher Nebenläufigkeit",
             "entity_metadata_missing": "Persistenzmetadaten für :entity fehlen.",
+            "error": "Fehler",
             "fatal_error": "Ein kritischer Systemfehler ist aufgetreten",
             "forbidden": "Sie haben keine Berechtigung, diese Aktion auszuführen",
             "general": "Beim Verarbeiten der Anfrage ist ein Fehler aufgetreten.",
@@ -20022,17 +20035,17 @@
             "interface_not_implemented": "implementiert nicht",
             "internal_error": "Ein unerwarteter interner Serverfehler ist aufgetreten",
             "invalid_captcha": "Ungültiger Captcha-Verifizierungscode.",
-            "invalid_route_handler": "Der Routen-Handler ist ung?ltig.",
-            "invalid_schema_identifier": "Der Schemabezeichner ist ung?ltig.",
+            "invalid_route_handler": "Der Routen-Handler ist ungültig.",
+            "invalid_schema_identifier": "Der Schemabezeichner ist ungültig.",
             "invalid_tenant_id": "Die Mandantenkennung ist ungültig.",
-            "invalid_upload_content": "Der Inhalt der hochgeladenen Datei entspricht keinem zul?ssigen Format.",
+            "invalid_upload_content": "Der Inhalt der hochgeladenen Datei entspricht keinem zulässigen Format.",
             "job_failed": "Der Warteschlangenauftrag ist fehlgeschlagen.",
             "mail_configuration_invalid": "Die Mail-Transportkonfiguration ist ungültig.",
             "mail_delivery_failed": "Die E-Mail-Zustellung ist fehlgeschlagen.",
             "mail_header_invalid": "Die E-Mail-Kopfdaten sind ungültig.",
             "media_optimization_failed": "Die Medienoptimierung ist fehlgeschlagen.",
             "method_missing": "Methode fehlt",
-            "method_not_allowed": "Die Anfragemethode ist f?r diese Ressource nicht zul?ssig.",
+            "method_not_allowed": "Die Anfragemethode ist für diese Ressource nicht zulässig.",
             "missing_primary_key": "Entität ohne Primärschlüssel kann nicht aktualisiert werden",
             "not_found": "Die angeforderte Ressource konnte nicht gefunden werden",
             "oauth_account_link_required": "Melden Sie sich zuerst an, um dieses OAuth-Konto zu verknüpfen.",
@@ -20047,13 +20060,13 @@
             "realtime_configuration_missing": "Die Echtzeit-Integrationskonfiguration ist unvollständig.",
             "realtime_endpoint_invalid": "Der Echtzeit-Integrationsendpunkt ist ungültig.",
             "realtime_topic_invalid": "Das Echtzeit-Thema ist ungültig.",
-            "route_binding_failed": "Die Routenparameter sind ung?ltig.",
+            "route_binding_failed": "Die Routenparameter sind ungültig.",
             "route_not_found": "Die benannte Route :name ist nicht vorhanden.",
-            "route_parameter_invalid": "Der Routenparameter :parameter ist ung?ltig.",
+            "route_parameter_invalid": "Der Routenparameter :parameter ist ungültig.",
             "route_parameter_missing": "Der Routenparameter :parameter fehlt.",
             "search_index_invalid": "Der Suchindexname ist ungültig.",
             "search_lookup_failed": "Die Suchabfrage ist fehlgeschlagen.",
-            "security_secret_missing": "Ein Sicherheitsschl?ssel mit mindestens 32 Byte muss konfiguriert werden.",
+            "security_secret_missing": "Ein Sicherheitsschlüssel mit mindestens 32 Byte muss konfiguriert werden.",
             "signed_url_invalid": "Der signierte Medienlink ist ungültig oder abgelaufen.",
             "slow_query": "Langsamer Datenbankabfrage erkannt.",
             "storage_configuration_missing": "Die Objektspeicherkonfiguration ist unvollständig.",
@@ -20067,7 +20080,7 @@
             "validation_failed": "Die übermittelten Daten sind ungültig.",
             "required_field": "Dieses Feld ist erforderlich.",
             "webhook_delivery_failed": "Die Webhook-Zustellung ist fehlgeschlagen.",
-            "webhook_target_rejected": "Das Webhook-Ziel ist nicht zul?ssig.",
+            "webhook_target_rejected": "Das Webhook-Ziel ist nicht zulässig.",
             "not_found_404_subtitle": "Die von Ihnen gesuchte Seite wurde möglicherweise entfernt, umbenannt oder ist vorübergehend nicht erreichbar.",
             "quick_search_title": "Community Durchsuchen",
             "quick_search_placeholder": "Themen, Beiträge oder Stichwörter suchen...",
@@ -20305,7 +20318,7 @@
             "filter_applied": "Filter-Hook :tag erfolgreich angewendet."
         },
         "installer": {
-            "title": "Manux Forum Installationsassistent",
+            "title": "Manux Installationsassistent",
             "subtitle": "Datenbank konfigurieren, Administratorkonto erstellen und Forum vorbereiten.",
             "step_requirements": "Systemanforderungen",
             "step_database": "Datenbank-Konfiguration",
@@ -20334,13 +20347,13 @@
             "btn_install_now": "Installation starten",
             "installing_schema": "Datenbanktabellen werden migriert...",
             "installing_seed": "Systemstandards und Administrator werden initialisiert...",
-            "installed_success": "Manux Forum wurde erfolgreich installiert!",
+            "installed_success": "Manux wurde erfolgreich installiert!",
             "installed_success_desc": "Ihr Forum ist nun vollständig eingerichtet und bereit für Mitglieder.",
             "cron_instruction": "Richten Sie den Hosting-Cron-Job auf Ihrem Server ein:",
             "btn_go_to_admin": "Zum Admin-Bereich",
             "btn_go_to_home": "Zum Forum",
             "btn_migrate_community": "Bestehendes Forum migrieren",
-            "already_installed": "Manux Forum ist bereits installiert.",
+            "already_installed": "Manux ist bereits installiert.",
             "db_name_placeholder": "z. B. forum_db",
             "ready_to_install": "Bereit zur Installation",
             "summary_database": "Datenbank",
@@ -20777,7 +20790,7 @@
             },
             "threads": {
                 "rules": {
-                    "title": "Manux-Forenregeln",
+                    "title": "Manux-Regeln",
                     "content": "<h2>Regeln der Manux-Community</h2><ol><li>Diskutiert Ideen, ohne Personen anzugreifen.</li><li>Kennzeichnet Abschnitte mit Spoilern eindeutig.</li><li>Raubkopie-Links, Hassrede und Belästigung sind verboten.</li><li>Erstellt Themen in der passenden Anime- oder Manga-Kategorie.</li><li>Nennt Urheber und Quellen, wenn ihr Referenzen verwendet.</li></ol><p>Diese Regeln halten die Community sicher, spoilerbewusst und angenehm.</p>"
                 },
                 "welcome": {
@@ -21484,7 +21497,7 @@
         },
         "migration": {
             "title": "Migrationszentrum",
-            "subtitle": "Unterbrechungsfreie Datenmigration und Überprüfungs-Engine von Altsystemen auf Manux Forum.",
+            "subtitle": "Unterbrechungsfreie Datenmigration und Überprüfungs-Engine von Altsystemen auf Manux.",
             "new_migration": "Neue Migration starten",
             "runs_history": "Migrationsverlauf & Sitzungen",
             "run_uuid": "Sitzungs-UUID",
@@ -23364,7 +23377,8 @@
             "view_card": "Kartenansicht",
             "view_compact": "Kompakt",
             "view_mode": "Ansichtsmodus",
-            "view_thread": "Thema ansehen"
+            "view_thread": "Thema ansehen",
+            "omni_post_in_thread": "Beitrag im Thema #:id"
         },
         "season_hub": {
             "title": "Saisonaler Anime-Hub",
@@ -23560,7 +23574,7 @@
                 "accepted": "Akzeptiert"
             },
             "og": {
-                "site_name": "Forum Framework"
+                "site_name": "Manux"
             },
             "jsonld": {
                 "accepted_answer": "Akzeptierte Lösung"
@@ -23619,6 +23633,7 @@
                 "preview_expired": "Das Theme-Vorschau-Token ist ungültig oder abgelaufen.",
                 "preview_invalid": "Das Vorschau-Theme erfüllt den Theme-API-v5-Vertrag nicht.",
                 "provider_forbidden": "Themes dürfen keine PHP-Service-Provider registrieren.",
+                "pure_twig_required": "Alle Ansichtsvorlagen müssen die Twig (.twig)-Engine verwenden; PHP-Ansichtsdateien sind streng verboten.",
                 "routes_forbidden": "Themes dürfen keine Routen registrieren.",
                 "scaffold_encode_failed": "Das Theme-Manifest konnte nicht kodiert werden.",
                 "scaffold_exists": "Unter :path existiert bereits ein Theme.",

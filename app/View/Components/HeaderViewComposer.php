@@ -32,12 +32,6 @@ final class HeaderViewComposer
                     self::$cache[$userId] = $count;
                     return $count;
                 }
-                if ($container->has(\App\Domain\Repositories\NotificationRepositoryInterface::class)) {
-                    $repo = $container->get(\App\Domain\Repositories\NotificationRepositoryInterface::class);
-                    $count = (int)$repo->countUnreadByUser($userId);
-                    self::$cache[$userId] = $count;
-                    return $count;
-                }
             }
 
             if (class_exists(\App\Modules\Messaging\Application\Service\NotificationQueryService::class)) {

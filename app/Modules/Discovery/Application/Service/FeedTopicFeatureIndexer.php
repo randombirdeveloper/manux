@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
+use App\Database\Query\Expression;
 use App\Database\Query\JoinClause;
-use App\Database\Query\QueryBuilder;
 
 class FeedTopicFeatureIndexer
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private FeedExcerptService $excerptService;
 
-    public function __construct(?EntityManager $em = null, ?FeedExcerptService $excerptService = null)
+    public function __construct(?EntityStoreInterface $em = null, ?FeedExcerptService $excerptService = null)
     {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
-            ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->excerptService = $excerptService ?? new FeedExcerptService();
     }
 
@@ -33,7 +31,7 @@ class FeedTopicFeatureIndexer
             if ($tenantId === 'default') {
                 $fallback = $this->em->query('tenants')
                     ->select('id')
-                    ->where(function (QueryBuilder $q): void {
+                    ->where(function (QueryBuilderInterface $q): void {
                         $q->where('slug', 'default')->orWhere('id', 1);
                     })
                     ->orderBy('id', 'ASC')
@@ -111,21 +109,21 @@ class FeedTopicFeatureIndexer
                 't.is_pinned',
                 't.created_at',
                 't.updated_at',
-                QueryBuilder::raw('COUNT(p.id) AS post_count')
+                new Expression('COUNT(p.id) AS post_count')
             )
             ->whereNull('t.deleted_at');
 
         if ($tenantId === 'default') {
             if ($numericTenantId !== null) {
-                $qb->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                $qb->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('t.tenant_id', $numericTenantId)->orWhereNull('t.tenant_id');
-                })->where(function (QueryBuilder $q) use ($numericTenantId): void {
+                })->where(function (QueryBuilderInterface $q) use ($numericTenantId): void {
                     $q->where('c.tenant_id', $numericTenantId)->orWhereNull('c.tenant_id');
                 });
             } else {
-                $qb->where(function (QueryBuilder $q): void {
+                $qb->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('t.tenant_id')->orWhere('t.tenant_id', 1);
-                })->where(function (QueryBuilder $q): void {
+                })->where(function (QueryBuilderInterface $q): void {
                     $q->whereNull('c.tenant_id')->orWhere('c.tenant_id', 1);
                 });
             }
@@ -144,6 +142,15 @@ class FeedTopicFeatureIndexer
             return;
         }
 
+        $existingRows = $this->em->query('feed_topic_features')
+            ->select('thread_id', 'category_id', 'author_id', 'title', 'slug', 'reply_count', 'view_count', 'is_pinned', 'is_locked')
+            ->where('tenant_id', $tenantId)
+            ->get();
+        $existingByThreadId = [];
+        foreach ($existingRows as $row) {
+            $existingByThreadId[(int)$row['thread_id']] = $row;
+        }
+
         $now = date('Y-m-d H:i:s');
         $uniqueKeys = ['thread_id'];
         $updateColumns = [
@@ -151,40 +158,65 @@ class FeedTopicFeatureIndexer
             'reply_count', 'view_count', 'is_pinned', 'is_locked', 'thread_created_at', 'updated_at',
         ];
 
+        $activeThreadIds = [];
+        $rowsToUpsert = [];
         foreach ($threads as $t) {
-            $excerpt = $this->excerptService->generateExcerpt((string)$t['content'], 320);
             $threadId = (int)$t['id'];
+            $activeThreadIds[$threadId] = true;
             $replyCount = max(0, (int)$t['post_count'] - 1);
+            $categoryId = (int)$t['category_id'];
+            $authorId = (int)$t['user_id'];
+            $title = localized_value((string)$t['title']);
+            $slug = (string)$t['slug'];
+            $viewCount = (int)$t['views'];
+            $isPinned = (int)$t['is_pinned'];
+            $isLocked = (int)$t['is_locked'];
 
-            $data = [
+            $existing = $existingByThreadId[$threadId] ?? null;
+            if (
+                $existing !== null
+                && (int)$existing['category_id'] === $categoryId
+                && (int)$existing['author_id'] === $authorId
+                && (string)$existing['title'] === $title
+                && (string)$existing['slug'] === $slug
+                && (int)$existing['reply_count'] === $replyCount
+                && (int)$existing['view_count'] === $viewCount
+                && (int)$existing['is_pinned'] === $isPinned
+                && (int)$existing['is_locked'] === $isLocked
+            ) {
+                continue;
+            }
+
+            $excerpt = $this->excerptService->generateExcerpt((string)$t['content'], 320);
+
+            $rowsToUpsert[] = [
                 'thread_id' => $threadId,
                 'tenant_id' => $tenantId,
-                'category_id' => (int)$t['category_id'],
-                'author_id' => (int)$t['user_id'],
-                'title' => localized_value((string)$t['title']),
-                'slug' => (string)$t['slug'],
+                'category_id' => $categoryId,
+                'author_id' => $authorId,
+                'title' => $title,
+                'slug' => $slug,
                 'safe_excerpt' => $excerpt,
                 'reply_count' => $replyCount,
-                'view_count' => (int)$t['views'],
+                'view_count' => $viewCount,
                 'like_count' => 0,
                 'random_key' => random_int(1, 10000),
-                'is_pinned' => (int)$t['is_pinned'],
-                'is_locked' => (int)$t['is_locked'],
+                'is_pinned' => $isPinned,
+                'is_locked' => $isLocked,
                 'content_version' => 1,
                 'thread_created_at' => (string)$t['created_at'],
                 'updated_at' => $now,
             ];
-
-            $this->em->query('feed_topic_features')->upsert($data, $uniqueKeys, $updateColumns);
         }
 
-        $activeThreadIds = array_fill_keys(array_map(static fn (array $thread): int => (int)$thread['id'], $threads), true);
-        $existingThreadRows = $this->em->query('feed_topic_features')->select('thread_id')->where('tenant_id', $tenantId)->get();
+        if ($rowsToUpsert !== []) {
+            $this->em->query('feed_topic_features')->upsert($rowsToUpsert, $uniqueKeys, $updateColumns);
+        }
+
         $orphanedIds = [];
-        foreach ($existingThreadRows as $row) {
-            $idInt = (int)$row['thread_id'];
+        foreach (array_keys($existingByThreadId) as $idInt) {
             if (!isset($activeThreadIds[$idInt])) {
-                $orphanedIds[] = $idInt;
+                $orphanedIds[] = (int)$idInt;
             }
         }
 
@@ -217,7 +249,7 @@ class FeedTopicFeatureIndexer
                 't.is_pinned',
                 't.created_at',
                 't.updated_at',
-                QueryBuilder::raw('COUNT(p.id) AS post_count')
+                new Expression('COUNT(p.id) AS post_count')
             )
             ->where('t.id', $threadId)
             ->whereNull('t.deleted_at')

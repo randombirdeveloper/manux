@@ -50,7 +50,7 @@ class SearchServiceProvider extends ServiceProvider
                 $this->container->has(SearchManager::class) ? $this->container->get(SearchManager::class) : null,
                 $this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class),
                 $this->container->has(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class) ? $this->container->get(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class) : null,
-                $this->container->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? $this->container->get(\App\Domain\Repositories\UserRepositoryInterface::class) : null
+                $this->container->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null
             );
         });
 

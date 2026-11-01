@@ -86,9 +86,9 @@ final class XenForoSourceAdapter implements MigrationSourceAdapterInterface
 
         if ($optionTable !== null) {
             try {
-                $rows = $source->query("SELECT `option_value` FROM `{$optionTable}` WHERE `option_id` = 'currentVersionId' LIMIT 1");
-                if (!empty($rows[0]['option_value'])) {
-                    $version = (string)$rows[0]['option_value'];
+                $val = $source->findColumnValue($optionTable, 'option_id', 'currentVersionId', 'option_value');
+                if ($val !== null && $val !== '') {
+                    $version = (string)$val;
                 }
             } catch (\Throwable) {
                 $version = '2.2.x';

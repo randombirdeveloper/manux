@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\Vote;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Vote;
-use App\Domain\Repositories\VoteRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 use App\Exceptions\ValidationException;
 use App\Events\Hook;
 

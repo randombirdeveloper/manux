@@ -7,7 +7,7 @@ namespace App\Infrastructure\Authorization;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Entities\Tenant;
 use App\Domain\Entities\TenantMembership;
 use App\Domain\Entities\User;

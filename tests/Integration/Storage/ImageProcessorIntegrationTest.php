@@ -15,7 +15,7 @@ final class ImageProcessorIntegrationTest extends TestCase
     protected function setUp(): void
     {
         $this->processor = new ImageProcessor();
-        $this->tempDir = sys_get_temp_dir() . '/forumm_img_test_' . bin2hex(random_bytes(4));
+        $this->tempDir = sys_get_temp_dir() . '/manux_img_test_' . bin2hex(random_bytes(4));
         mkdir($this->tempDir, 0777, true);
     }
 

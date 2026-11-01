@@ -30,7 +30,7 @@ final class ExtensionAutoloader
     public function register(): void
     {
         if (!self::$registered) {
-            spl_autoload_register([$this, 'loadClass'], true, true);
+            spl_autoload_register([$this, 'loadClass'], true, false);
             self::$registered = true;
         }
     }
@@ -46,19 +46,17 @@ final class ExtensionAutoloader
     public function addPsr4(string $prefix, string $baseDir, string $packageRoot): bool
     {
         $normalizedPrefix = trim($prefix, '\\') . '\\';
-        $realPackageRoot = realpath($packageRoot);
-        if ($realPackageRoot === false) {
-            $realPackageRoot = $packageRoot;
-        }
-
-        $targetDir = rtrim($packageRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . trim($baseDir, '/\\');
-        $realTargetDir = realpath($targetDir);
-        if ($realTargetDir === false) {
-            $realTargetDir = $targetDir;
-        }
-
-        if (!str_starts_with($realTargetDir, $realPackageRoot)) {
-            return false;
+        $trimmedBase = trim($baseDir, '/\\');
+        if (str_contains($baseDir, '..') || str_contains($packageRoot, '..')) {
+            $realPackageRoot = realpath($packageRoot) ?: $packageRoot;
+            $targetDir = rtrim($packageRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $trimmedBase;
+            $realTargetDir = realpath($targetDir) ?: $targetDir;
+            if (!str_starts_with($realTargetDir, $realPackageRoot)) {
+                return false;
+            }
+        } else {
+            $realPackageRoot = rtrim($packageRoot, '/\\');
+            $realTargetDir = $trimmedBase === '' ? $realPackageRoot : $realPackageRoot . DIRECTORY_SEPARATOR . $trimmedBase;
         }
 
         if (isset($this->prefixes[$normalizedPrefix]) && $this->prefixes[$normalizedPrefix] !== $realTargetDir) {

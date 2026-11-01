@@ -68,11 +68,5 @@
         "routes",
         "views",
         "translations"
-    ],
-    "integrity": {
-        "algorithm": "sha256-rsa",
-        "keyId": "manux-example-2026",
-        "payloadDigest": "ab693bc989286101099fcd40ea93ee17acb882049654b507f7c5467cd0c3bdd4",
-        "signature": "mCHvHQSW+V/367G3W5rr8msrx6rfS8mWGjVPWUTuno0EAV25FevHK6H8bFYgVtPgcOJ+ut5rWYYPSY/geAamE3aDrjTVgYS4l8KcWVBD3xJcUqOglheezGyTCBFxj6E6ZdpLhN/P29a88Vin/akj7IACoe0sDPFnItLLjiSXOozeuSU+8LlPVh+QOrAPmGTAhSEld6xHjmVOuPFJdG3XfNd6qeWeZBxMhMA/OW0d0dBdFAfGut+iVpac9mkPBt6POqIoCdEOHawLTwZEFGW19wWe3dTpshN4W5iIO+VvPjaqgYoxTpvRzsWf8ptSuHVI7FiatAYTE8cPwHxwGkaf5A=="
-    }
+    ]
 }

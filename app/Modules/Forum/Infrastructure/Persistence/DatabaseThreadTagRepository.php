@@ -6,10 +6,9 @@ namespace App\Modules\Forum\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ThreadTag;
-use App\Domain\Repositories\ThreadTagRepositoryInterface as LegacyThreadTagRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface;
 
-class DatabaseThreadTagRepository implements ThreadTagRepositoryInterface, LegacyThreadTagRepositoryInterface
+class DatabaseThreadTagRepository implements ThreadTagRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

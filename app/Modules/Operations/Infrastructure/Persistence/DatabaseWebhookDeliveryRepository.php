@@ -6,10 +6,9 @@ namespace App\Modules\Operations\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
-use App\Domain\Repositories\WebhookDeliveryRepositoryInterface as LegacyWebhookDeliveryRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\WebhookDeliveryRepositoryInterface;
 
-class DatabaseWebhookDeliveryRepository implements WebhookDeliveryRepositoryInterface, LegacyWebhookDeliveryRepositoryInterface
+class DatabaseWebhookDeliveryRepository implements WebhookDeliveryRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

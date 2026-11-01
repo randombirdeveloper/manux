@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Experience\Domain\Repository;
 
-interface ForumLayoutSettingsRepositoryInterface extends \App\Domain\Repositories\ForumLayoutSettingsRepositoryInterface
+use App\Domain\ValueObjects\ForumLayoutMode;
+
+interface ForumLayoutSettingsRepositoryInterface
 {
+    public function getLayout(string $themeName, string $tenantId = 'default'): ?array;
+
+    public function saveLayout(string $themeName, string $tenantId, ForumLayoutMode $mode, int $expectedVersion): int;
 }

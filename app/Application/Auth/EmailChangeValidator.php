@@ -8,7 +8,7 @@ use App\Application\Contracts\CredentialVerificationServiceInterface;
 use App\Domain\Entities\PendingEmailChange;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\PendingEmailChangeRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class EmailChangeValidator
 {

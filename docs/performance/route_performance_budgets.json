@@ -9,7 +9,7 @@
         },
         {
             "metric": "core_js_transfer_kb",
-            "actual": 33.82,
+            "actual": 34.52,
             "target": 100,
             "passed": true
         },

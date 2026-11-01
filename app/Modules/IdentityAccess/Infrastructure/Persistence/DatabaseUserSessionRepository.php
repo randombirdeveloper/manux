@@ -6,10 +6,9 @@ namespace App\Modules\IdentityAccess\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\UserSecuritySession;
-use App\Domain\Repositories\UserSessionRepositoryInterface as LegacyUserSessionRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserSessionRepositoryInterface;
 
-class DatabaseUserSessionRepository implements UserSessionRepositoryInterface, LegacyUserSessionRepositoryInterface
+class DatabaseUserSessionRepository implements UserSessionRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

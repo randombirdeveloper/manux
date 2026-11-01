@@ -20,7 +20,7 @@ final class ProcessMediaUploadJobIntegrationTest extends TestCase
         $this->container = Container::getInstance();
         $this->container->singleton(ImageProcessor::class, fn () => new ImageProcessor());
 
-        $this->tempDir = sys_get_temp_dir() . '/forumm_job_test_' . bin2hex(random_bytes(4));
+        $this->tempDir = sys_get_temp_dir() . '/manux_job_test_' . bin2hex(random_bytes(4));
         mkdir($this->tempDir, 0777, true);
     }
 

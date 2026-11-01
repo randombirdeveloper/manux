@@ -148,7 +148,7 @@ class ThreadDataProvider implements DataProviderInterface
             $threads = $repo->findBy($criteria, $orderBy, $limit, $offset);
             if (!empty($params['enrich']) && function_exists('app') && app()->has(\App\I18n\Translator::class)) {
                 $translator = app(\App\I18n\Translator::class);
-                $users = app()->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? app(\App\Domain\Repositories\UserRepositoryInterface::class) : null;
+                $users = app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null;
                 $prefixes = app()->has(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) : null;
                 $posts = app()->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null;
                 $threads = \App\Services\ThreadListEnricher::enrich($threads, $translator, $users, $prefixes, $posts, $categoryRepo);

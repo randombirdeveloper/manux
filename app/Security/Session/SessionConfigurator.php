@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Security\Session;
 
 use App\Core\Path;
+use App\Enums\SessionDriver;
 
 final class SessionConfigurator
 {
@@ -42,8 +43,10 @@ final class SessionConfigurator
             return false;
         }
 
-        $driver = strtolower(trim((string)($_ENV['SESSION_DRIVER'] ?? 'file')));
-        if ($driver === 'isolated_file') {
+        @session_cache_limiter('');
+
+        $driver = SessionDriver::fromConfig((string)($_ENV['SESSION_DRIVER'] ?? SessionDriver::IsolatedFile->value));
+        if ($driver === SessionDriver::IsolatedFile) {
             $handler = new DedicatedFileSessionHandler($sessionDir);
             return @session_set_save_handler($handler, true);
         }

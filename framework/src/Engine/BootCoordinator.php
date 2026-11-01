@@ -96,6 +96,9 @@ final class BootCoordinator
         $stateSnapshot = $this->stateResolver->resolve($this->discoveredManifests, $this->scope);
         $activeIds = $stateSnapshot->getActiveIds();
         $sortedManifests = $this->planService->createPlan($this->discoveredManifests, $activeIds);
+        if ($container instanceof ServiceBinderInterface) {
+            $container->instance(ExtensionRuntimeSnapshot::class, new ExtensionRuntimeSnapshot($stateSnapshot->getRevision(), $activeIds, $sortedManifests, time(), '', $this->scope));
+        }
 
         $healthyManifests = [];
         foreach ($sortedManifests as $manifest) {
@@ -113,11 +116,11 @@ final class BootCoordinator
         foreach ($healthyManifests as $manifest) {
             $extId = $manifest->getId();
             $ok = $this->runIsolatedManifestPhase($manifest, 'collect', function () use ($manifest, $instantiated, $extId): void {
-                $this->aggregator->collectManifest($manifest);
                 $provider = $instantiated[$extId] ?? null;
                 if ($provider instanceof ExtensionProviderInterface) {
                     $this->aggregator->collect($extId, $provider);
                 }
+                $this->aggregator->collectManifest($manifest);
             });
             if ($ok) {
                 $collectedManifests[] = $manifest;
@@ -155,6 +158,7 @@ final class BootCoordinator
                 );
                 if (!$this->runIsolatedManifestPhase($manifest, 'boot', fn () => $provider->boot($runtimeContext))) {
                     $this->aggregator->remove($extId);
+                    $this->installerRegistry?->uninstallAll($extId);
                     unset($manifestMap[$extId]);
                     $activeIdsList = array_values(array_filter($activeIdsList, static fn (string $id): bool => $id !== $extId));
                     continue;
@@ -223,24 +227,37 @@ final class BootCoordinator
         return $this->currentSnapshot;
     }
 
-    public function getCurrentSnapshot(): ?ExtensionRuntimeSnapshot
+    public function getCurrentSnapshot(): ?ExtensionRuntimeSnapshot { return $this->currentSnapshot; }
+    public function getCompiledSnapshot(): ?CompiledRuntimeSnapshot { return $this->currentCompiledSnapshot; }
+    public function getContributionAggregator(): ContributionAggregator { return $this->aggregator; }
+    public function getDiscoveredManifests(): array { return $this->discoveredManifests; }
+    public function isFailed(string $extensionId): bool { return isset($this->faultedExtensions[$extensionId]); }
+
+    public function getStatus(string $extensionId): ExtensionState
     {
-        return $this->currentSnapshot;
+        if (isset($this->faultedExtensions[$extensionId])) {
+            return ExtensionState::SAFE_MODE;
+        }
+        if ($this->currentSnapshot !== null && $this->currentSnapshot->isExtensionActive($extensionId)) {
+            return ExtensionState::ACTIVE;
+        }
+        return isset($this->discoveredManifests[$extensionId]) ? ExtensionState::DISABLED : ExtensionState::INSTALLED;
     }
 
-    public function getCompiledSnapshot(): ?CompiledRuntimeSnapshot
+    public function detach(string $extensionId, ContainerInterface $container): void
     {
-        return $this->currentCompiledSnapshot;
-    }
-
-    public function getContributionAggregator(): ContributionAggregator
-    {
-        return $this->aggregator;
-    }
-
-    public function getDiscoveredManifests(): array
-    {
-        return $this->discoveredManifests;
+        $instantiated = $this->providerRegistrar->getInstantiatedProviders();
+        $provider = $instantiated[$extensionId] ?? null;
+        $manifest = $this->discoveredManifests[$extensionId] ?? null;
+        if ($provider instanceof ExtensionProviderInterface && method_exists($provider, 'detach')) {
+            $env = (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production');
+            $debug = (bool)($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false);
+            $basePath = $manifest instanceof ExtensionManifest ? $manifest->getBasePath() : '';
+            $provider->detach(new ExtensionRuntimeContext($container, $extensionId, $basePath, $env, $debug));
+        }
+        unset($this->bootedProviders[$extensionId]);
+        $this->aggregator->remove($extensionId);
+        $this->installerRegistry?->uninstallAll($extensionId);
     }
 
     private function computeCatalogFingerprint(array $manifests, int $revision): string
@@ -269,11 +286,7 @@ final class BootCoordinator
                 throw $e;
             }
             $extId = $manifest->getId();
-            $this->faultedExtensions[$extId] = [
-                'phase' => $phase,
-                'message' => $e->getMessage(),
-                'exception' => $e::class,
-            ];
+            $this->faultedExtensions[$extId] = ['phase' => $phase, 'message' => $e->getMessage(), 'exception' => $e::class];
             if ($this->faultObserver !== null) {
                 ($this->faultObserver)($extId, $phase, $e);
             }

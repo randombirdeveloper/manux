@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Database\Dialects\DialectFactory;
+use App\Database\Dialects\DialectInterface;
 use PDO;
 use Throwable;
 
@@ -26,46 +28,24 @@ final class DatabaseInspectionService
         return $this->connection->getPdo();
     }
 
+    public function getDialect(): DialectInterface
+    {
+        return DialectFactory::fromPdo($this->getPdo());
+    }
+
     public function getDriver(): string
     {
-        $pdo = $this->getPdo();
-        if ($pdo instanceof PDO) {
-            try {
-                $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-                if ($driver !== '') {
-                    return $driver;
-                }
-            } catch (Throwable $e) {
-                error_log('[inspection.service] driver attribute lookup failed: ' . $e->getMessage());
-            }
-        }
-        return $this->connection->getDriver();
+        return $this->getDialect()->getDriverName();
     }
 
     public function isSqlite(): bool
     {
-        return $this->getDriver() === 'sqlite';
+        return $this->getDialect()->isFallbackDriver();
     }
 
     public function getTableNames(): array
     {
-        $pdo = $this->getPdo();
-
-        if ($this->isSqlite()) {
-            $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC");
-            if ($stmt === false) {
-                return [];
-            }
-            $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
-            return array_values(array_map('strval', is_array($rows) ? $rows : []));
-        }
-
-        $stmt = $pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
-        if ($stmt === false) {
-            return [];
-        }
-        $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        return array_values(array_map('strval', is_array($rows) ? $rows : []));
+        return $this->getDialect()->listTables($this->getPdo());
     }
 
     public function hasTable(string $table): bool
@@ -85,108 +65,24 @@ final class DatabaseInspectionService
     public function getTableColumns(string $table): array
     {
         $this->assertIdentifier($table);
-        $pdo = $this->getPdo();
-
-        if ($this->isSqlite()) {
-            $stmt = $pdo->query("PRAGMA table_info(\"{$table}\")");
-            if ($stmt === false) {
-                return [];
-            }
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $cols = [];
-            foreach ($rows as $r) {
-                $cols[(string)$r['name']] = [
-                    'name' => (string)$r['name'],
-                    'type' => (string)($r['type'] ?? 'text'),
-                    'nullable' => (int)($r['notnull'] ?? 0) === 0,
-                    'default' => $r['dflt_value'] ?? null,
-                    'primary' => (int)($r['pk'] ?? 0) > 0,
-                ];
-            }
-            return $cols;
-        }
-
-        $stmt = $pdo->query("SHOW FULL COLUMNS FROM `{$table}`");
-        if ($stmt === false) {
-            return [];
-        }
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $cols = [];
-        foreach ($rows as $r) {
-            $cols[(string)$r['Field']] = [
-                'name' => (string)$r['Field'],
-                'type' => (string)$r['Type'],
-                'nullable' => strtoupper((string)($r['Null'] ?? 'NO')) === 'YES',
-                'default' => $r['Default'] ?? null,
-                'primary' => strtoupper((string)($r['Key'] ?? '')) === 'PRI',
-                'extra' => (string)($r['Extra'] ?? ''),
-            ];
-        }
-        return $cols;
+        return $this->getDialect()->getTableColumns($this->getPdo(), $table);
     }
 
     public function getTableMetrics(): array
     {
-        $pdo = $this->getPdo();
-        $driver = $this->connection->getDriver();
-        $tables = [];
-
         try {
-            if ($driver === 'sqlite' || $this->connection->isSqlite()) {
-                $tblNames = $this->getTableNames();
-                foreach ($tblNames as $tbl) {
-                    $cntStmt = $pdo->query("SELECT COUNT(*) FROM \"{$tbl}\"");
-                    $cnt = $cntStmt !== false ? (int)$cntStmt->fetchColumn() : 0;
-                    $tables[] = [
-                        'name' => $tbl,
-                        'rows' => $cnt,
-                        'size_bytes' => 0,
-                    ];
-                }
-            } else {
-                $stmt = $pdo->query("SHOW TABLE STATUS");
-                if ($stmt !== false) {
-                    $rowsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    foreach ($rowsList as $row) {
-                        $name = (string)($row['Name'] ?? '');
-                        if ($name === '') {
-                            continue;
-                        }
-                        $rows = (int)($row['Rows'] ?? 0);
-                        $dataLength = (int)($row['Data_length'] ?? 0);
-                        $indexLength = (int)($row['Index_length'] ?? 0);
-                        $tables[] = [
-                            'name' => $name,
-                            'rows' => $rows,
-                            'size_bytes' => $dataLength + $indexLength,
-                        ];
-                    }
-                }
-            }
+            return $this->getDialect()->getTableMetrics($this->getPdo());
         } catch (Throwable $e) {
             error_log('[inspection.service] getTables failed: ' . $e->getMessage());
-            $tables = [];
+            return [];
         }
-
-        return $tables;
     }
 
     public function getDatabaseSizeFormatted(): string
     {
-        $driver = $this->connection->getDriver();
-
-        if ($driver === 'sqlite' || $this->connection->isSqlite()) {
-            $dbFile = (string)($_ENV['DB_SQLITE_DATABASE'] ?? ($_ENV['DB_DATABASE'] ?? ''));
-            if (file_exists($dbFile)) {
-                return $this->formatBytes((int)filesize($dbFile));
-            }
-            return '0 B';
-        }
-
         try {
-            $pdo = $this->getPdo();
-            $stmt = $pdo->query("SELECT SUM(data_length + index_length) AS size FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
-            $size = $stmt !== false ? (int)$stmt->fetchColumn() : 0;
+            $fallbackPath = (string)($_ENV['DB_SQLITE_DATABASE'] ?? ($_ENV['DB_DATABASE'] ?? ''));
+            $size = $this->getDialect()->getDatabaseSizeBytes($this->getPdo(), $fallbackPath);
             return $this->formatBytes($size);
         } catch (Throwable $e) {
             error_log('[inspection.service] getDatabaseSizeFormatted failed: ' . $e->getMessage());
@@ -208,29 +104,13 @@ final class DatabaseInspectionService
 
     public function setForeignKeyChecks(bool $enabled): void
     {
-        $pdo = $this->getPdo();
-        $val = $enabled ? '1' : '0';
-        if ($this->isSqlite()) {
-            if ($pdo instanceof PDO) {
-                $pdo->exec("PRAGMA foreign_keys = {$val}");
-            }
-        } else {
-            if ($pdo instanceof PDO) {
-                $pdo->exec("SET FOREIGN_KEY_CHECKS = {$val}");
-            }
-        }
+        $this->getDialect()->setForeignKeyChecks($this->getPdo(), $enabled);
     }
 
     public function resetAutoIncrement(string $table, int $nextId): void
     {
-        if ($this->isSqlite()) {
-            return;
-        }
         $this->assertIdentifier($table);
-        $pdo = $this->getPdo();
-        if ($pdo instanceof PDO) {
-            $pdo->exec("ALTER TABLE `{$table}` AUTO_INCREMENT = {$nextId}");
-        }
+        $this->getDialect()->resetAutoIncrement($this->getPdo(), $table, $nextId);
     }
 
     private function assertIdentifier(string $identifier): void

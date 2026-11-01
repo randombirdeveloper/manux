@@ -13,9 +13,9 @@ use App\Cqrs\Commands\ThreadPrefix\UpdateThreadPrefixHandler;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\ThreadPrefix;
-use App\Domain\Repositories\CategoryRepositoryInterface;
-use App\Domain\Repositories\RoleRepositoryInterface;
-use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 
 final class PrefixAdminService
 {

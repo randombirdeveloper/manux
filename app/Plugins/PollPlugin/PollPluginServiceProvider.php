@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class PollPluginServiceProvider implements FeatureProviderInterface
+final class PollPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'polls',
+                routeName: 'admin.polls',
+                labelKey: 'admin.modules.polls.title',
+                iconClass: 'fa-square-poll-vertical',
+                group: AdminNavGroup::CONTENT,
+                order: 10,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'poll',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('poll', FeatureType::PLUGIN, self::class, 100);
@@ -48,6 +69,9 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
     public function boot(RuntimeContext $context): void
     {
         PollPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         \App\View\SlotRegistry::register('thread.composer.after_content', \App\Plugins\PollPlugin\Components\ThreadPollComposerComponent::class, 10, [], 'poll');
         \App\View\SlotRegistry::register('thread.detail.header_actions', \App\Plugins\PollPlugin\Components\ThreadPollHeaderActionComponent::class, 10, [], 'poll');
@@ -70,11 +94,20 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
             $optGroup = \App\View\Form\ThemeInputRenderer::group(__('plugins.poll.options'), $optInput, __('plugins.poll.options_help'));
 
             $multiCheck = \App\View\Form\ThemeInputRenderer::checkbox('poll_allow_multiple', false, ['label' => __('plugins.poll.allow_multiple')]);
+            $multiGroup = \App\View\Form\ThemeInputRenderer::group('', $multiCheck);
 
-            $content = $qGroup . $optGroup . '<div class="mt-2">' . $multiCheck . '</div>';
+            $content = $qGroup . $optGroup . $multiGroup;
 
             return \App\View\Form\ThemeInputRenderer::card($pollTitle, 'fa-solid fa-square-poll-vertical', $content);
-        });
+        }, 10, 'poll');
+    }
+
+    public function detach(RuntimeContext $context): void
+    {
+        PollPlugin::setAttached(false);
+        \App\View\SlotRegistry::unregisterOwner('poll');
+        \App\View\Theme\ThemeHookEngine::getInstance()->removeByOwner('poll');
+        AdminNavigationRegistry::getDefaultInstance()->removeByExtension('poll');
     }
 
     public function routes(): array
@@ -91,20 +124,10 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('PollPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('poll', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'poll',
+            \App\Core\Path::plugin('PollPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

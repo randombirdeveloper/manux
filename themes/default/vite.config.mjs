@@ -32,6 +32,7 @@ export default defineConfig({
         main: path.resolve(__dirname, 'assets/js/core/app.js'),
         'asset-manager': path.resolve(__dirname, 'assets/js/core/asset-manager.js'),
         header: path.resolve(__dirname, 'assets/js/header.js'),
+        'mobile-bottom-bar': path.resolve(__dirname, 'assets/js/mobile-bottom-bar.js'),
         postbit: path.resolve(__dirname, 'assets/js/postbit.js'),
         leaderboard: path.resolve(__dirname, 'assets/js/leaderboard.js'),
         'page-builder': path.resolve(__dirname, 'assets/js/builder/page-builder.js'),

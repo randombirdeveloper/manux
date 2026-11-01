@@ -144,7 +144,10 @@ class IntlDateTimeFormatterAdapter implements DateTimeFormatterInterface
         $iso = sanitize($dt->format(DateTimeInterface::ATOM));
         $display = sanitize($this->format($dt, $role, $locale, $timezone, $options));
 
-        return "<time datetime=\"{$iso}\">{$display}</time>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.semantic_time', [
+            'iso' => $iso,
+            'display' => $display,
+        ]));
     }
 
     public function formatDateOnly(

@@ -6,6 +6,7 @@ namespace App\Database\Config;
 
 use App\Core\Env;
 use App\Core\Path;
+use App\Domain\Enums\DatabaseDriver;
 use App\Exceptions\ConfigurationException;
 use PDO;
 
@@ -34,9 +35,9 @@ final class DatabaseConfigResolver
             'fetch_mode' => PDO::FETCH_ASSOC,
             'statement_cache_size' => $cacheSize,
             'connections' => [
-                'mariadb' => self::buildMariaDbConfig($cacheSize),
-                'mysql' => self::buildMariaDbConfig($cacheSize),
-                'sqlite' => self::buildSqliteConfig($cacheSize),
+                DatabaseDriver::MARIADB->value => self::buildMariaDbConfig($cacheSize),
+                DatabaseDriver::MYSQL->value => self::buildMariaDbConfig($cacheSize),
+                DatabaseDriver::SQLITE->value => self::buildSqliteConfig($cacheSize),
             ],
         ];
     }
@@ -45,17 +46,23 @@ final class DatabaseConfigResolver
     {
         $driver = Env::string('DB_DRIVER', '');
         if ($driver !== '') {
-            $norm = strtolower(trim($driver));
-            return $norm === 'mysql' ? 'mariadb' : $norm;
+            $resolved = DatabaseDriver::tryFromValue($driver);
+            if ($resolved !== null) {
+                return $resolved->isMariaDbFamily() ? DatabaseDriver::MARIADB->value : $resolved->value;
+            }
+            return strtolower(trim($driver));
         }
 
         $conn = Env::string('DB_CONNECTION', '');
         if ($conn !== '') {
-            $norm = strtolower(trim($conn));
-            return $norm === 'mysql' ? 'mariadb' : $norm;
+            $resolved = DatabaseDriver::tryFromValue($conn);
+            if ($resolved !== null) {
+                return $resolved->isMariaDbFamily() ? DatabaseDriver::MARIADB->value : $resolved->value;
+            }
+            return strtolower(trim($conn));
         }
 
-        return 'mariadb';
+        return DatabaseDriver::MARIADB->value;
     }
 
     public static function validateDriverAgreement(): void
@@ -77,14 +84,14 @@ final class DatabaseConfigResolver
 
     public static function normalizeDriverFamily(string $driver): string
     {
-        $d = strtolower(trim($driver));
-        if ($d === 'mysql' || $d === 'mariadb') {
-            return 'mysql';
+        $resolved = DatabaseDriver::tryFromValue($driver);
+        if ($resolved === null) {
+            return strtolower(trim($driver));
         }
-        if ($d === 'sqlite' || $d === 'memory') {
-            return 'sqlite';
-        }
-        return $d;
+
+        return $resolved->isFallbackDriver()
+            ? DatabaseDriver::SQLITE->value
+            : DatabaseDriver::MYSQL->value;
     }
 
     private static function buildMariaDbConfig(int $cacheSize): array
@@ -96,7 +103,7 @@ final class DatabaseConfigResolver
         $password = Env::string('DB_PASSWORD', '');
 
         return [
-            'driver' => 'mariadb',
+            'driver' => DatabaseDriver::MARIADB->value,
             'host' => $host,
             'port' => $port,
             'database' => $database,
@@ -126,7 +133,7 @@ final class DatabaseConfigResolver
     private static function buildSqliteConfig(int $cacheSize): array
     {
         return [
-            'driver' => 'sqlite',
+            'driver' => DatabaseDriver::SQLITE->value,
             'database' => Env::string('DB_SQLITE_DATABASE', Path::storage('database.sqlite')),
             'prefix' => '',
             'statement_cache_size' => $cacheSize,

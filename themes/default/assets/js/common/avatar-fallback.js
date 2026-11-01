@@ -79,6 +79,69 @@ function processAvatarImage(img) {
 function processCoverImage(img) {
   if (!img || typeof img.closest !== 'function') return;
 
+  const categoryIconWrap = img.closest('.category-card__icon');
+  if (categoryIconWrap) {
+    const fallbackEl = categoryIconWrap.querySelector('.category-card__fallback-icon');
+    const onCategoryLoad = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('hidden', 'is-error');
+      img.classList.add('is-loaded');
+      if (fallbackEl) {
+        fallbackEl.classList.remove('category-card__fallback-icon--visible');
+      }
+    };
+    const onCategoryError = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('is-loaded');
+      img.classList.add('hidden', 'is-error');
+      if (fallbackEl) {
+        fallbackEl.classList.remove('hidden');
+        fallbackEl.classList.add('category-card__fallback-icon--visible');
+      }
+    };
+    if (!img.__categoryCoverBound) {
+      img.__categoryCoverBound = true;
+      img.addEventListener('load', onCategoryLoad);
+      img.addEventListener('error', onCategoryError);
+    }
+    if (!isDeferred(img) && img.complete) {
+      if (img.naturalWidth > 0) {
+        onCategoryLoad();
+      } else if (img.src) {
+        onCategoryError();
+      }
+    }
+    return;
+  }
+
+  const heroCoverWrap = img.closest('.blog-hero-slide__cover-wrap');
+  if (heroCoverWrap) {
+    const onHeroLoad = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('hidden', 'is-error');
+      img.classList.add('is-loaded');
+    };
+    const onHeroError = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('is-loaded');
+      img.classList.add('hidden', 'is-error');
+      heroCoverWrap.classList.add('blog-hero-slide__cover-wrap--placeholder');
+    };
+    if (!img.__heroCoverBound) {
+      img.__heroCoverBound = true;
+      img.addEventListener('load', onHeroLoad);
+      img.addEventListener('error', onHeroError);
+    }
+    if (!isDeferred(img) && img.complete) {
+      if (img.naturalWidth > 0) {
+        onHeroLoad();
+      } else if (img.src) {
+        onHeroError();
+      }
+    }
+    return;
+  }
+
   const mediaCoverWrap = img.closest('.media-card-cover-wrap');
   if (mediaCoverWrap) {
     const fallbackEl = mediaCoverWrap.querySelector('[data-cover-fallback], .media-card-cover-placeholder');
@@ -294,7 +357,7 @@ function processCoverImage(img) {
 export function initAvatarFallbacks(scope) {
   const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
   const avatarImgs = root.querySelectorAll('img[data-avatar-img], img.user-avatar-img, img.profile-avatar, img.media-card-author-avatar, img.media-detail-author-avatar');
-  const coverImgs = root.querySelectorAll('img[data-cover-img]');
+  const coverImgs = root.querySelectorAll('img[data-cover-img], img.category-card__image, img.blog-hero-slide__cover');
 
   avatarImgs.forEach(processAvatarImage);
   coverImgs.forEach(processCoverImage);

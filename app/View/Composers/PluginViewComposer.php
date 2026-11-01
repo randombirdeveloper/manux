@@ -200,11 +200,7 @@ final class PluginViewComposer
     private static function composeHoneypot(array $data): array
     {
         StyleLoader::getInstance()->enqueue('admin_login');
-        $headPartial = Path::themes('default/admin/partials/head.twig');
-        if (!is_file($headPartial)) {
-            $headPartial = Path::themes('default/admin/partials/head.php');
-        }
-        $data['headPartial'] = $headPartial;
+        $data['headPartial'] = Path::themes('default/admin/partials/head.twig');
         $data['siteName'] = (string)Config::get('app.name', 'Manux');
         return $data;
     }

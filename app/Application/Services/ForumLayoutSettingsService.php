@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Services;
 
-use App\Domain\Repositories\ForumLayoutSettingsRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\ForumLayoutSettingsRepositoryInterface;
 use App\Domain\ValueObjects\ForumLayoutContext;
 use App\Domain\ValueObjects\ForumLayoutMode;
 

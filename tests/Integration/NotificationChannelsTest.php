@@ -11,7 +11,7 @@ use App\Database\MigrationRunner;
 use App\Notifications\DatabaseChannel;
 use App\Notifications\MailChannel;
 use App\Notifications\Notification;
-use Tests\Fixtures\MailerFake;
+use Tests\Support\ArrayMailer;
 
 class SampleTestNotification extends Notification
 {
@@ -57,7 +57,7 @@ final class NotificationChannelsTest extends TestCase
 
     public function testMailChannelSendsRawAndNotification(): void
     {
-        $mailer = new MailerFake();
+        $mailer = new ArrayMailer();
         $channel = new MailChannel($mailer);
         $notification = new SampleTestNotification();
 
@@ -66,7 +66,7 @@ final class NotificationChannelsTest extends TestCase
 
         $notifResult = $channel->send((object)['id' => 42, 'email' => 'user42@example.com'], $notification);
         $this->assertTrue($notifResult);
-        $this->assertCount(2, $mailer->messages);
+        $this->assertCount(2, $mailer->sent);
     }
 
     public function testDatabaseChannelStoresNotificationEntity(): void

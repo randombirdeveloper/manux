@@ -28,7 +28,10 @@ class AdminBackupController extends AbstractAdminController
         $userId = $this->getAuthenticatedUserId($request);
         $roleId = $this->getAuthenticatedRoleId($request);
         if (!SuperAdminGuard::isSuperAdmin($userId, $roleId)) {
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], "<div class='p-6 text-rose-400 font-bold'>" . sanitize($this->trans('admin.modules.backups.superadmin_required')) . "</div>");
+            return $this->responder->html('admin/errors/403', [
+                'pageTitle' => $this->trans('admin.modules.backups.superadmin_required'),
+                'errorMessage' => $this->trans('admin.modules.backups.superadmin_required'),
+            ], 403);
         }
         return null;
     }
@@ -174,7 +177,9 @@ class AdminBackupController extends AbstractAdminController
         $path = $this->backupService->getBackupPath($decoded);
 
         if ($path === null || !file_exists($path)) {
-            return new Psr7Response(404, ['Content-Type' => 'text/plain'], 'Backup file not found');
+            return $this->responder->html('admin/errors/404', [
+                'pageTitle' => $this->trans('admin.login.not_found_title'),
+            ], 404);
         }
 
         $content = (string)file_get_contents($path);

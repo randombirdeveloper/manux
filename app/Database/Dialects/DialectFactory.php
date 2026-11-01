@@ -4,22 +4,41 @@ declare(strict_types=1);
 
 namespace App\Database\Dialects;
 
-use InvalidArgumentException;
+use App\Domain\Enums\DatabaseDriver;
+use PDO;
 
 final class DialectFactory
 {
-    public static function create(string $driver): DialectInterface
+    public static function create(string|DatabaseDriver $driver): DialectInterface
     {
-        $d = strtolower(trim($driver));
+        $resolved = $driver instanceof DatabaseDriver
+            ? $driver
+            : DatabaseDriver::fromValue($driver);
 
-        if ($d === 'sqlite' || $d === 'memory') {
+        if ($resolved->isFallbackDriver()) {
             return new SqliteDialect();
         }
 
-        if ($d === 'mariadb' || $d === 'mysql' || $d === 'pdo') {
-            return new MariaDbDialect();
+        return new MariaDbDialect();
+    }
+
+    public static function fromPdo(object $pdo): DialectInterface
+    {
+        if (method_exists($pdo, 'getAttribute')) {
+            try {
+                $driverName = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+                if ($driverName !== '') {
+                    return self::create(DatabaseDriver::resolveFamily($driverName));
+                }
+            } catch (\Throwable) {
+                $driverName = '';
+            }
         }
 
-        throw new InvalidArgumentException("Unsupported database driver for dialect: {$driver}");
+        if ($pdo instanceof \App\Database\MemoryPdo) {
+            return new SqliteDialect();
+        }
+
+        return new MariaDbDialect();
     }
 }

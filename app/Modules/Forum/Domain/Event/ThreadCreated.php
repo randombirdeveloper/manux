@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Forum\Domain\Event;
 
-use App\Shared\Domain\Event\DomainEventInterface;
+use App\Domain\Events\DomainEventInterface;
 use DateTimeImmutable;
 
 class ThreadCreated implements DomainEventInterface
@@ -15,6 +15,7 @@ class ThreadCreated implements DomainEventInterface
     public string $title = '';
     public string $slug = '';
     private DateTimeImmutable $occurredAt;
+    private bool $stopped = false;
 
     public function __construct(
         int $threadId = 0,
@@ -35,5 +36,20 @@ class ThreadCreated implements DomainEventInterface
     public function occurredAt(): DateTimeImmutable
     {
         return $this->occurredAt;
+    }
+
+    public function getEventName(): string
+    {
+        return 'thread.created';
+    }
+
+    public function getOccurredOn(): DateTimeImmutable
+    {
+        return $this->occurredAt;
+    }
+
+    public function isPropagationStopped(): bool
+    {
+        return $this->stopped;
     }
 }

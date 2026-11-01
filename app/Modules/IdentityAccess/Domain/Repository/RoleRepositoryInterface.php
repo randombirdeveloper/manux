@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\IdentityAccess\Domain\Repository;
 
 use App\Domain\Entities\Role;
+use App\Domain\Repositories\RepositoryInterface;
 
-interface RoleRepositoryInterface
+interface RoleRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?Role;
 

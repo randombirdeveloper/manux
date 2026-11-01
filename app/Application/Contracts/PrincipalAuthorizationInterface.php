@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Contracts;
 
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Enums\SystemCapability;
 
 interface PrincipalAuthorizationInterface

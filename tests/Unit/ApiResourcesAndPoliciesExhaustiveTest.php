@@ -25,9 +25,9 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
     private function permissionChecker(): PermissionCheckerInterface
     {
         return new class () implements PermissionCheckerInterface {
-            public function roleHasPermission(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
+            public function roleHasPermission(int $roleId, \Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool
             {
-                $permissionSlug = $permissionSlug instanceof \App\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
+                $permissionSlug = $permissionSlug instanceof \Framework\Contracts\Security\PermissionKeyInterface ? $permissionSlug->key() : ($permissionSlug instanceof \BackedEnum ? (string)$permissionSlug->value : $permissionSlug);
                 if (in_array($roleId, [Role::ROLE_SUPER_ADMIN, Role::ROLE_ADMIN], true)) {
                     return true;
                 }

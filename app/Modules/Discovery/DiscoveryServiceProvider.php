@@ -27,16 +27,36 @@ final class DiscoveryServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
-        $container = function_exists('app') ? app() : \App\Core\Container::getInstance();
-        if ($container->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)
-            && $container->has(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class)) {
-            $registry = $container->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
-            $registry->register($container->get(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class));
+        if ($context->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)
+            && $context->has(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class)) {
+            $registry = $context->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
+            $registry->register($context->get(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class));
         }
-        if ($container->has(\App\Events\EventDispatcher::class)) {
-            $dispatcher = $container->get(\App\Events\EventDispatcher::class);
-            $subscriber = new \App\Modules\Discovery\Application\Subscriber\FeedIndexingEventSubscriber();
-            $subscriber->subscribe($dispatcher);
+        if ($context->has(\App\Events\EventDispatcher::class)) {
+            $dispatcher = $context->get(\App\Events\EventDispatcher::class);
+            $resolveSubscriber = static function () use ($context): ?\App\Modules\Discovery\Application\Subscriber\FeedIndexingEventSubscriber {
+                $em = $context->has(\App\Application\Contracts\EntityStoreInterface::class)
+                    ? $context->get(\App\Application\Contracts\EntityStoreInterface::class)
+                    : ($context->has(\App\Database\EntityManager::class) ? $context->get(\App\Database\EntityManager::class) : null);
+                if (!$em instanceof \App\Application\Contracts\EntityStoreInterface) {
+                    return null;
+                }
+                $indexer = $context->has(\App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer::class)
+                    ? $context->get(\App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer::class)
+                    : new \App\Modules\Discovery\Application\Service\FeedTopicFeatureIndexer($em);
+                return new \App\Modules\Discovery\Application\Subscriber\FeedIndexingEventSubscriber($indexer, $em);
+            };
+            $dispatcher->listen(\App\Modules\Forum\Domain\Event\ThreadCreated::class, static function (object $event) use ($resolveSubscriber): void {
+                $resolveSubscriber()?->onThreadCreated($event);
+            });
+            $dispatcher->listen(\App\Domain\Events\ThreadDeletedEvent::class, static function (object $event) use ($resolveSubscriber): void {
+                $resolveSubscriber()?->onThreadDeleted($event);
+            });
+            $dispatcher->listen(\App\Plugins\BlogPlugin\Domain\Events\BlogPostPublishedEvent::class, static function (object $event) use ($resolveSubscriber): void {
+                if (!function_exists('plugin_active') || plugin_active('blog')) {
+                    $resolveSubscriber()?->onBlogPostPublished($event);
+                }
+            });
         }
     }
 
@@ -54,20 +74,7 @@ final class DiscoveryServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::app("Modules/Discovery/Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('discovery', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources('discovery', \App\Core\Path::app('Modules/Discovery/Resources/lang'));
     }
 
     public function middlewares(): array

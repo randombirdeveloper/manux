@@ -1,7 +1,3 @@
-{% set notifications = notifications ?? [] %}
-{% set filterMode = (filter ?? 'all') %}
-{% set unread = (unreadCount ?? 0) %}
-{% set csrfToken = csrf_token() %}
 <div class="site-container py-6">
     <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
         <div>
@@ -11,7 +7,7 @@
             <div>
                 <button type="button"
                         class="btn btn--outline btn--sm"
-                        data-endpoint="{{ sanitize(route('notifications.mark_all_read')) }}"
+                        data-endpoint="{{ sanitize(markAllReadUrl) }}"
                         data-method="POST"
                         data-csrf="{{ sanitize(csrfToken) }}"
                         data-confirm="{{ sanitize(__('notifications.center.mark_all_read')) }}">
@@ -24,13 +20,13 @@
     <div class="tabs mb-4">
         <ul class="tabs-nav" role="tablist">
             <li class="tab-item">
-                <a href="{{ sanitize(route('notifications.index')  ~  '?filter=all') }}" class="tab-link {{ filterMode == 'all' ? 'tab-link--active' : '' }}">
+                <a href="{{ sanitize(filterAllUrl) }}" class="tab-link {{ filterMode == 'all' ? 'tab-link--active' : '' }}">
                     <i class="fa-solid fa-list text-xs"></i>
                     <span>{{ sanitize(__('notifications.center.filter_all')) }}</span>
                 </a>
             </li>
             <li class="tab-item">
-                <a href="{{ sanitize(route('notifications.index')  ~  '?filter=unread') }}" class="tab-link {{ filterMode == 'unread' ? 'tab-link--active' : '' }}">
+                <a href="{{ sanitize(filterUnreadUrl) }}" class="tab-link {{ filterMode == 'unread' ? 'tab-link--active' : '' }}">
                     <i class="fa-solid fa-envelope text-xs"></i>
                     <span>{{ sanitize(__('notifications.center.filter_unread')) }}</span>
                     {% if unread > 0 %}
@@ -46,85 +42,29 @@
     {% else %}
         <div class="notifications-container">
             {% for notification in notifications %}
-                {% set nId = (notification['id'] ?? 0) %}
-{% set isRead = (notification['is_read'] is not empty) %}
-{% set type = (notification['type'] ?? '') %}
-{% set createdAt = (notification['created_at'] ?? '') %}
-{% set data = is_array(notification['data'] ?? null)
-                    ? notification['data']
-                    : (json_decode((notification['data'] ?? '{}'), true) ?? []) %}
-{% set actorName = (data['user'] ?? (data['username'] ?? (data['actor_name'] ?? (data['reactor_name'] ?? '')))) %}
-{% set threadTitle = (data['thread'] ?? (data['thread_title'] ?? '')) %}
-{% set badgeName = (data['badge'] ?? (data['badge_name'] ?? '')) %}
-{% set threadId = (data['thread_id'] ?? 0) %}
-{% set postId = (data['post_id'] ?? 0) %}
-{% set targetUrl = '' %}
-{% if threadId > 0 %}
-{% set threadTarget = (data['thread_slug'] is not empty)
-                        ? {'id': threadId, 'slug': data['thread_slug'], 'title': (data['thread_title'] ?? '')}
-                        : threadId %}
-{% set targetUrl = thread_url(threadTarget, [], postId > 0 ? 'post-'  ~  postId : null) %}
-{% elseif (data['url'] is not empty) %}
-{% set targetUrl = data['url'] %}
-{% endif %}
-{% set typeKey = strtolower(basename(str_replace('\\', '/', type))) %}
-{% set iconClass = 'fa-bell' %}
-{% set message = '' %}
-{% if (typeKey == 'new_reply' or typeKey == 'thread_reply' or typeKey == 'reply' or typeKey == 'post_created') %}
-{% set iconClass = 'fa-reply' %}
-{% set message = __('notifications.new_reply', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'new_mention' or typeKey == 'mention') %}
-{% set iconClass = 'fa-at' %}
-{% set message = __('notifications.new_mention', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'post_reaction' or typeKey == 'reaction' or typeKey == 'thread_reaction') %}
-{% set iconClass = 'fa-heart' %}
-{% set message = __('notifications.post_reaction', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'badge_earned') %}
-{% set iconClass = 'fa-award' %}
-{% set message = __('notifications.badge_earned', {'badge': badgeName != '' ? badgeName : 'Badge'}) %}
-{% elseif (typeKey == 'new_message' or typeKey == 'private_message') %}
-{% set iconClass = 'fa-envelope' %}
-{% set message = __('notifications.new_message', {'user': actorName != '' ? actorName : __('components.forum.author')}) %}
-{% elseif (typeKey == 'thread_locked') %}
-{% set iconClass = 'fa-lock' %}
-{% set message = __('notifications.thread_locked', {'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'subscription_update') %}
-{% set iconClass = 'fa-rss' %}
-{% set message = __('notifications.subscription_update', {'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'report_resolved') %}
-{% set iconClass = 'fa-check' %}
-{% set message = __('notifications.report_resolved', {'item': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey == 'system_update' or typeKey == 'system') %}
-{% set iconClass = 'fa-database' %}
-{% set message = (current_locale() == 'tr' and data['message'] is not empty) ? data['message'] : __('notifications.system') %}
-{% else %}
-{% set message = (data['message'] is not empty)
-                            ? localized_value(data['message'])
-                            : __('notifications.system') %}
-{% endif %}
-                <div class="notification-item {{ isRead ? '' : 'notification-item--unread' }}" id="notification-{{ nId }}">
+                <div class="notification-item {{ notification.isRead ? '' : 'notification-item--unread' }}" id="notification-{{ notification.id }}">
                     <div class="notification-icon-wrap">
-                        <i class="fa-solid {{ iconClass }}"></i>
+                        <i class="fa-solid {{ notification.iconClass }}"></i>
                     </div>
                     <div class="notification-body">
-                        {% if targetUrl != '' %}
-                            <a href="{{ sanitize(targetUrl) }}" class="notification-title block">
-                                {{ sanitize(message) }}
+                        {% if notification.targetUrl != '' %}
+                            <a href="{{ sanitize(notification.targetUrl) }}" class="notification-title block">
+                                {{ sanitize(notification.message) }}
                             </a>
                         {% else %}
                             <div class="notification-title">
-                                {{ sanitize(message) }}
+                                {{ sanitize(notification.message) }}
                             </div>
                         {% endif %}
                         <div class="notification-time">
-                            {{ sanitize(createdAt) }}
+                            {{ sanitize(notification.createdAt) }}
                         </div>
                     </div>
-                    {% if not isRead %}
+                    {% if not notification.isRead %}
                         <div class="notification-actions">
                             <button type="button"
                                     class="btn btn--sm btn--ghost"
-                                    data-endpoint="{{ sanitize(route('notifications.mark_read', {'id': nId})) }}"
+                                    data-endpoint="{{ sanitize(notification.markReadUrl) }}"
                                     data-method="POST"
                                     data-csrf="{{ sanitize(csrfToken) }}"
                                     title="{{ sanitize(__('notifications.mark_as_read')) }}"

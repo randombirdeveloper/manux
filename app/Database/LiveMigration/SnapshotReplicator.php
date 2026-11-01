@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database\LiveMigration;
 
+use App\Database\Dialects\DialectFactory;
 use App\Database\MemoryPdo;
 use PDO;
 use RuntimeException;
@@ -69,7 +70,7 @@ final class SnapshotReplicator
         $copiedRows = 0;
 
         while ($offset < $totalRows) {
-            $selectSql = "SELECT * FROM " . $this->quoteIdentifier($sourcePdo, $table) . " LIMIT {$this->chunkSize} OFFSET {$offset}";
+            $selectSql = 'SELECT * FROM ' . $this->quoteIdentifier($sourcePdo, $table) . " LIMIT {$this->chunkSize} OFFSET {$offset}";
             $stmt = $sourcePdo->query($selectSql);
             if ($stmt === false) {
                 break;
@@ -116,55 +117,22 @@ final class SnapshotReplicator
 
     public function discoverTables(PDO|MemoryPdo $pdo): array
     {
-        $driver = $this->getDriver($pdo);
-        if ($driver === 'sqlite' || $driver === 'memory') {
-            $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-            if ($stmt === false) {
-                return [];
-            }
-            return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
-        }
-
-        $stmt = $pdo->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'");
-        if ($stmt === false) {
-            return [];
-        }
-        return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        return DialectFactory::fromPdo($pdo)->listTables($pdo);
     }
 
     private function setForeignKeys(PDO|MemoryPdo $pdo, bool $enabled): void
     {
-        $driver = $this->getDriver($pdo);
-        if ($driver === 'sqlite' || $driver === 'memory') {
-            $val = $enabled ? 'ON' : 'OFF';
-            $pdo->exec("PRAGMA foreign_keys = {$val}");
-            return;
-        }
-
-        $val = $enabled ? '1' : '0';
-        $pdo->exec("SET FOREIGN_KEY_CHECKS = {$val}");
-    }
-
-    private function getDriver(PDO|MemoryPdo $pdo): string
-    {
-        if ($pdo instanceof PDO) {
-            return (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        }
-        return 'memory';
+        DialectFactory::fromPdo($pdo)->setForeignKeyChecks($pdo, $enabled);
     }
 
     private function quoteIdentifier(PDO|MemoryPdo $pdo, string $identifier): string
     {
-        $driver = $this->getDriver($pdo);
-        if ($driver === 'sqlite' || $driver === 'memory') {
-            return '"' . str_replace('"', '""', $identifier) . '"';
-        }
-        return '`' . str_replace('`', '``', $identifier) . '`';
+        return DialectFactory::fromPdo($pdo)->escapeIdentifier($identifier);
     }
 
     private function isExcludedTable(string $table): bool
     {
-        $excluded = ['sqlite_sequence', 'sqlite_stat1', 'migration_locks'];
+        $excluded = ['migration_locks'];
         return in_array($table, $excluded, true);
     }
 }

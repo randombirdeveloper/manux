@@ -33,10 +33,11 @@ set_error_handler(static function (int $severity, string $message, string $file,
 
 $testToken = $_ENV['TEST_TOKEN'] ?? (string)getmypid() . '-' . bin2hex(random_bytes(4));
 $connectionName = strtolower((string)($_ENV['DB_CONNECTION'] ?? getenv('DB_CONNECTION') ?: 'mariadb'));
-$testCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-cache-' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $testToken);
+$testCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'manux-phpunit-cache-' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $testToken);
 
 $_ENV['APP_ENV'] = 'testing';
 $_ENV['APP_DEBUG'] = 'true';
+$_ENV['APP_URL'] = 'http://localhost:8080';
 $_ENV['QUEUE_DRIVER'] = 'sync';
 $_ENV['ADMIN_INITIAL_PASSWORD'] = 'test-admin-password-42';
 $_ENV['JWT_SECRET'] = 'test-jwt-secret-value-with-32-bytes';
@@ -47,6 +48,7 @@ $_ENV['CACHE_PATH'] = $testCacheDirectory;
 
 putenv('APP_ENV=testing');
 putenv('APP_DEBUG=true');
+putenv('APP_URL=http://localhost:8080');
 putenv('QUEUE_DRIVER=sync');
 putenv('ADMIN_INITIAL_PASSWORD=test-admin-password-42');
 putenv('JWT_SECRET=test-jwt-secret-value-with-32-bytes');
@@ -55,7 +57,7 @@ putenv('TEST_TOKEN=' . $testToken);
 putenv('TEST_CACHE_DIRECTORY=' . $testCacheDirectory);
 putenv('CACHE_PATH=' . $testCacheDirectory);
 
-$testSessionDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-session-' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $testToken);
+$testSessionDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'manux-phpunit-session-' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $testToken);
 if (!is_dir($testSessionDirectory)) {
     mkdir($testSessionDirectory, 0775, true);
 }
@@ -64,7 +66,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if ($connectionName === 'sqlite') {
-    $testDatabaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
+    $testDatabaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'manux-phpunit-' . $testToken;
     $testDatabasePath = $testDatabaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
 
     if (!is_dir($testDatabaseDirectory)) {

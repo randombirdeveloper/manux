@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Auth\EmailChangeService;
 use App\Application\Auth\PasswordPolicyService;
-use App\Application\Auth\UserSessionService;
+use App\Modules\IdentityAccess\Application\Service\UserSessionService;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Exceptions\OptimisticLockException;
 use App\Http\Psr7Response;
 use App\I18n\Translator;

@@ -39,19 +39,6 @@ if (!function_exists('render_stat_card')) {
     }
 }
 
-if (!function_exists('renderStatCard')) {
-    function renderStatCard(
-        string $title,
-        string|int $value,
-        string $icon,
-        string $trend,
-        string $trendType = 'up',
-        string $valueColorClass = 'text-white'
-    ): string {
-        return render_stat_card($title, $value, $icon, $trend, $trendType, $valueColorClass);
-    }
-}
-
 if (!function_exists('render_status_card')) {
     function render_status_card(array $props = [], ?bool $minimal = null): string
     {
@@ -97,20 +84,18 @@ if (!function_exists('render_empty_state')) {
 if (!function_exists('social_links')) {
     function social_links(): array
     {
-        if (class_exists(\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::class) && !\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::isAttached()) {
+        if (!\App\View\Theme\ThemeHookEngine::getInstance()->hasHook('footer_social')) {
             return [];
         }
 
-        if (function_exists('extension_active')) {
-            $container = \App\Core\Container::getInstance();
-            $hasRuntime = $container !== null && (
-                $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
-                || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
-                || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
-            );
-            if ($hasRuntime && !extension_active('social_media')) {
-                return [];
-            }
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        if ($hasRuntime && !extension_active('social_media')) {
+            return [];
         }
 
         $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
@@ -165,7 +150,7 @@ if (!function_exists('social_links')) {
 if (!function_exists('render_social_links')) {
     function render_social_links(string $variant = 'footer'): string
     {
-        return \App\Plugins\SocialMediaPlugin\SocialMediaPlugin::render($variant);
+        return \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('social_links_render', [$variant]);
     }
 }
 

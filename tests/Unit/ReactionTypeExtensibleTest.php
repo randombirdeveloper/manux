@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use App\Core\Config;
 use App\Domain\Enums\ReactionType;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Http\Controllers\Api\V1\PostReactionApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;

@@ -39,14 +39,41 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
             }
 
             $escapedUrl = htmlspecialchars($resolvedUrl, ENT_QUOTES, 'UTF-8');
-            return "<img src='{$escapedUrl}' alt='{$escapedUsername}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' class='overview-avatar {$sizeClasses}' loading='lazy' data-no-data-saver>";
+            return $this->renderAvatarPartial([
+                'resolvedUrl' => $escapedUrl,
+                'escapedUsername' => $escapedUsername,
+                'sizeClasses' => $sizeClasses,
+            ]);
         }
 
         $paletteIndex = ($userId > 0 ? $userId : abs(crc32($displayName))) % 6;
         $paletteClass = 'overview-avatar--palette-' . ($paletteIndex + 1);
 
         $initials = htmlspecialchars($this->getInitials($displayName), ENT_QUOTES, 'UTF-8');
-        return "<span class='overview-avatar {$sizeClasses} {$paletteClass}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' aria-hidden='true'>{$initials}</span>";
+        return $this->renderAvatarPartial([
+            'resolvedUrl' => '',
+            'escapedUsername' => $escapedUsername,
+            'sizeClasses' => $sizeClasses,
+            'paletteClass' => $paletteClass,
+            'initials' => $initials,
+        ]);
+    }
+
+    private function renderAvatarPartial(array $context): string
+    {
+        if (
+            function_exists('render_partial')
+            && class_exists(\App\Core\View\ViewRegistry::class)
+            && \App\Core\View\ViewRegistry::getDefaultInstance()->hasNamespace('plugin.forum_overview')
+        ) {
+            try {
+                return trim(render_partial('plugin.forum_overview::partials/avatar', $context));
+            } catch (\Throwable) {
+                return trim(\App\Core\FileLoader::capture('plugin.forum_overview.partials/avatar', $context));
+            }
+        }
+
+        return trim(\App\Core\FileLoader::capture('plugin.forum_overview.partials/avatar', $context));
     }
 
     public function getAvatarUrl(int $userId, string $username): ?string

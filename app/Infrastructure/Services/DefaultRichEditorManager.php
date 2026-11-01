@@ -7,7 +7,7 @@ namespace App\Infrastructure\Services;
 use App\Application\Contracts\RichContentRendererInterface;
 use App\Application\Contracts\RichEditorManagerInterface;
 use App\Application\DTOs\RichContentContext;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\Infrastructure\Services\Markdown\RichContentRenderer;
 use App\Security\XssFilter;

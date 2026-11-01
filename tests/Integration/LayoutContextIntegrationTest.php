@@ -24,8 +24,8 @@ final class LayoutContextIntegrationTest extends TestCase
 
     public function testViewRendererAutoPushesAndPopsContent(): void
     {
-        $tmpFile = tempnam(sys_get_temp_dir(), 'layout_test_');
-        file_put_contents($tmpFile, '<?php load_content(); ?>');
+        $tmpFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'layout_test_' . bin2hex(random_bytes(4)) . '.twig';
+        file_put_contents($tmpFile, '{{ render_content() }}');
 
         try {
             $output = ViewRenderer::capture($tmpFile, ['content' => '<strong>Rendered via ViewRenderer</strong>']);

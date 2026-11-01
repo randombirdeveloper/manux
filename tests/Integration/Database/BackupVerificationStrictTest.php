@@ -62,4 +62,31 @@ final class BackupVerificationStrictTest extends TestCase
         self::assertArrayHasKey('table_b', $result['tables']);
         self::assertFalse($result['tables']['table_b']['parity']);
     }
+
+    public function testBackupVerificationServicePassesAndCommandReportsSuccess(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE test_users (id INTEGER PRIMARY KEY, name TEXT, email TEXT)');
+        $pdo->exec("INSERT INTO test_users VALUES (1, 'Alice', 'alice@test.com')");
+
+        $connection = new Connection($pdo);
+        $backupService = new DatabaseBackupService($connection);
+        $service = new BackupVerificationService($connection, $backupService);
+
+        $tempPath = sys_get_temp_dir() . '/test_backup_' . bin2hex(random_bytes(6)) . '.sql';
+        $result = $service->verify($tempPath);
+
+        self::assertSame('verified', $result['status']);
+        self::assertTrue($result['parity']);
+        self::assertFileDoesNotExist($tempPath);
+
+        $command = new \App\Console\Commands\BackupVerifyCommand(null, $service);
+        ob_start();
+        $exitCode = $command->execute([]);
+        $output = (string)ob_get_clean();
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('100%', $output);
+    }
 }

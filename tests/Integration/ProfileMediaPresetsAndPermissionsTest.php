@@ -9,10 +9,15 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\User;
+use App\Domain\Enums\UserRole;
 use App\Http\Controllers\Api\V1\ProfileMediaApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerPermissionRepository;
+use App\Infrastructure\Persistence\EntityManagerRoleRepository;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
+use App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRoleInheritanceRepository;
+use App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository;
 use PHPUnit\Framework\TestCase;
 
 final class ProfileMediaPresetsAndPermissionsTest extends TestCase
@@ -35,7 +40,13 @@ final class ProfileMediaPresetsAndPermissionsTest extends TestCase
 
         $this->userRepo = new EntityManagerUserRepository($this->em);
         $this->translator = new Translator();
-        $this->rbac = new RbacEngine();
+        $this->rbac = new RbacEngine(
+            new EntityManagerRoleRepository($this->em),
+            new EntityManagerPermissionRepository($this->em),
+            new DatabaseRolePermissionRepository($this->em),
+            $this->translator,
+            new DatabaseRoleInheritanceRepository($this->em)
+        );
 
         $this->controller = new ProfileMediaApiController(
             $this->userRepo,
@@ -47,14 +58,14 @@ final class ProfileMediaPresetsAndPermissionsTest extends TestCase
         $this->memberUser->username = 'regular_member';
         $this->memberUser->email = 'member@example.com';
         $this->memberUser->password_hash = 'hash123';
-        $this->memberUser->role_id = 4;
+        $this->memberUser->role_id = UserRole::MEMBER->value;
         $this->userRepo->save($this->memberUser);
 
         $this->adminUser = new User();
         $this->adminUser->username = 'admin_user';
         $this->adminUser->email = 'admin@example.com';
         $this->adminUser->password_hash = 'hash123';
-        $this->adminUser->role_id = 1;
+        $this->adminUser->role_id = UserRole::SUPER_ADMIN->value;
         $this->userRepo->save($this->adminUser);
     }
 

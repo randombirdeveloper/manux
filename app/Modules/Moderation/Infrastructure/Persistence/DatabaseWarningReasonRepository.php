@@ -8,10 +8,9 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\WarningReason;
-use App\Domain\Repositories\WarningReasonRepositoryInterface as LegacyWarningReasonRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
 
-class DatabaseWarningReasonRepository implements WarningReasonRepositoryInterface, LegacyWarningReasonRepositoryInterface
+class DatabaseWarningReasonRepository implements WarningReasonRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Console\CommandInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;

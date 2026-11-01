@@ -303,6 +303,8 @@ return  [
     'forgot_password_submit' => 'Link zum Zurücksetzen senden',
     'forgot_password_subtitle' => 'Administrator-Passwort zurücksetzen',
     'forgot_password_title' => 'Passwort zurücksetzen',
+    'forbidden_desc' => 'Sie haben keine Berechtigung, auf diese administrative Ressource zuzugreifen.',
+    'forbidden_title' => '403 - Zugriff verweigert',
     'login_failed_title' => 'Anmeldung fehlgeschlagen',
     'login_processing' => 'Wird angemeldet...',
     'login_success' => 'Anmeldung erfolgreich, Weiterleitung...',

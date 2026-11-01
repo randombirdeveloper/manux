@@ -187,8 +187,11 @@ final class BlogServiceBinder
             return new MarkdownEditorFormatter();
         });
 
-        $container->singleton(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class, static function () {
-            return new \App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter();
+        $container->singleton(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class, static function () use ($container) {
+            $em = (!$container->has(\App\Application\Contracts\EntityStoreInterface::class) && $container->has(\App\Database\EntityManager::class))
+                ? $container->get(\App\Database\EntityManager::class)
+                : null;
+            return new \App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter($em);
         });
     }
 

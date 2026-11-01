@@ -25,10 +25,14 @@ final class FeatureDiscoverer
         self::$instance = $instance;
     }
 
+    private static ?array $diskCache = null;
+    private static bool $diskDirty = false;
+
     public function discover(FeatureRegistry $registry): void
     {
         $this->discoverModules($registry);
         $this->discoverPlugins($registry);
+        self::persistDiskCacheIfNeeded();
     }
 
     public function discoverModules(FeatureRegistry $registry): void
@@ -39,7 +43,7 @@ final class FeatureDiscoverer
         foreach ($moduleExtensions as $extensionFile) {
             $this->registerFromExtensionJson($extensionFile, $registry, $disabled);
         }
-
+        self::persistDiskCacheIfNeeded();
     }
 
     public function discoverPlugins(FeatureRegistry $registry): void
@@ -48,12 +52,30 @@ final class FeatureDiscoverer
         foreach ($internalPluginExtensions as $extensionFile) {
             $this->registerFromExtensionJson($extensionFile, $registry);
         }
-
+        self::persistDiskCacheIfNeeded();
     }
 
     private function registerFromExtensionJson(string $jsonPath, FeatureRegistry $registry, array $disabled = []): void
     {
         if (!file_exists($jsonPath)) {
+            return;
+        }
+
+        $mtime = (int)@filemtime($jsonPath);
+        $cacheKey = $jsonPath . ':' . $mtime;
+        $cache = self::getDiskCache();
+
+        if (isset($cache[$cacheKey]) && is_array($cache[$cacheKey])) {
+            $cached = $cache[$cacheKey];
+            $id = (string)($cached['id'] ?? '');
+            $providerClass = (string)($cached['provider'] ?? '');
+            if ($id === '' || $providerClass === '' || in_array($id, $disabled, true) || in_array($providerClass, $disabled, true)) {
+                return;
+            }
+            if (!$registry->hasManifest($id)) {
+                $type = ($cached['type'] ?? '') === 'plugin' ? FeatureType::PLUGIN : FeatureType::MODULE;
+                $registry->registerManifest(new FeatureManifest($id, $type, $providerClass, (int)($cached['priority'] ?? 100)));
+            }
             return;
         }
 
@@ -80,21 +102,71 @@ final class FeatureDiscoverer
         if (is_string($providerClass) && class_exists($providerClass)) {
             if (method_exists($providerClass, 'manifest')) {
                 $manifest = $providerClass::manifest();
-                if ($manifest instanceof FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                    $registry->registerManifest($manifest);
+                if ($manifest instanceof FeatureManifest) {
+                    self::$diskCache[$cacheKey] = [
+                        'id' => $manifest->getId(),
+                        'type' => $manifest->getType()->value,
+                        'provider' => $manifest->getProviderClass(),
+                        'priority' => $manifest->getPriority(),
+                    ];
+                    self::$diskDirty = true;
+                    if (!$registry->hasManifest($manifest->getId())) {
+                        $registry->registerManifest($manifest);
+                    }
                 }
             } else {
                 $featureType = ($data['type'] ?? '') === 'plugin' ? FeatureType::PLUGIN : FeatureType::MODULE;
+                $priority = (int)($data['priority'] ?? 100);
                 $featureManifest = new FeatureManifest(
                     id: (string)$id,
                     type: $featureType,
                     providerClass: $providerClass,
-                    priority: (int)($data['priority'] ?? 100)
+                    priority: $priority
                 );
+                self::$diskCache[$cacheKey] = [
+                    'id' => $featureManifest->getId(),
+                    'type' => $featureType->value,
+                    'provider' => $providerClass,
+                    'priority' => $priority,
+                ];
+                self::$diskDirty = true;
                 if (!$registry->hasManifest($featureManifest->getId())) {
                     $registry->registerManifest($featureManifest);
                 }
             }
+        }
+    }
+
+    private static function getDiskCache(): array
+    {
+        if (self::$diskCache !== null) {
+            return self::$diskCache;
+        }
+        $file = Path::storage('framework/cache/feature-manifests.cache.php');
+        if (is_file($file)) {
+            $loaded = \App\Core\FileLoader::load($file);
+            if (is_array($loaded)) {
+                return self::$diskCache = $loaded;
+            }
+        }
+        return self::$diskCache = [];
+    }
+
+    private static function persistDiskCacheIfNeeded(): void
+    {
+        if (!self::$diskDirty || self::$diskCache === null) {
+            return;
+        }
+        self::$diskDirty = false;
+        $dir = Path::storage('framework/cache');
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return;
+        }
+        $file = $dir . '/feature-manifests.cache.php';
+        $tmp = $file . '.' . getmypid() . '.tmp';
+        $code = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export(self::$diskCache, true) . ";\n";
+        if (@file_put_contents($tmp, $code, LOCK_EX) !== false) {
+            @rename($tmp, $file);
         }
     }
 

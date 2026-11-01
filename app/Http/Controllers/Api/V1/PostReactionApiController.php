@@ -11,7 +11,7 @@ use App\Cqrs\Commands\Reaction\AddPostReactionHandler;
 use App\Cqrs\Commands\Reaction\RemovePostReactionCommand;
 use App\Cqrs\Commands\Reaction\RemovePostReactionHandler;
 use App\Domain\Enums\ReactionType;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;

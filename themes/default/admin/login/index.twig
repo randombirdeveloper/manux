@@ -1,25 +1,5 @@
-{% set headPartial = themeManager.resolveTemplate('admin/partials/head') %}
-{% set posterWallPartial = themeManager.resolveTemplate('admin/partials/admin_login_poster_wall') %}
-{% set appearanceMenuPartial = themeManager.resolveTemplate('admin/partials/admin_login_appearance_menu') %}
-{% set siteName = (siteName ?? (true ? config('app.name', 'Manux') : __('admin.common.default_site_name'))) %}
-{% set logoSrc = (true ? config('app.logo', '') : '') %}
-{% set siteDesc = (siteDesc ?? '') %}
-{% set siteKeywords = (siteKeywords ?? '') %}
-{% set siteAuthor = (siteAuthor ?? '') %}
-{% set styleScope = 'admin_login' %}
-{% set loginForm = form_builder(route('admin.login.post'), 'POST')
-    .setSubmitLabel(__('admin.login.submit'))
-    .setSubmitClass('btn-m-action btn-m-primary admin-btn admin-btn--primary admin-login__submit')
-    .text('username', {'label': __('admin.login.username_or_email'), 'placeholder': __('admin.login.username_placeholder'), 'required': true, 'icon': 'fa-user', 'autocomplete': 'username'})
-    .password('password', {'label': __('admin.login.password'), 'placeholder': __('admin.login.password_placeholder'), 'required': true, 'icon': 'fa-lock', 'autocomplete': 'current-password'})
-    .checkbox('remember', {'label': __('admin.login.remember')}) %}
-{% set safeAccentClass = 'accent-'  ~  sanitize(loginConfig.themeAccent) %}
-{% set opacityDecimal = number_format(loginConfig.overlayOpacity / 100, 2, '.', '') %}
-{% set cardSurfaceClass = loginConfig.cardSurface == 'opaque' ? 'admin-login-card--opaque' : 'admin-login-card--glass' %}
-{% set cardCornerClass = loginConfig.cardCorners == 'soft' ? 'admin-login-card--soft' : 'admin-login-card--rounded' %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" class="mode-{{ sanitize(loginConfig.themeMode) }} {{ loginConfig.themeMode == 'light' ? 'light' : 'dark' }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(loginConfig.themeMode) }}" data-theme-accent="{{ sanitize(loginConfig.themeAccent) }}" data-card-width="{{ loginConfig.cardWidth }}" data-overlay-opacity="{{ opacityDecimal }}" data-anim-speed="{{ sanitize(loginConfig.animationSpeed) }}" hidden>
+<html lang="{{ sanitize(currentLocale) }}" class="mode-{{ sanitize(loginConfig.themeMode) }} {{ themeModeClass }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(loginConfig.themeMode) }}" data-theme-accent="{{ sanitize(loginConfig.themeAccent) }}" data-card-width="{{ loginConfig.cardWidth }}" data-overlay-opacity="{{ opacityDecimal }}" data-anim-speed="{{ sanitize(loginConfig.animationSpeed) }}" hidden>
 <head>
     {{ file_include(headPartial, array_merge(_context, {'styleScope': 'admin_login'})) }}
 </head>

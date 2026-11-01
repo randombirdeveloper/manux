@@ -1,14 +1,14 @@
 {{ render_partial('head', _context) }}
 {% if not (((shellModel is defined and shellModel is not null)) and is_object(shellModel) and not shellModel.isShellNodeVisible('shell-header', 'shell-header-compact', 'header')) %}
 {% set currentUserId = current_user_id() ?? 0 %}
-{% set currentUsername = (session_get('username') ?? (session_get('user')['username'] ?? '')) %}
+{% set currentUsername = (currentUsername ?? '') %}
 {% set currentUserAvatar = (currentUserAvatar is not empty)
     ? currentUserAvatar
     : (true ? current_user_avatar(currentUserId) : current_user_avatar(currentUserId)) %}
 {% set userInitials = mb_strtoupper(mb_substr(currentUsername != '' ? currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
-{% set currentUri = (server_get('REQUEST_URI') ?? '/') %}
-{% set siteTitle = (siteTitle ?? (config('app.name', 'Manux'))) %}
+{% set currentLocale = (currentLocale ?? 'tr') %}
+{% set currentUri = (currentUri ?? '/') %}
+{% set siteTitle = (siteTitle ?? (siteName ?? 'Manux')) %}
 {% set siteName = (siteName ?? siteTitle) %}
 {% set unreadNotificationsCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
 {% set headerConfig = header_config() %}

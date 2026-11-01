@@ -150,29 +150,36 @@ final class UnlocalizedTextAuditor
 
     private function scanDirectory(string $dir): void
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
+        $entries = @scandir($dir);
+        if (!is_array($entries)) {
+            return;
+        }
 
-        foreach ($iterator as $item) {
-            if (!$item->isFile()) {
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
                 continue;
             }
 
-            $path = str_replace('\\', '/', $item->getPathname());
+            $path = str_replace('\\', '/', $dir . '/' . $entry);
             $relPath = ltrim(substr($path, strlen($this->rootDir)), '/');
 
             if ($this->isExcluded($relPath)) {
                 continue;
             }
 
-            $ext = strtolower($item->getExtension());
-            if (!in_array($ext, self::TARGET_EXTENSIONS, true)) {
+            if (is_dir($path)) {
+                $this->scanDirectory($path);
                 continue;
             }
 
-            $this->scanFile($path);
+            if (is_file($path)) {
+                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                if (!in_array($ext, self::TARGET_EXTENSIONS, true)) {
+                    continue;
+                }
+
+                $this->scanFile($path);
+            }
         }
     }
 

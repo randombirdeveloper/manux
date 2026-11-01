@@ -62,7 +62,7 @@ const configureHtmx = () => {
     window.htmx.config.allowScriptTags = false;
     window.htmx.config.includeIndicatorStyles = false;
     window.htmx.config.refreshOnHistoryMiss = true;
-    window.htmx.config.historyCacheSize = 20;
+    window.htmx.config.historyCacheSize = 5;
   }
 };
 

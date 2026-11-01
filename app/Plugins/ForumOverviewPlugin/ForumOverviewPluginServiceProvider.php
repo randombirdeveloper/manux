@@ -7,13 +7,34 @@ namespace App\Plugins\ForumOverviewPlugin;
 use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
 use App\Plugins\ForumOverviewPlugin\Migrations\CreateForumOverviewSettingsTable;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class ForumOverviewPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class ForumOverviewPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'forum_overview',
+                routeName: 'admin.plugins.forum_overview',
+                labelKey: 'plugins.forum_overview.admin_title',
+                iconClass: 'fa-table-columns',
+                group: AdminNavGroup::CONTENT,
+                order: 50,
+                permission: SystemCapability::MANAGE_PLUGINS->value,
+                extensionNamespace: 'forum_overview',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public function migrations(): array
     {
         return [
@@ -33,6 +54,9 @@ final class ForumOverviewPluginServiceProvider implements FeatureProviderInterfa
 
     public function boot(RuntimeContext $context): void
     {
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
         ForumOverviewRegistrar::bootServices($context);
     }
 
@@ -49,20 +73,10 @@ final class ForumOverviewPluginServiceProvider implements FeatureProviderInterfa
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = function_exists('supported_locales') ? supported_locales() : ['en', 'tr', 'de'];
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('ForumOverviewPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new \App\Core\I18n\TranslationSource('forum_overview', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'forum_overview',
+            \App\Core\Path::plugin('ForumOverviewPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

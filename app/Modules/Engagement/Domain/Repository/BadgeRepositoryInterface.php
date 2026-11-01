@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Engagement\Domain\Repository;
 
 use App\Domain\Entities\Badge;
+use App\Domain\Repositories\RepositoryInterface;
 
-interface BadgeRepositoryInterface
+interface BadgeRepositoryInterface extends RepositoryInterface
 {
     public function find(int $id): ?Badge;
 

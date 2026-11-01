@@ -24,8 +24,8 @@ final class MentionPluginServiceProvider implements FeatureProviderInterface
     public function register(RegistrationContext $context): void
     {
         $context->singleton(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class, function () use ($context) {
-            $users = $context->has(\App\Domain\Repositories\UserRepositoryInterface::class)
-                ? $context->get(\App\Domain\Repositories\UserRepositoryInterface::class)
+            $users = $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
+                ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
                 : null;
             return new \App\Plugins\MentionPlugin\Services\MentionNotificationService($users);
         });
@@ -60,20 +60,10 @@ final class MentionPluginServiceProvider implements FeatureProviderInterface
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('MentionPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('mention', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'mention',
+            \App\Core\Path::plugin('MentionPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

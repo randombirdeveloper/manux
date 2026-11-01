@@ -61,4 +61,5 @@ return [
     'view_compact' => 'Compact',
     'view_mode' => 'View Mode',
     'view_thread' => 'View Topic',
+    'omni_post_in_thread' => 'Post in Thread #:id',
 ];

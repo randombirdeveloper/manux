@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class ReputationContentConcealPluginServiceProvider implements FeatureProviderInterface
+final class ReputationContentConcealPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'conceal',
+                routeName: 'admin.conceal.settings',
+                labelKey: 'plugins.conceal.title',
+                iconClass: 'fa-eye-slash',
+                group: AdminNavGroup::CONTENT,
+                order: 85,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'reputation_conceal',
+                parentKey: 'content_tools',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('reputation_conceal', FeatureType::PLUGIN, self::class, 100);
@@ -34,6 +55,9 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
     public function boot(RuntimeContext $context): void
     {
         ReputationContentConcealPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
 
         $engine = $context->has(\App\Plugins\ReputationContentConcealPlugin\Services\ConcealEngine::class)
             ? $context->get(\App\Plugins\ReputationContentConcealPlugin\Services\ConcealEngine::class)
@@ -73,20 +97,10 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('ReputationContentConcealPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('reputation_conceal', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'reputation_conceal',
+            \App\Core\Path::plugin('ReputationContentConcealPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

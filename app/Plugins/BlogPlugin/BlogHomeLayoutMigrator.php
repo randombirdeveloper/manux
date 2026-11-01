@@ -60,8 +60,6 @@ final class BlogHomeLayoutMigrator
         $layoutRepo = null;
         if ($container->has(\App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface::class)) {
             $layoutRepo = $container->get(\App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface::class);
-        } elseif ($container->has(\App\Application\Contracts\PageLayoutRepositoryInterface::class)) {
-            $layoutRepo = $container->get(\App\Application\Contracts\PageLayoutRepositoryInterface::class);
         }
 
         if ($layoutRepo === null) {

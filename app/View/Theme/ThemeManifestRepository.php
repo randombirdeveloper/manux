@@ -9,8 +9,9 @@ use App\Security\PathSanitizer;
 
 final class ThemeManifestRepository
 {
-    private array $manifestCache = [];
-    private array $configCache = [];
+    private static array $manifestCache = [];
+    private static array $configCache = [];
+    private static array $directoryCache = [];
 
     public function __construct(
         private readonly string $themesPath,
@@ -18,11 +19,20 @@ final class ThemeManifestRepository
     ) {
     }
 
+    private function cacheKey(string $safeTheme): string
+    {
+        return $this->themesPath . ':' . ($this->includeInstalledThemes ? '1' : '0') . ':' . $safeTheme;
+    }
+
     public function resolveDirectory(string $theme): ?string
     {
         $safeTheme = PathSanitizer::sanitizeFilename($theme);
         if ($safeTheme === '') {
             return null;
+        }
+        $key = $this->cacheKey($safeTheme);
+        if (array_key_exists($key, self::$directoryCache)) {
+            return self::$directoryCache[$key];
         }
 
         $withoutPrefix = (string)(preg_replace('/^theme_/', '', $safeTheme) ?: $safeTheme);
@@ -44,38 +54,40 @@ final class ThemeManifestRepository
 
             foreach ($candidates as $candidate) {
                 if (is_dir($candidate)) {
-                    return $candidate;
+                    return self::$directoryCache[$key] = $candidate;
                 }
             }
         }
 
-        return null;
+        return self::$directoryCache[$key] = null;
     }
 
     public function getManifest(string $theme): ?ThemeManifest
     {
         $safeTheme = PathSanitizer::sanitizeFilename($theme);
-        if (array_key_exists($safeTheme, $this->manifestCache)) {
-            return $this->manifestCache[$safeTheme];
+        $key = $this->cacheKey($safeTheme);
+        if (array_key_exists($key, self::$manifestCache)) {
+            return self::$manifestCache[$key];
         }
 
         $directory = $this->resolveDirectory($safeTheme);
         if ($directory === null) {
-            return $this->manifestCache[$safeTheme] = null;
+            return self::$manifestCache[$key] = null;
         }
 
         try {
-            return $this->manifestCache[$safeTheme] = ThemeManifest::fromDirectory($directory);
+            return self::$manifestCache[$key] = ThemeManifest::fromDirectory($directory);
         } catch (\Throwable) {
-            return $this->manifestCache[$safeTheme] = null;
+            return self::$manifestCache[$key] = null;
         }
     }
 
     public function getConfig(string $themeName): ?array
     {
         $safeTheme = PathSanitizer::sanitizeFilename($themeName);
-        if (array_key_exists($safeTheme, $this->configCache)) {
-            return $this->configCache[$safeTheme];
+        $key = $this->cacheKey($safeTheme);
+        if (array_key_exists($key, self::$configCache)) {
+            return self::$configCache[$key];
         }
 
         $themeDirectory = $this->resolveDirectory($safeTheme);
@@ -84,11 +96,11 @@ final class ThemeManifestRepository
             $data = json_decode((string)file_get_contents($manifestFile), true);
             if (is_array($data)) {
                 $themeBlock = (array)($data['theme'] ?? []);
-                return $this->configCache[$safeTheme] = array_merge($data, $themeBlock);
+                return self::$configCache[$key] = array_merge($data, $themeBlock);
             }
         }
 
-        return $this->configCache[$safeTheme] = null;
+        return self::$configCache[$key] = null;
     }
 
     public function getAvailableThemes(string $activeTheme): array
@@ -142,7 +154,10 @@ final class ThemeManifestRepository
 
     public function clearCache(): void
     {
-        $this->manifestCache = [];
-        $this->configCache = [];
+        self::$manifestCache = [];
+        self::$configCache = [];
+        self::$directoryCache = [];
+        ThemeAssetResolver::clearCache();
+        ThemeCascadeResolver::clearCache();
     }
 }

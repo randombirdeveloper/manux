@@ -2064,7 +2064,7 @@ final class StringLiteralAuditor
                         'driver' => [
                             'name' => 'StringLiteralAuditor',
                             'version' => '2.0.0',
-                            'informationUri' => 'https://github.com/syrox/forumm',
+                            'informationUri' => 'https://github.com/randombirdeveloper/manux',
                             'rules' => $sarifRules,
                         ],
                     ],

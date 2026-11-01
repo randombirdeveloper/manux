@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\Badge;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Badge;
-use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;

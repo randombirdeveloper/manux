@@ -57,11 +57,11 @@ final class SeoPageSpeedSystemTest extends TestCase
     public function testStructuredDataBuilderWebSiteAndBreadcrumbs(): void
     {
         $builder = new StructuredDataBuilder();
-        $websiteSchema = $builder->buildWebSite('Manux Forum', 'https://forum.example.com', 'https://forum.example.com/search?q={search_term_string}');
+        $websiteSchema = $builder->buildWebSite('Manux', 'https://forum.example.com', 'https://forum.example.com/search?q={search_term_string}');
 
         $this->assertSame('https://schema.org', $websiteSchema['@context']);
         $this->assertSame('WebSite', $websiteSchema['@type']);
-        $this->assertSame('Manux Forum', $websiteSchema['name']);
+        $this->assertSame('Manux', $websiteSchema['name']);
         $this->assertSame('https://forum.example.com', $websiteSchema['url']);
         $this->assertArrayHasKey('potentialAction', $websiteSchema);
 

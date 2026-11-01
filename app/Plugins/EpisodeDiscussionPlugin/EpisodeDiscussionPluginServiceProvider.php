@@ -103,15 +103,10 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $file = \App\Core\Path::plugin('EpisodeDiscussionPlugin', "Resources/lang/{$locale}/plugins.php");
-            if (file_exists($file)) {
-                $sources[] = new TranslationSource('episode_discussion', $locale, 'plugins', [], $file);
-            }
-        }
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'episode_discussion',
+            \App\Core\Path::plugin('EpisodeDiscussionPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

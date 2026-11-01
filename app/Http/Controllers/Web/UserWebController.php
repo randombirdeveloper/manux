@@ -6,14 +6,14 @@ namespace App\Http\Controllers\Web;
 
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserPrivacySetting;
-use App\Domain\Repositories\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserFollowRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;

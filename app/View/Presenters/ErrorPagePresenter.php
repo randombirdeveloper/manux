@@ -250,7 +250,44 @@ final class ErrorPagePresenter
 
         $context['statusCode'] = $statusCode;
         $context['timestamp'] = (string)($context['timestamp'] ?? date('Y-m-d H:i:s T'));
-        $context['correlationId'] = (string)($context['correlationId'] ?? ('ERR-' . strtoupper(substr(hash('sha256', hrtime(true) . (string)microtime()), 0, 12))));
+        $context['correlationId'] = (string)($context['correlationId'] ?? ('ERR-' . strtoupper(substr(hash('sha256', (string)hrtime(true) . (string)microtime()), 0, 12))));
+
+        $context['themeModeClass'] = ($mode === 'light') ? 'light' : 'dark';
+        $context['safeAccentClass'] = 'accent-' . $accent;
+        $resolvedTitle = (string)($context['pageTitle'] ?? ($context['title'] ?? match ($statusCode) {
+            403 => __('errors.forbidden'),
+            404 => __('messages.not_found_404'),
+            500 => __('messages.server_error'),
+            default => __('errors.error'),
+        }));
+        $resolvedContent = (string)($context['pageContent'] ?? ($context['message'] ?? match ($statusCode) {
+            403 => __('auth.forbidden'),
+            404 => __('errors.not_found_404_subtitle'),
+            500 => __('errors.internal_error'),
+            default => '',
+        }));
+        $context['resolvedTitle'] = $resolvedTitle;
+        $context['resolvedContent'] = $resolvedContent;
+        $context['resolvedSubtitle'] = $resolvedContent;
+        $context['fullPageTitle'] = $resolvedTitle . ' — ' . $siteName;
+
+        $debugDetails = $context['debugDetails'] ?? null;
+        $context['rawErrorPayload'] = implode(PHP_EOL, [
+            __('admin.error_page.status_code') . ': ' . $statusCode,
+            __('admin.error_page.title_label') . ': ' . $resolvedTitle,
+            __('admin.error_page.message_label') . ': ' . $resolvedContent,
+            __('admin.error_page.timestamp') . ': ' . $context['timestamp'],
+            __('admin.error_page.request_uri') . ': ' . $context['requestUri'],
+            __('admin.common.correlation_id') . ': ' . $context['correlationId'],
+        ]);
+        $context['rawTracePayload'] = ($debugDetails !== null && is_array($debugDetails))
+            ? __('admin.error_page.file') . ': ' . ($debugDetails['file'] ?? '') . ':' . ($debugDetails['line'] ?? '') . PHP_EOL . PHP_EOL . __('admin.error_page.technical_details') . ':' . PHP_EOL . ($debugDetails['raw'] ?? '')
+            : '';
+
+        $context['returnTo'] = $requestUri !== '' ? $requestUri : route('forum.index');
+        $context['loginUrl'] = route('login') . '?return_to=' . urlencode($context['returnTo']);
+        $context['registerUrl'] = route('register');
+        $context['topicsUrl'] = route('threads.index');
 
         return $context;
     }

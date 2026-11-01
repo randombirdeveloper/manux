@@ -152,9 +152,9 @@ final class ReplyEditorComponent extends AbstractComponent
         if ($currentUserId > 0 && function_exists('render_partial')) {
             $currentUsername = (string)($_SESSION['username'] ?? '');
             $currentAvatar = (string)($_SESSION['avatar_path'] ?? $_SESSION['avatar'] ?? '');
-            if (($currentUsername === '' || $currentAvatar === '') && function_exists('app') && app()->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
+            if (($currentUsername === '' || $currentAvatar === '') && function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
                 try {
-                    $uObj = app(\App\Domain\Repositories\UserRepositoryInterface::class)->find($currentUserId);
+                    $uObj = app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)->find($currentUserId);
                     if (is_object($uObj)) {
                         $currentUsername = $currentUsername !== '' ? $currentUsername : (string)($uObj->username ?? '');
                         $currentAvatar = $currentAvatar !== '' ? $currentAvatar : (string)($uObj->avatar_path ?? $uObj->avatar ?? '');

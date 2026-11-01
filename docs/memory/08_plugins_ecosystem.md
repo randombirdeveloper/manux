@@ -6,8 +6,6 @@
   - **Ne İşe Yarar**: **Capability Enforcer (`CapabilityEnforcer`) Servis/Bileşen Sınıfı**; Capability Enforcer kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. Temel operasyonları: `checkCapability()`, `canPerform()`, `assertDatabaseAccess()`, `assertAdminRoutesAccess()`, `assertQueueAccess()`, `assertFilesystemAccess()`, .... | **Public Metotlar**: `checkCapability(): void`, `canPerform(): bool`, `assertDatabaseAccess(): void`, `assertAdminRoutesAccess(): void`, `assertQueueAccess(): void`, `assertFilesystemAccess(): void`, `assertNetworkAccess(): void`
 - **`app/Plugins/PluginCapability.php`** (39 satır, `enum App\Plugins\PluginCapability`)
   - **Ne İşe Yarar**: **Eklenti Capability (`PluginCapability`) BackedEnum Sınıfı**; Eklenti Capability ile ilgili 8 adet sabit durumu/seçeneği tip güvenli olarak tanımlar ve kod içinde magic string/sayı kullanımını engeller. Temel operasyonları: `label()`, `badgeColor()`. | **Public Metotlar**: `label(): string`, `badgeColor(): string`
-- **`app/Plugins/PluginHookDispatcher.php`** (60 satır, `class App\Plugins\PluginHookDispatcher`)
-  - **Ne İşe Yarar**: **Eklenti Hook Dispatcher (`PluginHookDispatcher`) Servis/Bileşen Sınıfı**; Eklenti Hook Dispatcher kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. Temel operasyonları: `addAction()`, `doAction()`, `addFilter()`, `applyFilters()`. | **Public Metotlar**: `addAction(): void`, `doAction(): void`, `addFilter(): void`, `applyFilters(): mixed`
 - **`app/Plugins/Contracts/ContentBlockContributorInterface.php`** (15 satır, `interface App\Plugins\Contracts\ContentBlockContributorInterface`)
   - **Ne İşe Yarar**: **Content Engelleme Contributor (`ContentBlockContributorInterface`) Sözleşme Arayüzü (Contract/Port Interface)**; Content Engelleme Contributor işlemlerinin somut altyapıdan bağımsız arayüzünü tanımlar. Temel operasyonları: `getContentBlockTypes()`, `renderContentBlock()`, `renderContentBlockPlaceholder()`. | **Public Metotlar**: `getContentBlockTypes(): array`, `renderContentBlock(): string`, `renderContentBlockPlaceholder(): string`
 - **`app/Plugins/Contracts/ExternalListProviderInterface.php`** (19 satır, `interface App\Plugins\Contracts\ExternalListProviderInterface`)
@@ -173,6 +171,10 @@
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Anime Emotes Eklenti Resources views admin form Şablonu** (93 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`app/Plugins/AnimeEmotesPlugin/Resources/views/admin/index.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Anime Emotes Eklenti Resources views admin index Şablonu** (133 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`app/Plugins/AnimeEmotesPlugin/Resources/views/partials/head_assets.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Anime Emotes Eklenti Resources views partials head assets Şablonu** (2 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
+- **`app/Plugins/AnimeEmotesPlugin/Resources/views/partials/picker_button.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Anime Emotes Eklenti Resources views partials picker button Şablonu** (7 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`app/Plugins/AnimeEmotesPlugin/Resources/views/partials/picker_modal.twig`**
   - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Anime Emotes Eklenti Resources views partials picker modal Şablonu** (6 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`app/Plugins/AnimeEmotesPlugin/Services/EmoteCatalogService.php`** (153 satır, `class App\Plugins\AnimeEmotesPlugin\Services\EmoteCatalogService`)
@@ -196,6 +198,8 @@
   - **Ne İşe Yarar**: **web HTTP Rota Dosyası**; ilgili modül veya eklenti için 0 adet HTTP rotasını/grubunu Router'a kaydeder. Tanımlı uç noktalar: `/announcements`, `/admin`, `/announcements/create`, `/announcements/delete/{id}`, `/announcements/bulk`.
 - **`app/Plugins/AnnouncementPlugin/Resources/views/admin/index.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Duyuru Eklenti Resources views admin index Şablonu** (108 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`app/Plugins/AnnouncementPlugin/Resources/views/components/banner.twig`**
+  - **Ne İşe Yarar**: **Yeniden Kullanılabilir UI Bileşeni — app Eklentiler Duyuru Eklenti Resources views components banner Şablonu** (9 satır); parametrik UI bileşenini (kart, tablo satırı, metrik, rozet, buton, modal, uyarı, form alanı vb.) render eder.
 - **`app/Plugins/AnnouncementPlugin/extension.json`**
   - **Ne İşe Yarar**: `AnnouncementPlugin` eklentisinin manifestosudur; eklenti kimliğini, sürümünü, yetenek izinlerini (`capabilities`), bağımlılıklarını, servis sağlayıcısını ve Vite frontend varlık girişlerini tanımlar.
 
@@ -538,6 +542,8 @@
   - **Ne İşe Yarar**: **app Eklentiler Content Shield Eklenti Resources views cards blurred content Twig V5 Görünüm Şablonu** (6 satır); ilgili sayfa veya özelliğin HTML arayüzünü oluşturur.
 - **`app/Plugins/ContentShieldPlugin/Resources/views/cards/warning_card.twig`**
   - **Ne İşe Yarar**: **app Eklentiler Content Shield Eklenti Resources views cards warning card Twig V5 Görünüm Şablonu** (25 satır); ilgili sayfa veya özelliğin HTML arayüzünü oluşturur.
+- **`app/Plugins/ContentShieldPlugin/Resources/views/partials/head_assets.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Content Shield Eklenti Resources views partials head assets Şablonu** (2 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`app/Plugins/ContentShieldPlugin/Services/CardRenderer.php`** (111 satır, `class App\Plugins\ContentShieldPlugin\Services\CardRenderer`)
   - **Ne İşe Yarar**: **Card Renderer (`CardRenderer`) Servis/Bileşen Sınıfı**; Card Renderer kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. Temel operasyonları: `render()`, `renderWarningCard()`, `renderBlurMask()`, `renderInlineMask()`. | **Public Metotlar**: `render(): string`, `renderWarningCard(): string`, `renderBlurMask(): string`, `renderInlineMask(): string`
 - **`app/Plugins/ContentShieldPlugin/Services/ContentNormalizer.php`** (113 satır, `class App\Plugins\ContentShieldPlugin\Services\ContentNormalizer`)
@@ -548,6 +554,61 @@
   - **Ne İşe Yarar**: **Whitelist (`WhitelistManager`) Servis/Bileşen Sınıfı**; Whitelist kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. İşbirliği yaptığı bağımlılıklar: `ShieldRepositoryInterface`. Temel operasyonları: `__construct()`, `isWhitelisted()`, `getWhitelist()`, `filterFalsePositives()`, `clearCache()`. | **Public Metotlar**: `__construct()`, `isWhitelisted(): bool`, `getWhitelist(): array`, `filterFalsePositives(): array`, `clearCache(): void`
 - **`app/Plugins/ContentShieldPlugin/extension.json`**
   - **Ne İşe Yarar**: `ContentShieldPlugin` eklentisinin manifestosudur; eklenti kimliğini, sürümünü, yetenek izinlerini (`capabilities`), bağımlılıklarını, servis sağlayıcısını ve Vite frontend varlık girişlerini tanımlar.
+
+#### `app/Plugins/CookieConsentPlugin` — ID: `cookie_consent`, Version: `1.0.0`, Capabilities: [`database, admin_routes`]
+- **Eklenti Amacı**: GDPR and KVKK compliant cookie consent banner, granular preference modal, and legal pages.
+- **`app/Plugins/CookieConsentPlugin/Controllers/AdminCookieConsentController.php`** (73 satır, `class App\Plugins\CookieConsentPlugin\Controllers\AdminCookieConsentController`)
+  - **Ne İşe Yarar**: **Yönetim Paneli Çerez Onayı (`AdminCookieConsentController`) Web HTTP Denetleyicisi**; yönetim panelinde çerez onayı ayarlarını ve istatistiklerini yönetir.
+- **`app/Plugins/CookieConsentPlugin/Controllers/CookieConsentApiController.php`** (58 satır, `class App\Plugins\CookieConsentPlugin\Controllers\CookieConsentApiController`)
+  - **Ne İşe Yarar**: **Çerez Onayı API (`CookieConsentApiController`) REST API Denetleyicisi**; kullanıcı çerez tercihlerini kaydeder ve sorgular.
+- **`app/Plugins/CookieConsentPlugin/Controllers/CookieConsentPublicController.php`** (72 satır, `class App\Plugins\CookieConsentPlugin\Controllers\CookieConsentPublicController`)
+  - **Ne İşe Yarar**: **Çerez Onayı Genel (`CookieConsentPublicController`) Web HTTP Denetleyicisi**; gizlilik, kullanım koşulları, çerez politikası ve KVKK sayfalarını render eder.
+- **`app/Plugins/CookieConsentPlugin/CookieConsentPlugin.php`** (152 satır, `class App\Plugins\CookieConsentPlugin\CookieConsentPlugin`)
+  - **Ne İşe Yarar**: **Çerez Onayı (`CookieConsentPlugin`) Dahili Eklenti Ana Sınıfı**; eklenti yaşam döngüsünü ve şablon kancalarını yönetir.
+- **`app/Plugins/CookieConsentPlugin/CookieConsentPluginServiceProvider.php`** (185 satır, `class App\Plugins\CookieConsentPlugin\CookieConsentPluginServiceProvider` implements `FeatureProviderInterface, MigrationContributorInterface, ExtensionConfigSchemaInterface`)
+  - **Ne İşe Yarar**: **Çerez Onayı Eklenti (`CookieConsentPluginServiceProvider`) Servis Sağlayıcısı**; çerez onayı bağımlılıklarını, rotalarını, görünümlerini ve kancalarını kaydeder.
+- **`app/Plugins/CookieConsentPlugin/Domain/ConsentRecord.php`** (42 satır, `class App\Plugins\CookieConsentPlugin\Domain\ConsentRecord`)
+  - **Ne İşe Yarar**: **Onay Kaydı (`ConsentRecord`) Domain Sınıfı**; kullanıcı çerez onayı verilerini temsil eder.
+- **`app/Plugins/CookieConsentPlugin/Domain/CookieConsentRepositoryInterface.php`** (21 satır, `interface App\Plugins\CookieConsentPlugin\Domain\CookieConsentRepositoryInterface`)
+  - **Ne İşe Yarar**: **Çerez Onayı (`CookieConsentRepositoryInterface`) Veri Erişim Sözleşmesi**; onay kayıtlarını saklama ve istatistik sorgulama kontratını tanımlar.
+- **`app/Plugins/CookieConsentPlugin/Infrastructure/Http/Routes/api.php`** (10 satır, `script`)
+  - **Ne İşe Yarar**: **api HTTP Rota Dosyası**; `/api/v1/cookie-consent` uç noktalarını kaydeder.
+- **`app/Plugins/CookieConsentPlugin/Infrastructure/Http/Routes/web.php`** (18 satır, `script`)
+  - **Ne İşe Yarar**: **web HTTP Rota Dosyası**; `/admin/cookie-consent` ve yasal sayfa rotalarını kaydeder.
+- **`app/Plugins/CookieConsentPlugin/Infrastructure/Migrations/CreateCookieConsentTables.php`** (50 satır, `class App\Plugins\CookieConsentPlugin\Infrastructure\Migrations\CreateCookieConsentTables` extends `Migration`)
+  - **Ne İşe Yarar**: **Çerez Onayı Tabloları (`CreateCookieConsentTables`) Göç Sınıfı**; `cookie_consents` tablosunu oluşturur.
+- **`app/Plugins/CookieConsentPlugin/Infrastructure/Persistence/PdoCookieConsentRepository.php`** (125 satır, `class App\Plugins\CookieConsentPlugin\Infrastructure\Persistence\PdoCookieConsentRepository` implements `CookieConsentRepositoryInterface`)
+  - **Ne İşe Yarar**: **PDO Çerez Onayı (`PdoCookieConsentRepository`) Somut Persistence Repository Sınıfı**; çerez onayı verilerini veritabanında saklar ve sorgular.
+- **`app/Plugins/CookieConsentPlugin/Resources/assets/css/cookie-consent.css`**
+  - **Ne İşe Yarar**: **cookie consent (`cookie-consent.css`) CSS Stil Dosyası**; çerez onayı banner ve modal stillerini tanımlar.
+- **`app/Plugins/CookieConsentPlugin/Resources/assets/css/kvkk-manager.css`**
+  - **Ne İşe Yarar**: **kvkk manager (`kvkk-manager.css`) CSS Stil Dosyası**; KVKK ve yasal sayfa stillerini tanımlar.
+- **`app/Plugins/CookieConsentPlugin/Resources/assets/js/cookie-consent.js`**
+  - **Ne İşe Yarar**: **cookie consent (`cookie-consent.js`) Frontend JavaScript Modülü**; çerez tercihlerini ve modal etkileşimlerini yönetir.
+- **`app/Plugins/CookieConsentPlugin/Resources/assets/js/kvkk-manager.js`**
+  - **Ne İşe Yarar**: **kvkk manager (`kvkk-manager.js`) Frontend JavaScript Modülü**; KVKK yönetim etkileşimlerini yürütür.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/admin/index.twig`**
+  - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Cookie Consent Eklenti Resources views admin index Şablonu**; yönetim paneli ekranını render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/partials/banner_and_modal.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Cookie Consent Eklenti Resources views partials banner and modal Şablonu**; çerez banner ve tercih modalını render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/partials/footer_trigger.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Cookie Consent Eklenti Resources views partials footer trigger Şablonu**; altbilgi çerez ayarları tetikleyicisini render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/partials/head_assets.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Cookie Consent Eklenti Resources views partials head assets Şablonu** (2 satır); eklenti CSS varlığını head içinde render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/partials/legal_nav.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Cookie Consent Eklenti Resources views partials legal nav Şablonu**; yasal sayfalar arası gezinme menüsünü render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/public/cookies.twig`**
+  - **Ne İşe Yarar**: **Genel Görünüm — cookies.twig Şablonu**; çerez politikası sayfasını render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/public/kvkk.twig`**
+  - **Ne İşe Yarar**: **Genel Görünüm — kvkk.twig Şablonu**; KVKK aydınlatma metni sayfasını render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/public/privacy.twig`**
+  - **Ne İşe Yarar**: **Genel Görünüm — privacy.twig Şablonu**; gizlilik politikası sayfasını render eder.
+- **`app/Plugins/CookieConsentPlugin/Resources/views/public/terms.twig`**
+  - **Ne İşe Yarar**: **Genel Görünüm — terms.twig Şablonu**; kullanım koşulları sayfasını render eder.
+- **`app/Plugins/CookieConsentPlugin/Services/ConsentScriptBlocker.php`** (48 satır, `class App\Plugins\CookieConsentPlugin\Services\ConsentScriptBlocker`)
+  - **Ne İşe Yarar**: **Onay Betik Engelleyici (`ConsentScriptBlocker`) Servis Sınıfı**; onaylanmamış üçüncü parti betikleri engeller.
+- **`app/Plugins/CookieConsentPlugin/extension.json`**
+  - **Ne İşe Yarar**: `CookieConsentPlugin` eklentisinin manifestosudur.
 
 #### `app/Plugins/DataSaverPlugin` — ID: `data_saver`, Version: `1.1.0`, Capabilities: [`database`]
 - **Eklenti Amacı**: Tiered optimization, letter avatars and offline thread reader
@@ -718,6 +779,8 @@
   - **Ne İşe Yarar**: **Overview Ayarlar (`OverviewSettingsRepositoryInterface`) Veri Erişim Sözleşmesi (Repository/Port Interface)**; Overview Ayarlar varlıkları için Domain/Application katmanlarının ihtiyaç duyduğu okuma, kaydetme, silme ve filtreleme kontratını tanımlar. Temel operasyonları: `get()`, `save()`, `reset()`. | **Public Metotlar**: `get(): OverviewSettings`, `save(): void`, `reset(): void`
 - **`app/Plugins/ForumOverviewPlugin/Resources/views/admin/settings.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Forum Overview Eklenti Resources views admin settings Şablonu** (369 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`app/Plugins/ForumOverviewPlugin/Resources/views/partials/avatar.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — Forum Overview Avatar Şablonu** (15 satır); `DefaultOverviewAvatarProvider` tarafından oluşturulan kullanıcı avatar görüntüsünü ve baş harf yedeğini saf Twig şablonu olarak render eder.
 - **`app/Plugins/ForumOverviewPlugin/Resources/views/partials/block_header.twig`**
   - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Forum Overview Eklenti Resources views partials block header Şablonu** (14 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`app/Plugins/ForumOverviewPlugin/Resources/views/partials/empty_state.twig`**
@@ -1644,6 +1707,8 @@
   - **Ne İşe Yarar**: **web HTTP Rota Dosyası**; ilgili modül veya eklenti için 0 adet HTTP rotasını/grubunu Router'a kaydeder. Tanımlı uç noktalar: `/admin/plugins/spa-navigation`.
 - **`app/Plugins/SpaNavigationPlugin/Resources/views/admin/index.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Spa Navigasyon Eklenti Resources views admin index Şablonu** (21 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
+- **`app/Plugins/SpaNavigationPlugin/Resources/views/partials/scripts.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — app Eklentiler Spa Navigasyon Eklenti Resources views partials scripts Şablonu** (2 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`app/Plugins/SpaNavigationPlugin/SpaNavigationPlugin.php`** (89 satır, `class App\Plugins\SpaNavigationPlugin\SpaNavigationPlugin`)
   - **Ne İşe Yarar**: **Spa Navigasyon (`SpaNavigationPlugin`) Dahili Eklenti Ana Sınıfı**; eklentinin yaşam döngüsünü (`boot`/`register`), kanca (hook) dinleyicilerini, rotalarını ve şablon yuvalarını (slots) başlatır. Temel operasyonları: `getName()`, `getSlug()`, `getVersion()`, `getAuthor()`, `getDescription()`, `register()`, .... | **Public Metotlar**: `getName(): string`, `getSlug(): string`, `getVersion(): string`, `getAuthor(): string`, `getDescription(): string`, `register(): void`, `boot(): void`, `registerRoutes(): void`, `static setAttached(): void`, `detach(): void`, `static isAttached(): bool`, `getMigrations(): array`
 - **`app/Plugins/SpaNavigationPlugin/SpaNavigationPluginServiceProvider.php`** (103 satır, `class App\Plugins\SpaNavigationPlugin\SpaNavigationPluginServiceProvider` implements `FeatureProviderInterface`)
@@ -1843,8 +1908,8 @@
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Uyarı System Eklenti Resources views admin warnings edit reason Şablonu** (22 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
 - **`app/Plugins/WarningSystemPlugin/Resources/views/admin/warnings/index.twig`**
   - **Ne İşe Yarar**: **Yönetim Paneli — app Eklentiler Uyarı System Eklenti Resources views admin warnings index Şablonu** (36 satır); yönetim panelindeki bu modülün tablo, filtre, istatistik kartı veya CRUD form ekranını render eder.
-- **`app/Plugins/WarningSystemPlugin/Services/WarningEngine.php`** (142 satır, `class App\Plugins\WarningSystemPlugin\Services\WarningEngine`)
-  - **Ne İşe Yarar**: **Uyarı Engine (`WarningEngine`) Servis/Bileşen Sınıfı**; Uyarı Engine kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. İşbirliği yaptığı bağımlılıklar: `WarningRepositoryInterface`, `WarningReasonRepositoryInterface`, `UserRepositoryInterface`, `AuditLogger`. Temel operasyonları: `__construct()`, `issueWarning()`, `getUserActiveWarningPoints()`, `getUserActivePoints()`, `getUserWarnings()`, `checkAndEnforceAutoBan()`, .... | **Public Metotlar**: `__construct()`, `issueWarning(): UserWarning`, `getUserActiveWarningPoints(): int`, `getUserActivePoints(): int`, `getUserWarnings(): array`, `checkAndEnforceAutoBan(): bool`, `revokeWarning(): bool`
+- **`app/Plugins/WarningSystemPlugin/Services/WarningEngine.php`** (137 satır, `class App\Plugins\WarningSystemPlugin\Services\WarningEngine`)
+  - **Ne İşe Yarar**: **Uyarı Engine (`WarningEngine`) Servis/Bileşen Sınıfı**; Uyarı Engine kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür. İşbirliği yaptığı bağımlılıklar: `WarningRepositoryInterface`, `WarningReasonRepositoryInterface`, `UserRepositoryInterface`, `AuditLoggerInterface`. Temel operasyonları: `__construct()`, `issueWarning()`, `getUserActiveWarningPoints()`, `getUserWarnings()`, `checkAndEnforceAutoBan()`, `revokeWarning()`. | **Public Metotlar**: `__construct()`, `issueWarning(): UserWarning`, `getUserActiveWarningPoints(): int`, `getUserWarnings(): array`, `checkAndEnforceAutoBan(): bool`, `revokeWarning(): bool`
 - **`app/Plugins/WarningSystemPlugin/WarningSystemPlugin.php`** (96 satır, `class App\Plugins\WarningSystemPlugin\WarningSystemPlugin`)
   - **Ne İşe Yarar**: **Uyarı System (`WarningSystemPlugin`) Dahili Eklenti Ana Sınıfı**; eklentinin yaşam döngüsünü (`boot`/`register`), kanca (hook) dinleyicilerini, rotalarını ve şablon yuvalarını (slots) başlatır. Temel operasyonları: `getName()`, `getSlug()`, `getVersion()`, `getAuthor()`, `getDescription()`, `register()`, .... | **Public Metotlar**: `getName(): string`, `getSlug(): string`, `getVersion(): string`, `getAuthor(): string`, `getDescription(): string`, `register(): void`, `boot(): void`, `registerRoutes(): void`, `static setAttached(): void`, `detach(): void`, `static isAttached(): bool`, `getMigrations(): array`
 - **`app/Plugins/WarningSystemPlugin/WarningSystemPluginServiceProvider.php`** (99 satır, `class App\Plugins\WarningSystemPlugin\WarningSystemPluginServiceProvider` implements `FeatureProviderInterface`)
@@ -2014,7 +2079,7 @@
   - **`extensions/local/welcome_banner/resources/lang/de/welcome_banner.php`** (9 satır, `script `): **welcome banner (``) Servis/Bileşen Sınıfı**; welcome banner kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür.
   - **`extensions/local/welcome_banner/resources/lang/en/welcome_banner.php`** (9 satır, `script `): **welcome banner (``) Servis/Bileşen Sınıfı**; welcome banner kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür.
   - **`extensions/local/welcome_banner/resources/lang/tr/welcome_banner.php`** (9 satır, `script `): **welcome banner (``) Servis/Bileşen Sınıfı**; welcome banner kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür.
-  - **`extensions/local/welcome_banner/resources/views/banner.php`** (9 satır, `script `): **banner (``) Servis/Bileşen Sınıfı**; banner kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür.
+  - **`extensions/local/welcome_banner/resources/views/banner.twig`** (8 satır, `twig`): **welcome banner Twig Şablonu**; hoş geldiniz başlığı ve mesajını güvenli escaped Twig biçiminde render eder.
   - **`extensions/local/welcome_banner/routes/web.php`** (14 satır, `script `): **web (``) Servis/Bileşen Sınıfı**; web kapsamındaki iş mantığını, doğrulamaları ve koordinasyonu yürütür.
   - **`extensions/local/welcome_banner/src/WelcomeBannerProvider.php`** (51 satır, `class Extensions\Local\WelcomeBanner\WelcomeBannerProvider`): **Welcome Banner (`WelcomeBannerProvider`) Servis Sağlayıcısı**; Welcome Banner bileşenlerinin IoC Container bağımlılıklarını, rotalarını, olay dinleyicilerini ve kancalarını (hooks) sisteme kaydeder. Temel operasyonları: `register()`, `boot()`, `static renderBanner()`.
 

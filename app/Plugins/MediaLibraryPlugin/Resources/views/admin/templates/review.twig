@@ -28,7 +28,7 @@
         <div class="flex gap-4">
             <form method="POST" action="{{ sanitize(route('admin.media.templates.review', {'id': template.getId()})) }}">
                 {{ csrf_field()|raw }}
-                <input type="hidden" name="action" value="approve" />
+                {{ admin_field('hidden', 'action', {'value': 'approve'}) }}
                 <button type="submit" class="admin-btn admin-btn-primary">
                     <i class="fa-solid fa-check"></i> {{ sanitize(__('media.admin.approve')) }}
                 </button>
@@ -36,8 +36,8 @@
 
             <form method="POST" action="{{ sanitize(route('admin.media.templates.review', {'id': template.getId()})) }}" class="flex-1 flex gap-2">
                 {{ csrf_field()|raw }}
-                <input type="hidden" name="action" value="reject" />
-                <input type="text" name="rejection_reason" class="admin-input flex-1" placeholder="{{ sanitize(__('media.admin.rejection_reason_prompt')) }}" required />
+                {{ admin_field('hidden', 'action', {'value': 'reject'}) }}
+                {{ admin_field('text', 'rejection_reason', {'placeholder': __('media.admin.rejection_reason_prompt'), 'required': true}) }}
                 <button type="submit" class="admin-btn admin-btn-danger">
                     <i class="fa-solid fa-xmark"></i> {{ sanitize(__('media.admin.reject')) }}
                 </button>

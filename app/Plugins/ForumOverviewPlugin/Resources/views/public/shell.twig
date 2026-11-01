@@ -1,5 +1,5 @@
 {% set locale = locale ?? (true ? current_locale() : 'tr') %}
-{% set isMember = ((current_user_id() ?? 0) > 0 or (session_get('user_id') is not empty) or (session_get('user') is not empty)) %}
+{% set isMember = isMember ?? (is_logged_in() or (current_user_id() ?? 0) > 0) %}
 {% set isGuest = not isMember %}
 {% if not (isGuest and not in_array('guest', settings.visitorVisibility, true)) %}
 {% if not (isMember and not in_array('member', settings.visitorVisibility, true)) %}

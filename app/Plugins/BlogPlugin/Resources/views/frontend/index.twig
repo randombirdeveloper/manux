@@ -366,7 +366,7 @@
 {% if hasActiveFilters %}
 {% set actions = (actions ?? [])|merge([{'label': __('blog.common.clear_filters'), 'url': route('blog.index'), 'class': 'btn btn--outline', 'icon': 'fa-solid fa-filter-circle-xmark'}]) %}
 {% endif %}
-{% if (session_get('user') is not empty) %}
+{% if is_logged_in() or (current_user_id() ?? 0) > 0 %}
 {% set actions = (actions ?? [])|merge([{'label': __('blog.author.write_first'), 'url': route('blog.author.create'), 'class': 'btn btn--primary', 'icon': 'fa-solid fa-pen-nib'}]) %}
 {% endif %}
 {{ render_status_card({'variant': 'neutral', 'icon': hasActiveFilters ? 'fa-solid fa-magnifying-glass' : 'fa-solid fa-newspaper', 'title': hasActiveFilters ? __('blog.common.no_search_results') : __('blog.common.no_records'), 'message': hasActiveFilters ? __('blog.common.no_search_results_desc') : '', 'actions': actions}) }}

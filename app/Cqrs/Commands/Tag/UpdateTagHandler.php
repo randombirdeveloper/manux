@@ -6,7 +6,7 @@ namespace App\Cqrs\Commands\Tag;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Tag;
-use App\Domain\Repositories\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;

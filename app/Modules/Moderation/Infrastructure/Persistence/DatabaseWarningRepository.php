@@ -7,11 +7,10 @@ namespace App\Modules\Moderation\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
-use App\Domain\Repositories\WarningRepositoryInterface as LegacyWarningRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Plugins\WarningSystemPlugin\Entities\UserWarning;
 
-class DatabaseWarningRepository implements WarningRepositoryInterface, LegacyWarningRepositoryInterface
+class DatabaseWarningRepository implements WarningRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

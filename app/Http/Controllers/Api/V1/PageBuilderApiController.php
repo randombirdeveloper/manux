@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\PageLayoutRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Enums\SystemCapability;
 use App\Exceptions\ForbiddenException;
@@ -102,7 +102,7 @@ class PageBuilderApiController extends ApiController
         return $this->jsonResponse(['html' => $html]);
     }
 
-    private function assertPageBuilderPermission(Psr7Request $request, int $userId, \App\Contracts\Security\PermissionKeyInterface|SystemCapability|string $permission): void
+    private function assertPageBuilderPermission(Psr7Request $request, int $userId, \Framework\Contracts\Security\PermissionKeyInterface|SystemCapability|string $permission): void
     {
         if ($this->authorization === null) {
             return;

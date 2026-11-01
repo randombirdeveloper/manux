@@ -5,7 +5,7 @@ declare(strict_types=1);
 return  [
   'og' =>
    [
-    'site_name' => 'Forum Framework',
+    'site_name' => 'Manux',
   ],
   'jsonld' =>
    [

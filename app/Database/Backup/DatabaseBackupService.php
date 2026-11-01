@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database\Backup;
 
 use App\Database\Connection;
+use App\Database\Dialects\DialectFactory;
 use InvalidArgumentException;
 use PDO;
 use RuntimeException;
@@ -22,82 +23,8 @@ final class DatabaseBackupService
     public function exportSql(string $destinationPath): void
     {
         $pdo = $this->connection->getPdo();
-        $driver = $this->connection->getDriver();
-        $isSqlite = $driver === 'sqlite' || $this->connection->isSqlite();
-
-        $output = '';
-
-        if ($isSqlite) {
-            $tablesStmt = $pdo->query("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-            $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_ASSOC) : [];
-
-            foreach ($tables as $t) {
-                $tableName = (string)$t['name'];
-                $tableSql = (string)$t['sql'];
-
-                $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                $output .= "{$tableSql};\n\n";
-
-                $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
-                if ($rowsStmt) {
-                    $rows = $rowsStmt->fetchAll(PDO::FETCH_ASSOC);
-                    foreach ($rows as $row) {
-                        if (!is_array($row)) {
-                            continue;
-                        }
-                        $cols = array_map(fn ($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
-                        $vals = array_map(function ($val) use ($pdo) {
-                            if ($val === null) {
-                                return "NULL";
-                            }
-                            return $pdo->quote((string)$val);
-                        }, array_values($row));
-
-                        $output .= "INSERT INTO `{$tableName}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");\n";
-                    }
-                    $output .= "\n";
-                }
-            }
-        } else {
-            $output .= "SET FOREIGN_KEY_CHECKS=0;\n\n";
-            $tablesStmt = $pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
-            $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_NUM) : [];
-
-            foreach ($tables as $t) {
-                $tableName = (string)$t[0];
-                $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-
-                $createStmt = $pdo->query("SHOW CREATE TABLE `{$tableName}`");
-                if ($createStmt) {
-                    $createRows = $createStmt->fetchAll(PDO::FETCH_NUM);
-                    $createRow = $createRows[0] ?? null;
-                    if ($createRow && isset($createRow[1])) {
-                        $output .= "{$createRow[1]};\n\n";
-                    }
-                }
-
-                $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
-                if ($rowsStmt) {
-                    $rows = $rowsStmt->fetchAll(PDO::FETCH_ASSOC);
-                    foreach ($rows as $row) {
-                        if (!is_array($row)) {
-                            continue;
-                        }
-                        $cols = array_map(fn ($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
-                        $vals = array_map(function ($val) use ($pdo) {
-                            if ($val === null) {
-                                return "NULL";
-                            }
-                            return $pdo->quote((string)$val);
-                        }, array_values($row));
-
-                        $output .= "INSERT INTO `{$tableName}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");\n";
-                    }
-                    $output .= "\n";
-                }
-            }
-            $output .= "SET FOREIGN_KEY_CHECKS=1;\n";
-        }
+        $dialect = DialectFactory::fromPdo($pdo);
+        $output = $dialect->exportDatabaseSql($pdo);
 
         $dir = dirname($destinationPath);
         if (!is_dir($dir)) {
@@ -115,17 +42,15 @@ final class DatabaseBackupService
 
         $content = (string)file_get_contents($sourcePath);
         $pdo = $this->connection->getPdo();
-        $isSqlite = $this->connection->isSqlite();
 
         if (!($pdo instanceof PDO)) {
             return;
         }
 
+        $dialect = DialectFactory::fromPdo($pdo);
         $queries = $this->splitSqlStatements($content);
 
-        if (!$isSqlite) {
-            $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
-        }
+        $dialect->setForeignKeyChecks($pdo, false);
 
         try {
             foreach ($queries as $q) {
@@ -135,19 +60,15 @@ final class DatabaseBackupService
                 }
             }
         } catch (Throwable $e) {
-            if (!$isSqlite) {
-                try {
-                    $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
-                } catch (Throwable $fkError) {
-                    error_log('[backup.restore] reset fk warning: ' . $fkError->getMessage());
-                }
+            try {
+                $dialect->setForeignKeyChecks($pdo, true);
+            } catch (Throwable $fkError) {
+                error_log('[backup.restore] reset fk warning: ' . $fkError->getMessage());
             }
-            throw new RuntimeException("Database restore failed: " . $e->getMessage(), 0, $e);
+            throw new RuntimeException('Database restore failed: ' . $e->getMessage(), 0, $e);
         }
 
-        if (!$isSqlite) {
-            $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
-        }
+        $dialect->setForeignKeyChecks($pdo, true);
     }
 
     public function splitSqlStatements(string $sql): array

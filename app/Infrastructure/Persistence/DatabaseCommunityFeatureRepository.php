@@ -14,17 +14,23 @@ final class DatabaseCommunityFeatureRepository implements CommunityFeatureReposi
 {
     private EntityStoreInterface $entityStore;
 
-    public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
+    public function __construct(object|null $entityStoreOrConnection = null)
+    {
+        $this->entityStore = self::resolveEntityStore($entityStoreOrConnection);
+    }
+
+    public static function resolveEntityStore(object|null $entityStoreOrConnection = null): EntityStoreInterface
     {
         if ($entityStoreOrConnection instanceof EntityStoreInterface) {
-            $this->entityStore = $entityStoreOrConnection;
-        } elseif ($entityStoreOrConnection instanceof Connection) {
-            $this->entityStore = new EntityManager($entityStoreOrConnection);
-        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
-            $this->entityStore = app(EntityStoreInterface::class);
-        } else {
-            $this->entityStore = new EntityManager();
+            return $entityStoreOrConnection;
         }
+        if ($entityStoreOrConnection instanceof Connection) {
+            return new EntityManager($entityStoreOrConnection);
+        }
+        if (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            return app(EntityStoreInterface::class);
+        }
+        return new EntityManager();
     }
 
     public function isEnabled(string $featureKey, string $tenantId = 'default'): bool

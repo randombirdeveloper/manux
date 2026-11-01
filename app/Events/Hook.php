@@ -35,16 +35,8 @@ class Hook
         foreach (self::$sortedActions[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
                 $owner = is_array($entry) && isset($entry['owner']) ? $entry['owner'] : null;
-                if ($owner !== null && function_exists('extension_active')) {
-                    $container = \App\Core\Container::getInstance();
-                    $hasRuntime = $container !== null && (
-                        $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
-                        || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
-                        || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
-                    );
-                    if ($hasRuntime && !extension_active($owner)) {
-                        continue;
-                    }
+                if (!self::isOwnerActive($owner)) {
+                    continue;
                 }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
                 \App\Core\Isolation\PluginExecutionSandbox::executeAction($owner, $tag, $callback, $args);
@@ -76,16 +68,8 @@ class Hook
         foreach (self::$sortedFilters[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
                 $owner = is_array($entry) && isset($entry['owner']) ? $entry['owner'] : null;
-                if ($owner !== null && function_exists('extension_active')) {
-                    $container = \App\Core\Container::getInstance();
-                    $hasRuntime = $container !== null && (
-                        $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
-                        || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
-                        || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
-                    );
-                    if ($hasRuntime && !extension_active($owner)) {
-                        continue;
-                    }
+                if (!self::isOwnerActive($owner)) {
+                    continue;
                 }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
                 $value = \App\Core\Isolation\PluginExecutionSandbox::executeFilter($owner, $tag, $callback, $value, $args);
@@ -97,36 +81,8 @@ class Hook
 
     public static function removeHooksByOwner(string $ownerId): void
     {
-        foreach (self::$actions as $tag => $priorities) {
-            foreach ($priorities as $priority => $items) {
-                self::$actions[$tag][$priority] = array_values(array_filter(
-                    $items,
-                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
-                ));
-                if (empty(self::$actions[$tag][$priority])) {
-                    unset(self::$actions[$tag][$priority]);
-                }
-            }
-            if (empty(self::$actions[$tag])) {
-                unset(self::$actions[$tag]);
-            }
-        }
-
-        foreach (self::$filters as $tag => $priorities) {
-            foreach ($priorities as $priority => $items) {
-                self::$filters[$tag][$priority] = array_values(array_filter(
-                    $items,
-                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
-                ));
-                if (empty(self::$filters[$tag][$priority])) {
-                    unset(self::$filters[$tag][$priority]);
-                }
-            }
-            if (empty(self::$filters[$tag])) {
-                unset(self::$filters[$tag]);
-            }
-        }
-
+        self::pruneOwnerFromRegistry(self::$actions, $ownerId);
+        self::pruneOwnerFromRegistry(self::$filters, $ownerId);
         self::$sortedActions = [];
         self::$sortedFilters = [];
     }
@@ -142,5 +98,39 @@ class Hook
     public static function clear(): void
     {
         self::clearHooks();
+    }
+
+    private static function isOwnerActive(?string $owner): bool
+    {
+        if ($owner === null || !function_exists('extension_active')) {
+            return true;
+        }
+
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+
+        return !$hasRuntime || extension_active($owner);
+    }
+
+    private static function pruneOwnerFromRegistry(array &$registry, string $ownerId): void
+    {
+        foreach ($registry as $tag => $priorities) {
+            foreach ($priorities as $priority => $items) {
+                $registry[$tag][$priority] = array_values(array_filter(
+                    $items,
+                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
+                ));
+                if (empty($registry[$tag][$priority])) {
+                    unset($registry[$tag][$priority]);
+                }
+            }
+            if (empty($registry[$tag])) {
+                unset($registry[$tag]);
+            }
+        }
     }
 }

@@ -9,6 +9,8 @@ use Framework\Contracts\Extension\RouteContribution;
 
 final class DeclarativeRouteMapper
 {
+    private static array $fileRoutesCache = [];
+
     public function loadRoutes(ExtensionManifest $manifest): array
     {
         $owner = $manifest->getId();
@@ -35,10 +37,19 @@ final class DeclarativeRouteMapper
                 ? rtrim($manifest->getBasePath(), '/') . '/' . ltrim($path, '/')
                 : $path;
 
-            if (!is_file($fullPath)) {
+            $mtime = @filemtime($fullPath);
+            if ($mtime === false) {
                 $mapped = $this->mapArrayToRouteContribution($entry, $owner);
                 if ($mapped !== null) {
                     $routes[] = $mapped;
+                }
+                continue;
+            }
+
+            $cacheKey = $owner . '|' . $scopeStr . '|' . $fullPath . '|' . $mtime;
+            if (isset(self::$fileRoutesCache[$cacheKey])) {
+                foreach (self::$fileRoutesCache[$cacheKey] as $cachedRoute) {
+                    $routes[] = $cachedRoute;
                 }
                 continue;
             }
@@ -48,21 +59,29 @@ final class DeclarativeRouteMapper
             })($fullPath);
 
             if (!is_array($loaded)) {
+                self::$fileRoutesCache[$cacheKey] = [];
                 continue;
             }
 
+            $fileRoutes = [];
             foreach ($loaded as $item) {
                 if ($item instanceof RouteContribution) {
-                    $routes[] = $item->withOwner($owner);
+                    $mappedRoute = $item->withOwner($owner);
+                    $fileRoutes[] = $mappedRoute;
+                    $routes[] = $mappedRoute;
                 } elseif (is_object($item) && method_exists($item, 'getMethods')) {
-                    $routes[] = $this->mapObjectToRouteContribution($item, $owner, $scopeStr);
+                    $mappedRoute = $this->mapObjectToRouteContribution($item, $owner, $scopeStr);
+                    $fileRoutes[] = $mappedRoute;
+                    $routes[] = $mappedRoute;
                 } elseif (is_array($item)) {
                     $mapped = $this->mapArrayToRouteContribution($item, $owner);
                     if ($mapped !== null) {
+                        $fileRoutes[] = $mapped;
                         $routes[] = $mapped;
                     }
                 }
             }
+            self::$fileRoutesCache[$cacheKey] = $fileRoutes;
         }
 
         return $routes;

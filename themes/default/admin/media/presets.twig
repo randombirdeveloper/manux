@@ -59,10 +59,8 @@
     </div>
 
     <div id="pane-avatars" class="admin-preset-pane space-y-4">
-        <div class="flex items-center justify-between gap-4">
-            <div class="admin-field-with-icon max-w-sm">
-                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-                <input type="text" id="admin-avatar-search" placeholder="{{ sanitize(__('theme.profile.search_avatars')) }}" aria-label="{{ sanitize(__('theme.profile.search_avatars')) }}" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
+        <div class="flex items-center justify-between gap-4 max-w-sm">
+            {{ admin_field('text', 'avatar_search', {'id': 'admin-avatar-search', 'placeholder': __('theme.profile.search_avatars'), 'icon': 'fa-magnifying-glass', 'autocomplete': 'off'}) }}
         </div>
 
         <div class="overflow-x-auto bg-dark-surface border border-dark-border rounded-2xl shadow-sm">
@@ -106,16 +104,16 @@
                                 <div class="flex items-center justify-end gap-2">
                                     {% if (item['id'] is not empty) %}
                                         <form method="POST" action="{{ sanitize(route('admin.media.presets.toggle')) }}" class="inline">
-                                            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                                            <input type="hidden" name="id" value="{{ item['id'] }}">
+                                            {{ csrf_field() }}
+                                            {{ admin_field('hidden', 'id', {'value': item['id']}) }}
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-dark-bg border border-dark-border text-dark-muted hover:text-white hover:border-brand-500/40 transition-all cursor-pointer" aria-label="{{ sanitize(__('admin.common.status')) }}">
                                                 <i class="fa-solid fa-power-off"></i>
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ sanitize(route('admin.media.presets.delete')) }}" class="inline" data-confirm="{{ sanitize(__('admin.modules.media.preset_confirm_delete')) }}" {{ confirmation_dataset(route('admin.media.presets.delete'), 'delete') }}>
-                                            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                                            <input type="hidden" name="_method" value="DELETE">
-                                            <input type="hidden" name="id" value="{{ item['id'] }}">
+                                            {{ csrf_field() }}
+                                            {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
+                                            {{ admin_field('hidden', 'id', {'value': item['id']}) }}
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white transition-all cursor-pointer" aria-label="{{ sanitize(__('admin.common.delete')) }}">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
@@ -133,10 +131,8 @@
     </div>
 
     <div id="pane-banners" class="admin-preset-pane space-y-4 hidden">
-        <div class="flex items-center justify-between gap-4">
-            <div class="admin-field-with-icon max-w-sm">
-                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-                <input type="text" id="admin-banner-search" placeholder="{{ sanitize(__('theme.profile.search_banners')) }}" aria-label="{{ sanitize(__('theme.profile.search_banners')) }}" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
+        <div class="flex items-center justify-between gap-4 max-w-sm">
+            {{ admin_field('text', 'banner_search', {'id': 'admin-banner-search', 'placeholder': __('theme.profile.search_banners'), 'icon': 'fa-magnifying-glass', 'autocomplete': 'off'}) }}
         </div>
 
         <div class="overflow-x-auto bg-dark-surface border border-dark-border rounded-2xl shadow-sm">
@@ -180,16 +176,16 @@
                                 <div class="flex items-center justify-end gap-2">
                                     {% if (item['id'] is not empty) %}
                                         <form method="POST" action="{{ sanitize(route('admin.media.presets.toggle')) }}" class="inline">
-                                            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                                            <input type="hidden" name="id" value="{{ item['id'] }}">
+                                            {{ csrf_field() }}
+                                            {{ admin_field('hidden', 'id', {'value': item['id']}) }}
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-dark-bg border border-dark-border text-dark-muted hover:text-white hover:border-brand-500/40 transition-all cursor-pointer">
                                                 <i class="fa-solid fa-power-off"></i>
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ sanitize(route('admin.media.presets.delete')) }}" class="inline" data-confirm="{{ sanitize(__('admin.modules.media.preset_confirm_delete')) }}" {{ confirmation_dataset(route('admin.media.presets.delete'), 'delete') }}>
-                                            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-                                            <input type="hidden" name="_method" value="DELETE">
-                                            <input type="hidden" name="id" value="{{ item['id'] }}">
+                                            {{ csrf_field() }}
+                                            {{ admin_field('hidden', '_method', {'value': 'DELETE'}) }}
+                                            {{ admin_field('hidden', 'id', {'value': item['id']}) }}
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white transition-all cursor-pointer">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
@@ -219,28 +215,12 @@
             </button>
         </div>
         <form method="POST" action="{{ sanitize(route('admin.media.presets.store')) }}" enctype="multipart/form-data" class="space-y-4">
-            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-            <input type="hidden" name="type" value="avatar">
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.character_name')) }}</label>
-                <input type="text" name="name" required placeholder="{{ sanitize(__('admin.modules.media.name_placeholder')) }}" class="admin-field" />
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.gender')) }}</label>
-                <select name="category" class="admin-select">
-                    <option value="male">{{ sanitize(__('theme.profile.gender_male')) }}</option>
-                    <option value="female">{{ sanitize(__('theme.profile.gender_female')) }}</option>
-                    <option value="other">{{ sanitize(__('theme.profile.gender_other')) }}</option>
-                </select>
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.preset_slug')) }}</label>
-                <input type="text" name="slug" placeholder="{{ sanitize(__('admin.modules.media.slug_placeholder')) }}" class="admin-field" />
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.image_file')) }}</label>
-                <input type="file" name="file" required accept="image/*" class="admin-field" />
-            </div>
+            {{ csrf_field() }}
+            {{ admin_field('hidden', 'type', {'value': 'avatar'}) }}
+            {{ admin_field('text', 'name', {'label': __('admin.modules.media.character_name'), 'placeholder': __('admin.modules.media.name_placeholder'), 'required': true}) }}
+            {{ admin_field('select', 'category', {'label': __('admin.modules.media.gender'), 'value': 'male', 'custom': false, 'options': {'male': __('theme.profile.gender_male'), 'female': __('theme.profile.gender_female'), 'other': __('theme.profile.gender_other')}}) }}
+            {{ admin_field('text', 'slug', {'label': __('admin.modules.media.preset_slug'), 'placeholder': __('admin.modules.media.slug_placeholder')}) }}
+            {{ admin_field('file', 'file', {'label': __('admin.modules.media.image_file'), 'accept': 'image/*', 'required': true}) }}
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-dark-border">
                 <button type="button" class="btn-close-modal admin-btn admin-btn--secondary cursor-pointer">{{ sanitize(__('admin.common.cancel')) }}</button>
                 <button type="submit" class="admin-btn admin-btn--primary cursor-pointer">{{ sanitize(__('admin.common.save')) }}</button>
@@ -261,29 +241,12 @@
             </button>
         </div>
         <form method="POST" action="{{ sanitize(route('admin.media.presets.store')) }}" enctype="multipart/form-data" class="space-y-4">
-            <input type="hidden" name="_token" value="{{ sanitize(csrfToken) }}">
-            <input type="hidden" name="type" value="banner">
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.banner_title')) }}</label>
-                <input type="text" name="name" required placeholder="{{ sanitize(__('admin.modules.media.title_placeholder')) }}" class="admin-field" />
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.category')) }}</label>
-                <select name="category" class="admin-select">
-                    <option value="anime">{{ sanitize(__('theme.profile.category_anime')) }}</option>
-                    <option value="manga">{{ sanitize(__('theme.profile.category_manga')) }}</option>
-                    <option value="manhwa">{{ sanitize(__('theme.profile.category_manhwa')) }}</option>
-                    <option value="donghua">{{ sanitize(__('theme.profile.category_donghua')) }}</option>
-                </select>
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.preset_slug')) }}</label>
-                <input type="text" name="slug" placeholder="{{ sanitize(__('admin.modules.media.slug_placeholder')) }}" class="admin-field" />
-            </div>
-            <div class="admin-field-group">
-                <label class="admin-field-label">{{ sanitize(__('admin.modules.media.image_file')) }}</label>
-                <input type="file" name="file" required accept="image/*" class="admin-field" />
-            </div>
+            {{ csrf_field() }}
+            {{ admin_field('hidden', 'type', {'value': 'banner'}) }}
+            {{ admin_field('text', 'name', {'label': __('admin.modules.media.banner_title'), 'placeholder': __('admin.modules.media.title_placeholder'), 'required': true}) }}
+            {{ admin_field('select', 'category', {'label': __('admin.modules.media.category'), 'value': 'anime', 'custom': false, 'options': {'anime': __('theme.profile.category_anime'), 'manga': __('theme.profile.category_manga'), 'manhwa': __('theme.profile.category_manhwa'), 'donghua': __('theme.profile.category_donghua')}}) }}
+            {{ admin_field('text', 'slug', {'label': __('admin.modules.media.preset_slug'), 'placeholder': __('admin.modules.media.slug_placeholder')}) }}
+            {{ admin_field('file', 'file', {'label': __('admin.modules.media.image_file'), 'accept': 'image/*', 'required': true}) }}
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-dark-border">
                 <button type="button" class="btn-close-modal admin-btn admin-btn--secondary cursor-pointer">{{ sanitize(__('admin.common.cancel')) }}</button>
                 <button type="submit" class="admin-btn admin-btn--primary cursor-pointer">{{ sanitize(__('admin.common.save')) }}</button>

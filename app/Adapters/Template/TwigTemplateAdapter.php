@@ -21,6 +21,7 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
     private array $lastValidSearchPaths = [];
     private array $registeredDirNamespaces = [];
     private array $resolvedFileTemplateCache = [];
+    private static array $realPathCache = [];
 
     public function __construct(
         ?FilesystemLoader $loader = null,
@@ -52,7 +53,7 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
             'debug' => $debug,
             'autoescape' => false,
             'strict_variables' => false,
-            'auto_reload' => true,
+            'auto_reload' => $debug,
         ]);
         $this->twig->addGlobal('PHP_EOL', PHP_EOL);
         $this->twig->addGlobal('PHP_URL_PATH', PHP_URL_PATH);
@@ -86,9 +87,13 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
 
     public function renderFile(string $path, array $context = [], array $searchPaths = []): string
     {
-        $realPath = realpath($path);
-        if ($realPath === false || !is_file($realPath)) {
-            throw new \InvalidArgumentException(__('theme.v5.template_missing'));
+        $realPath = self::$realPathCache[$path] ?? null;
+        if ($realPath === null) {
+            $resolved = realpath($path);
+            if ($resolved === false || !is_file($resolved)) {
+                throw new \InvalidArgumentException(__('theme.v5.template_missing'));
+            }
+            $realPath = self::$realPathCache[$path] = $resolved;
         }
 
         if (class_exists(\App\View\Composers\ViewContextComposer::class)) {
@@ -151,8 +156,11 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
         $activePaths = [];
 
         foreach ($searchPaths as $searchPath) {
-            $real = is_string($searchPath) ? realpath($searchPath) : false;
-            if ($real === false || !is_dir($real)) {
+            if (!is_string($searchPath)) {
+                continue;
+            }
+            $real = self::$realPathCache[$searchPath] ??= (is_dir($searchPath) ? (realpath($searchPath) ?: false) : false);
+            if ($real === false) {
                 continue;
             }
             if (!in_array($real, $validSearch, true)) {

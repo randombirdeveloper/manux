@@ -38,9 +38,14 @@ final class AuditMiddleware implements MiddlewareInterface
     {
         try {
             $rawClass = get_class($command);
-            $action = str_replace(['App\\Cqrs\\Commands\\', 'Command'], '', $rawClass);
-            if ($action === '') {
+            if (str_contains($rawClass, '@anonymous')) {
                 $action = 'AnonymousAction';
+            } else {
+                $shortName = ($pos = strrpos($rawClass, '\\')) !== false ? substr($rawClass, $pos + 1) : $rawClass;
+                $action = substr(str_replace('Command', '', $shortName), 0, 100);
+                if ($action === '') {
+                    $action = 'AnonymousAction';
+                }
             }
 
             $audit = new AuditLog();

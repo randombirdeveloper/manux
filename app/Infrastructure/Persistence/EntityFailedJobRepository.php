@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface;
 use App\Domain\Entities\FailedJob;
 
 final class EntityFailedJobRepository implements FailedJobRepositoryInterface

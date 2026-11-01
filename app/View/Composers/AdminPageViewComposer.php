@@ -29,7 +29,7 @@ final class AdminPageViewComposer
             'admin/partials/sidebar' => self::composeAdminSidebar($data),
             'admin/partials/mybb-header' => self::composeAdminMybbHeader($data),
             'admin/partials/head' => self::composeAdminHead($data),
-            'admin/errors/404' => self::composeAdminError404($data),
+            'admin/errors/404', 'admin/errors/403' => self::composeAdminError404($data),
             'admin/roles/edit', 'admin/roles/partials/badge_designer' => self::composeBadgeDesigner($data),
             'admin/settings/index' => self::composeAdminSettings($data),
             'admin/themes/login_appearance' => self::composeLoginAppearance($data),
@@ -45,6 +45,8 @@ final class AdminPageViewComposer
         $data['posterWallPartial'] = $themeManager->resolveTemplate('admin/partials/admin_login_poster_wall');
         $data['appearanceMenuPartial'] = $themeManager->resolveTemplate('admin/partials/admin_login_appearance_menu');
         $data['siteName'] = (string)($data['siteName'] ?? Config::get('app.name', 'Manux'));
+        $data['logoSrc'] = (string)($data['logoSrc'] ?? Config::get('app.logo', ''));
+        $data['currentLocale'] = (string)($data['currentLocale'] ?? (isset($_GET['lang']) ? $_GET['lang'] : ($_SESSION['locale'] ?? 'tr')));
         $appearanceService = new AdminLoginAppearanceService();
         $loginPresentation = $appearanceService->getPresentationData();
         $data['loginPresentation'] = $loginPresentation;
@@ -53,6 +55,28 @@ final class AdminPageViewComposer
         $data['posterTracks'] = $loginPresentation['poster_tracks'];
         $data['sakuraEnabled'] = $loginPresentation['sakura_enabled'];
         $data['styleScope'] = 'admin_login';
+        $cfg = $loginPresentation['config'];
+        $accent = (string)($cfg->themeAccent ?? 'crimson');
+        $safeAccent = preg_replace('/[^a-z0-9_-]/i', '', $accent) ?: 'crimson';
+        $data['safeAccentClass'] = 'accent-' . $safeAccent;
+        $data['opacityDecimal'] = number_format(($cfg->overlayOpacity ?? 82) / 100, 2, '.', '');
+        $data['cardSurfaceClass'] = ($cfg->cardSurface ?? 'glass') === 'opaque' ? 'admin-login-card--opaque' : 'admin-login-card--glass';
+        $data['cardCornerClass'] = ($cfg->cardCorners ?? 'rounded') === 'soft' ? 'admin-login-card--soft' : 'admin-login-card--rounded';
+        $data['themeModeClass'] = ($cfg->themeMode ?? 'dark') === 'light' ? 'light' : 'dark';
+        $data['siteDesc'] = (string)($data['siteDesc'] ?? '');
+        $data['siteKeywords'] = (string)($data['siteKeywords'] ?? '');
+        $data['siteAuthor'] = (string)($data['siteAuthor'] ?? '');
+        $data['adminDashboardUrl'] = (string)($data['redirectUrl'] ?? route('admin.dashboard'));
+        $data['loginForm'] = FormBuilder::create(route('admin.login.post'), 'POST')
+            ->setSubmitLabel(__('admin.login.submit'))
+            ->setSubmitClass('btn-m-action btn-m-primary admin-btn admin-btn--primary admin-login__submit')
+            ->text('username', ['label' => __('admin.login.username_or_email'), 'placeholder' => __('admin.login.username_placeholder'), 'required' => true, 'icon' => 'fa-user', 'autocomplete' => 'username'])
+            ->password('password', ['label' => __('admin.login.password'), 'placeholder' => __('admin.login.password_placeholder'), 'required' => true, 'icon' => 'fa-lock', 'autocomplete' => 'current-password'])
+            ->checkbox('remember', ['label' => __('admin.login.remember')]);
+        $data['forgotForm'] = FormBuilder::create(route('admin.password.email'), 'POST')
+            ->setSubmitLabel(__('admin.login.forgot_password_submit'))
+            ->setSubmitClass('btn-m-action btn-m-primary admin-btn admin-btn--primary admin-login__submit')
+            ->email('email', ['label' => __('admin.login.email'), 'placeholder' => __('admin.login.email_placeholder'), 'required' => true, 'icon' => 'fa-envelope', 'autocomplete' => 'email']);
         return $data;
     }
 
@@ -100,6 +124,9 @@ final class AdminPageViewComposer
         $data['defaultMode'] = $defaultMode;
         $data['defaultAccent'] = $defaultAccent;
         $data['safeAccentClass'] = 'accent-' . $safeAccent;
+        $data['themeModeClass'] = ($defaultMode === 'light') ? 'light' : 'dark';
+        $data['appName'] = (string)($data['appName'] ?? Config::get('app.name', 'Manux'));
+        $data['currentLocale'] = (string)($data['currentLocale'] ?? ($_SESSION['locale'] ?? 'tr'));
         return $data;
     }
 

@@ -1,76 +1,4 @@
 {% do enqueue_style('attachment_uploader_css') %}{% do enqueue_style('thread_composer_css') %}{% do enqueue_style('threads_form_js') %}{% do enqueue_style('attachment_uploader_js') %}{% do enqueue_style('rich_editor_css') %}{% do enqueue_style('rich_editor_js') %}{% do enqueue_style('poll_css') %}{% do enqueue_style('poll_js') %}
-{% set isEdit = (isEdit is not empty) %}
-{% set categories = categories ?? [] %}
-{% set prefixes = prefixes ?? [] %}
-{% set thread = thread ?? null %}
-{% set formAction = formAction ?? (isEdit
-    ? (route('threads.update', {'id': (thread.id ?? 0)}))
-    : (route('threads.store'))) %}
-{% set rawValTitle = (oldTitle ?? (thread.title ?? '')) %}
-{% set valTitle = true ? localized_value(rawValTitle) : rawValTitle %}
-{% set valCategoryId = (oldCategoryId ?? (selectedCategoryId ?? (selectedCategory ?? (thread.category_id ?? 0)))) %}
-{% set valPrefixId = (oldPrefixId ?? (selectedPrefixId ?? (selectedPrefix ?? (thread.prefix_id ?? 0)))) %}
-{% set valPinned = (isPinned ?? (thread.is_pinned ?? false) is not empty) %}
-{% set valLocked = (isLocked ?? (thread.is_locked ?? false) is not empty) %}
-{% set valAdult = (isAdult ?? (thread.is_adult ?? false) is not empty) %}
-{% set rawValContent = (oldContent ?? (content ?? (thread.content ?? ''))) %}
-{% set valContent = true ? localized_value(rawValContent) : rawValContent %}
-{% set isGuest = (isGuest is not empty) %}
-{% set guestNickname = (guestNickname ?? (oldGuestNickname ?? '')) %}
-{% if (error is empty) and (session_get('flash_error') is not empty) %}
-{% set error = session_get('flash_error') %}
-{% endif %}
-{% set selectedCategoryObj = null %}
-{% if valCategoryId > 0 %}
-{% if ((category is defined and category is not null)) and is_object(category) and (category.id ?? 0) == valCategoryId %}
-{% set selectedCategoryObj = category %}
-{% else %}
-{% for cat in categories %}
-{% set cId = (cat.id ?? (cat['id'] ?? 0)) %}
-{% if cId == valCategoryId %}
-{% set selectedCategoryObj = is_object(cat) ? cat : cat %}
-{% break %}
-{% endif %}
-{% endfor %}
-{% endif %}
-{% endif %}
-{% set pageHeaderTitle = isEdit ? __('theme.postbit.edit') : __('threads.create_title') %}
-{% set pageHeaderDesc = isEdit ? __('threads.edit_desc') : __('threads.create_desc') %}
-{% set submitButtonText = isEdit ? __('threads.save_changes') : __('threads.submit_publish') %}
-{% set submitButtonIcon = isEdit ? 'fa-floppy-disk' : 'fa-paper-plane' %}
-{% set authorName = (session_get('username') ?? (session_get('user')['username'] ?? __('components.forum.author'))) %}
-{% set authorAvatar = (session_get('avatar') ?? (session_get('user')['avatar'] ?? '')) %}
-{% set authorInitials = mb_strtoupper(mb_substr(authorName != '' ? authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set cancelUrl = isEdit and ((thread.id is defined and thread.id is not null))
-    ? thread_url(thread)
-    : (selectedCategoryObj != null
-        ? (route('categories.show', {'slug': (selectedCategoryObj.slug ?? selectedCategoryObj.id), 'id': selectedCategoryObj.id}))
-        : (route('threads.index'))) %}
-{% set breadcrumbsList = [{'label': __('theme.breadcrumbs.home'), 'url': route('forum.index'), 'active': false}] %}
-{% if isEdit %}
-{% if selectedCategoryObj != null %}
-{% set cSlug = (selectedCategoryObj.slug ?? (selectedCategoryObj.id ?? 0)) %}
-{% set catUrl = true
-            ? route('categories.show', {'slug': cSlug, 'id': (selectedCategoryObj.id ?? 0)})
-            : route('categories.show', {'slug': cSlug}) %}
-{% set breadcrumbsList = (breadcrumbsList ?? [])|merge([{'label': localized_value((selectedCategoryObj.name ?? '')), 'url': catUrl, 'active': false}]) %}
-{% endif %}
-{% if thread != null %}
-{% set tUrl = thread_url(thread) %}
-{% set breadcrumbsList = (breadcrumbsList ?? [])|merge([{'label': localized_value((thread.title ?? '')), 'url': tUrl, 'active': false}]) %}
-{% endif %}
-{% set breadcrumbsList = (breadcrumbsList ?? [])|merge([{'label': __('theme.postbit.edit'), 'url': '#', 'active': true}]) %}
-{% else %}
-{% if selectedCategoryObj != null and (oldCategoryId is not empty) %}
-{% set cSlug = (selectedCategoryObj.slug ?? (selectedCategoryObj.id ?? 0)) %}
-{% set catUrl = true
-            ? route('categories.show', {'slug': cSlug, 'id': (selectedCategoryObj.id ?? 0)})
-            : route('categories.show', {'slug': cSlug}) %}
-{% set breadcrumbsList = (breadcrumbsList ?? [])|merge([{'label': localized_value((selectedCategoryObj.name ?? '')), 'url': catUrl, 'active': false}]) %}
-{% endif %}
-{% set breadcrumbsList = (breadcrumbsList ?? [])|merge([{'label': __('threads.create_title'), 'url': '#', 'active': true}]) %}
-{% endif %}
-
 <div class="site-container py-6">
     <div class="thread-composer">
         <div class="thread-composer__breadcrumb">
@@ -88,7 +16,7 @@
                 <input type="hidden" name="_method" value="PUT">
             {% endif %}
 
-            {{ renderStatusCard({'id': 'threadFormValidationSummary', 'variant': 'danger', 'icon': 'fa-solid fa-triangle-exclamation', 'title': __('threads.validation_error_title'), 'message': (error ?? ''), 'message_id': 'threadFormValidationMessage', 'compact': true, 'motion': false, 'role': 'alert', 'class': 'thread-composer__error-alert'  ~  ((error is empty) ? ' hidden' : ''), 'attrs': {'aria-live': 'polite', 'data-default-message': __('threads.validation_error_summary')}}) }}
+            {{ renderStatusCard({'id': 'threadFormValidationSummary', 'variant': 'danger', 'icon': 'fa-solid fa-triangle-exclamation', 'title': __('threads.validation_error_title'), 'message': (error ?? ''), 'message_id': 'threadFormValidationMessage', 'compact': true, 'motion': false, 'role': 'alert', 'class': 'thread-composer__error-alert' ~ ((error is empty) ? ' hidden' : ''), 'attrs': {'aria-live': 'polite', 'data-default-message': __('threads.validation_error_summary')}}) }}
 
             {{ renderStatusCard({'id': 'draftStatusWrapper', 'variant': 'success', 'icon': 'fa-solid fa-cloud-arrow-up', 'message': __('threads.draft_saved'), 'message_id': 'draftSavedText', 'compact': true, 'minimal': true, 'motion': false, 'class': 'mb-3 hidden', 'attrs': {'aria-live': 'polite'}}) }}
 

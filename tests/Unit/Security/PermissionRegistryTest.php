@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Security;
 
-use App\Contracts\Security\PermissionKeyInterface;
+use Framework\Contracts\Security\PermissionKeyInterface;
 use App\Domain\Attributes\PermissionMetadata;
 use App\Domain\Enums\SystemCapability;
 use App\Plugins\BlogPlugin\BlogPermission;

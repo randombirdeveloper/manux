@@ -14,7 +14,7 @@ use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
 use App\Core\I18n\TranslationSource;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class AdultContentPluginServiceProvider implements FeatureProviderInterface
 {
@@ -49,20 +49,10 @@ final class AdultContentPluginServiceProvider implements FeatureProviderInterfac
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('AdultContentPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('adult_content', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'adult_content',
+            \App\Core\Path::plugin('AdultContentPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

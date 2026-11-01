@@ -52,7 +52,7 @@ final class EntityManagerTableInspectionTest extends TestCase
             ->with(PDO::ATTR_DRIVER_NAME)
             ->willReturn('mysql');
 
-        $expectedSql = 'SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :name LIMIT 1';
+        $expectedSql = 'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table LIMIT 1';
 
         $mockPdo->expects(self::once())
             ->method('prepare')
@@ -61,12 +61,12 @@ final class EntityManagerTableInspectionTest extends TestCase
 
         $mockStmt->expects(self::once())
             ->method('execute')
-            ->with([':name' => 'threads'])
+            ->with(['table' => 'threads'])
             ->willReturn(true);
 
         $mockStmt->expects(self::once())
             ->method('fetchColumn')
-            ->willReturn('1');
+            ->willReturn('threads');
 
         $connection = new Connection($mockPdo);
         $em = new EntityManager($connection);

@@ -13,9 +13,30 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Domain\Enums\AdminNavGroup;
+use App\Navigation\AdminNavItem;
+use App\Navigation\AdminNavigationRegistry;
+use App\Domain\Enums\SystemCapability;
+use Framework\Contracts\Extension\MenuContributorInterface;
 
-final class WarningSystemPluginServiceProvider implements FeatureProviderInterface
+final class WarningSystemPluginServiceProvider implements FeatureProviderInterface, MenuContributorInterface
 {
+    public function menuItems(): iterable
+    {
+        return [
+            new AdminNavItem(
+                key: 'warnings',
+                routeName: 'admin.warnings',
+                labelKey: 'plugins.warnings.title',
+                iconClass: 'fa-triangle-exclamation',
+                group: AdminNavGroup::MEMBERS,
+                order: 50,
+                permission: SystemCapability::SETTINGS_VIEW->value,
+                extensionNamespace: 'warning_system',
+                parentKey: 'members_group',
+            ),
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('warning_system', FeatureType::PLUGIN, self::class, 100);
@@ -46,6 +67,9 @@ final class WarningSystemPluginServiceProvider implements FeatureProviderInterfa
     public function boot(RuntimeContext $context): void
     {
         WarningSystemPlugin::setAttached(true);
+        foreach ($this->menuItems() as $item) {
+            AdminNavigationRegistry::getDefaultInstance()->register($item);
+        }
     }
 
     public function routes(): array
@@ -62,20 +86,10 @@ final class WarningSystemPluginServiceProvider implements FeatureProviderInterfa
 
     public function translations(): array
     {
-        $sources = [];
-        $locales = supported_locales();
-        foreach ($locales as $locale) {
-            $dir = \App\Core\Path::plugin('WarningSystemPlugin', "Resources/lang/{$locale}");
-            if (is_dir($dir)) {
-                $files = glob($dir . '/*.php') ?: [];
-                foreach ($files as $file) {
-                    $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('warning_system', $locale, $group, [], $file);
-                }
-            }
-        }
-
-        return $sources;
+        return \App\Core\I18n\TranslationSourceRegistry::discoverDirectorySources(
+            'warning_system',
+            \App\Core\Path::plugin('WarningSystemPlugin', 'Resources/lang')
+        );
     }
 
     public function middlewares(): array

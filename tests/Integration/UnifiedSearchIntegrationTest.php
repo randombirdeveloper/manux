@@ -40,11 +40,18 @@ final class UnifiedSearchIntegrationTest extends TestCase
         $userId = (int)$pdo->lastInsertId();
 
         $pdo->exec("INSERT INTO threads (tenant_id, category_id, user_id, title, slug, is_pinned, is_locked, views, created_at, updated_at) VALUES (1, $catId, $userId, 'One Piece Episode 1120 Discussion', 'one-piece-1120', 0, 0, 100, '$now', '$now')");
+        $activeThreadId = (int)$pdo->lastInsertId();
+
+        $pdo->exec("INSERT INTO threads (tenant_id, category_id, user_id, title, slug, is_pinned, is_locked, views, created_at, updated_at, deleted_at) VALUES (1, $catId, $userId, 'One Piece Deleted Thread', 'one-piece-deleted', 0, 0, 5, '$now', '$now', '$now')");
+        $pdo->exec("INSERT INTO threads (tenant_id, category_id, user_id, title, slug, is_pinned, is_locked, views, created_at, updated_at) VALUES (99, $catId, $userId, 'One Piece Tenant 99 Thread', 'one-piece-t99', 0, 0, 5, '$now', '$now')");
+
+        $pdo->exec("INSERT INTO posts (thread_id, user_id, content, created_at, updated_at) VALUES ($activeThreadId, $userId, 'One Piece gear 5 post', '$now', '$now')");
 
         $result = $this->searchService->searchOmni('Piece', '1', $userId, 10);
 
         self::assertSame('Piece', $result['query']);
-        self::assertGreaterThan(0, $result['total']);
+        self::assertSame(1, $result['facets']['types']['thread']);
+        self::assertSame(1, $result['facets']['types']['post']);
         self::assertNotEmpty($result['items']);
         self::assertArrayHasKey('thread', $result['facets']['types']);
     }

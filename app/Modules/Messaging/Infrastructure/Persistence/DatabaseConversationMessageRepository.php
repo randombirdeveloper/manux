@@ -6,10 +6,9 @@ namespace App\Modules\Messaging\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ConversationMessage;
-use App\Domain\Repositories\ConversationMessageRepositoryInterface as LegacyConversationMessageRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 
-class DatabaseConversationMessageRepository implements ConversationMessageRepositoryInterface, LegacyConversationMessageRepositoryInterface
+class DatabaseConversationMessageRepository implements ConversationMessageRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

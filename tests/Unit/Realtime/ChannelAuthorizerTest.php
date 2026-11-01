@@ -35,4 +35,19 @@ final class ChannelAuthorizerTest extends TestCase
         self::assertFalse(ChannelAuthorizer::authorize(0, 'private-thread.1'));
         self::assertFalse(ChannelAuthorizer::authorize(0, 'presence-room.1'));
     }
+
+    public function testPresenceTrackerAndBroadcastManager(): void
+    {
+        $bm = new \App\Realtime\BroadcastManager();
+        $channel = 'presence-thread.4';
+
+        $bm->joinPresence($channel, 101, ['name' => 'Alice']);
+        $bm->joinPresence($channel, 102, ['name' => 'Bob']);
+
+        self::assertSame(2, \App\Realtime\PresenceTracker::getMemberCount($channel));
+        self::assertCount(2, $bm->getOnlineUsers($channel));
+
+        $bm->leavePresence($channel, 101);
+        self::assertSame(1, \App\Realtime\PresenceTracker::getMemberCount($channel));
+    }
 }

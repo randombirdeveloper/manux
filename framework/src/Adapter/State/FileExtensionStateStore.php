@@ -13,6 +13,8 @@ use Framework\Contracts\Extension\ExtensionStateStoreInterface;
 final class FileExtensionStateStore implements ExtensionStateRepositoryInterface, ExtensionStateStoreInterface
 {
     private ?string $filePath;
+    private bool $loaded = false;
+    private ?int $lastMtime = null;
     private array $data = [
         'revisions' => ['global' => 1],
         'overrides' => ['global' => []],
@@ -82,7 +84,7 @@ final class FileExtensionStateStore implements ExtensionStateRepositoryInterface
             ? $scope
             : ($scope === 'global' || $scope === 'default' ? ExtensionScope::global() : ExtensionScope::tenant($scope));
 
-        $this->load();
+        $this->load(true);
         $scopeKey = $scopeObj->getKey();
         $currentRevision = (int)($this->data['revisions'][$scopeKey] ?? 1);
 
@@ -158,22 +160,32 @@ final class FileExtensionStateStore implements ExtensionStateRepositoryInterface
         return ($overrides[$extensionId] ?? false) === true;
     }
 
-    private function load(): void
+    private function load(bool $force = false): void
     {
-        if ($this->filePath !== null && file_exists($this->filePath)) {
-            $raw = file_get_contents($this->filePath);
-            if ($raw !== false) {
-                $decoded = json_decode($raw, true);
-                if (is_array($decoded)) {
-                    if (isset($decoded['revisions']) && is_array($decoded['revisions'])) {
-                        $this->data['revisions'] = $decoded['revisions'];
-                    }
-                    if (isset($decoded['overrides']) && is_array($decoded['overrides'])) {
-                        $this->data['overrides'] = $decoded['overrides'];
-                    }
+        if ($this->filePath === null || !file_exists($this->filePath)) {
+            $this->loaded = true;
+            return;
+        }
+
+        $mtime = @filemtime($this->filePath) ?: null;
+        if (!$force && $this->loaded && $mtime !== null && $mtime === $this->lastMtime) {
+            return;
+        }
+
+        $raw = file_get_contents($this->filePath);
+        if ($raw !== false) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                if (isset($decoded['revisions']) && is_array($decoded['revisions'])) {
+                    $this->data['revisions'] = $decoded['revisions'];
+                }
+                if (isset($decoded['overrides']) && is_array($decoded['overrides'])) {
+                    $this->data['overrides'] = $decoded['overrides'];
                 }
             }
         }
+        $this->loaded = true;
+        $this->lastMtime = $mtime;
     }
 
     private function save(): void
@@ -188,5 +200,8 @@ final class FileExtensionStateStore implements ExtensionStateRepositoryInterface
         }
 
         file_put_contents($this->filePath, json_encode($this->data, JSON_PRETTY_PRINT), LOCK_EX);
+        clearstatcache(true, $this->filePath);
+        $this->lastMtime = @filemtime($this->filePath) ?: null;
+        $this->loaded = true;
     }
 }

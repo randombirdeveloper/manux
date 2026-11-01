@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Contracts\OAuthIdentityRepositoryInterface as LegacyOAuthIdentityRepositoryInterface;
 use App\Domain\Entities\OAuthIdentity;
 use App\Modules\IdentityAccess\Domain\Repository\OAuthIdentityRepositoryInterface;
 
-final class EntityOAuthIdentityRepository implements OAuthIdentityRepositoryInterface, LegacyOAuthIdentityRepositoryInterface
+final class EntityOAuthIdentityRepository implements OAuthIdentityRepositoryInterface
 {
     public function __construct(private readonly EntityStoreInterface $store)
     {

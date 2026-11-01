@@ -8,11 +8,9 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\EntityManager;
 use App\Domain\Entities\BlockRoleLimit;
 use App\Domain\Entities\UserBlock;
-use App\Domain\Repositories\UserBlockRepositoryInterface as LegacyUserBlockRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\UserBlockRepositoryInterface;
-use App\Modules\Moderation\Domain\Repository\UserBlockRepositoryInterface as ModerationUserBlockRepositoryInterface;
 
-class DatabaseUserBlockRepository implements UserBlockRepositoryInterface, ModerationUserBlockRepositoryInterface, LegacyUserBlockRepositoryInterface
+class DatabaseUserBlockRepository implements UserBlockRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

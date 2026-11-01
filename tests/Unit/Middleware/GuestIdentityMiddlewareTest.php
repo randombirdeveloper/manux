@@ -25,7 +25,7 @@ class GuestIdentityMiddlewareTest extends TestCase
                 parent::__construct();
             }
 
-            public function guestHasPermission(\App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
+            public function guestHasPermission(\Framework\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
             {
                 return $this->guestAllowed;
             }

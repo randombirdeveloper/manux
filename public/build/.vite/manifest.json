@@ -166,7 +166,7 @@
     "isEntry": true
   },
   "assets/css/critical.css": {
-    "file": "assets/critical-style-CmKkgzzD.css",
+    "file": "assets/critical-style-CI8gEGCk.css",
     "name": "critical-style",
     "names": [
       "critical-style.css"
@@ -274,7 +274,7 @@
     "isEntry": true
   },
   "assets/css/style.css": {
-    "file": "assets/style-IKjrqF7z.css",
+    "file": "assets/style-BxafEzCr.css",
     "name": "style",
     "names": [
       "style.css"
@@ -349,7 +349,7 @@
     ]
   },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-CWLuEw3Y.js",
+    "file": "assets/live-designer-Bi6R2RKI.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
@@ -376,7 +376,7 @@
     ]
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-BoaMNSiH.js",
+    "file": "assets/main-S6bOdJ0j.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -393,7 +393,7 @@
     ]
   },
   "assets/js/core/asset-manager.js": {
-    "file": "assets/asset-manager-xJaY96pl.js",
+    "file": "assets/asset-manager-DsLem5N7.js",
     "name": "asset-manager",
     "src": "assets/js/core/asset-manager.js",
     "isEntry": true,
@@ -414,7 +414,7 @@
     "isEntry": true
   },
   "assets/js/header.js": {
-    "file": "assets/header-C1hWGQdP.js",
+    "file": "assets/header-B4dEzdm_.js",
     "name": "header",
     "src": "assets/js/header.js",
     "isEntry": true,
@@ -424,19 +424,28 @@
     ]
   },
   "assets/js/leaderboard.js": {
-    "file": "assets/leaderboard-DVzAomka.js",
+    "file": "assets/leaderboard-DpYQ70Xl.js",
     "name": "leaderboard",
     "src": "assets/js/leaderboard.js",
     "isEntry": true
   },
+  "assets/js/mobile-bottom-bar.js": {
+    "file": "assets/mobile-bottom-bar-W8duaivC.js",
+    "name": "mobile-bottom-bar",
+    "src": "assets/js/mobile-bottom-bar.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-8BhlS34s.js"
+    ]
+  },
   "assets/js/pages/messages.js": {
-    "file": "assets/messages-BTzfLNik.js",
+    "file": "assets/messages-C9fc9f3P.js",
     "name": "messages",
     "src": "assets/js/pages/messages.js",
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/theme_default-js-postbit-DJB-oPN9.js",
+    "file": "assets/theme_default-js-postbit-DgmunHSf.js",
     "name": "theme_default-js-postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

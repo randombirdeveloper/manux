@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\KnowledgeGuide;
 use App\Domain\Entities\KnowledgeGuideRevision;
 use App\Domain\Repositories\CommunityFeatureRepositoryInterface;
@@ -17,17 +16,16 @@ final class KnowledgeBaseService
 {
     private KnowledgeBaseRepositoryInterface $repo;
     private CommunityFeatureRepositoryInterface $featureRepo;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
     public function __construct(
         ?KnowledgeBaseRepositoryInterface $repo = null,
         ?CommunityFeatureRepositoryInterface $featureRepo = null,
-        ?Connection $connection = null
+        ?object $connection = null
     ) {
-        $conn = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->em = new EntityManager($conn);
-        $this->repo = $repo ?? new DatabaseKnowledgeBaseRepository($conn);
-        $this->featureRepo = $featureRepo ?? new DatabaseCommunityFeatureRepository($conn);
+        $this->em = DatabaseCommunityFeatureRepository::resolveEntityStore($connection);
+        $this->repo = $repo ?? new DatabaseKnowledgeBaseRepository($this->em);
+        $this->featureRepo = $featureRepo ?? new DatabaseCommunityFeatureRepository($this->em);
     }
 
     public function isFeatureEnabled(string $tenantId = 'default'): bool

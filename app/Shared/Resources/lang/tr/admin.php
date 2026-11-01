@@ -303,6 +303,8 @@ return  [
     'forgot_password_submit' => 'Sıfırlama Bağlantısı Gönder',
     'forgot_password_subtitle' => 'Yönetici Hesabı Şifre Sıfırlama',
     'forgot_password_title' => 'Şifre Sıfırlama',
+    'forbidden_desc' => 'Bu yönetimsel kaynağa erişim yetkiniz bulunmamaktadır.',
+    'forbidden_title' => '403 - Erişim Yasak',
     'login_failed_title' => 'Giriş Başarısız',
     'login_processing' => 'Giriş yapılıyor...',
     'login_success' => 'Giriş başarılı, yönlendiriliyorsunuz...',
