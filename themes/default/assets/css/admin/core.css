@@ -165,6 +165,8 @@ body.admin-app {
 .admin-user-dropdown__item:hover { color: var(--text-white); background: var(--admin-surface-raised); }
 .admin-user-dropdown__footer { padding: 0.375rem; border-top: 1px solid var(--admin-border); background: rgba(0, 0, 0, 0.2); }
 .admin-user-dropdown__logout { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; color: #fb7185; text-decoration: none !important; transition: all 0.15s ease; }
+.admin-user-dropdown__logout-form { margin: 0; }
+.admin-user-dropdown__logout { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
 .admin-user-dropdown__logout:hover { color: #ffffff; background: rgba(225, 29, 72, 0.2); }
 
 @media (max-width: 767px) {

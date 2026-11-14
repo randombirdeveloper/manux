@@ -52,8 +52,8 @@ if (typeof window !== 'undefined') {
     unmountBlogComments();
   });
 
-  document.addEventListener('htmx:afterSwap', (e) => {
-    initBlogComments(e.detail?.target || document);
+  document.addEventListener('htmx:after:swap', (e) => {
+    initBlogComments((e.detail?.ctx?.target ?? e.target) || document);
   });
 
   if (document.readyState === 'loading') {

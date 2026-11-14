@@ -137,7 +137,7 @@ if (typeof document !== 'undefined') {
         initBlogSlider(document);
     }
     document.addEventListener('app:pageReady', (e) => initBlogSlider(e.detail?.rootElement || document));
-    document.addEventListener('htmx:afterSwap', (e) => initBlogSlider(e.detail?.target || document));
-    document.addEventListener('htmx:afterSettle', (e) => initBlogSlider(e.detail?.target || document));
-    document.addEventListener('htmx:historyRestore', () => initBlogSlider(document));
+    document.addEventListener('htmx:after:swap', (e) => initBlogSlider((e.detail?.ctx?.target ?? e.target) || document));
+    document.addEventListener('htmx:after:settle', (e) => initBlogSlider((e.detail?.ctx?.target ?? e.target) || document));
+    document.addEventListener('app:historyRestored', () => initBlogSlider(document));
 }

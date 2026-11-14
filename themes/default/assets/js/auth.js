@@ -266,7 +266,7 @@
         init();
     }
 
-    document.addEventListener('htmx:afterSwap', () => {
+    document.addEventListener('htmx:after:swap', () => {
         if (document.querySelector('[data-auth-form], .auth-shell, .auth-card')) {
             init();
         }

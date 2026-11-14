@@ -248,7 +248,7 @@ if (typeof document !== 'undefined') {
   } else {
     initThemeModeToggle();
   }
-  document.addEventListener('htmx:afterSettle', function(e) {
+  document.addEventListener('htmx:after:settle', function(e) {
     initThemeModeToggle(e.target instanceof Element ? e.target : document);
   });
 }

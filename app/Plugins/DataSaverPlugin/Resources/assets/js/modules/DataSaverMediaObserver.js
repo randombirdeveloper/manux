@@ -1,3 +1,5 @@
+import { getEffectiveLevel } from './DataSaverLevelEvaluator.js';
+
 let mediaObserver = null;
 let refreshHandler = null;
 let pendingRoots = new Set();
@@ -26,6 +28,9 @@ function queueRefresh(root) {
 }
 
 function shouldIntercept(element) {
+    if (getEffectiveLevel() === 'off') {
+        return false;
+    }
     return Boolean(refreshHandler)
         && element.dataset?.manuallyLoaded !== '1'
         && !element.hasAttribute('data-no-data-saver')

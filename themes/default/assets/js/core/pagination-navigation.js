@@ -1,32 +1,17 @@
-export const isPaginationNavigation = (detail) => {
-  if (!detail) return false;
-  if (detail.__paginationNavigation === true || detail.requestConfig?.__paginationNavigation === true) {
-    return true;
-  }
-  if (detail.xhr && typeof detail.xhr === 'object' && paginationRequests.has(detail.xhr)) {
-    return true;
-  }
-  const elt = detail.elt;
-  if (!elt) return false;
-  return Boolean(
-    elt.matches?.('[data-pagination-nav="true"], [data-pagination-nav], [data-category-pagination="true"], [data-pagination-link="true"]') ||
-    elt.closest?.('[data-pagination-nav="true"], [data-pagination-nav], [data-category-pagination="true"], [data-pagination-link="true"]')
-  );
-};
+const paginationSelector = '[data-pagination-nav="true"], [data-pagination-nav], [data-category-pagination="true"], [data-pagination-link="true"]';
 
-const paginationRequests = new WeakSet();
+export const isPaginationNavigation = (detail) => {
+  const ctx = detail?.ctx;
+  if (!ctx) return false;
+  if (ctx.paginationNavigation === true) return true;
+  const source = ctx.sourceElement;
+  if (!source) return false;
+  return Boolean(source.matches?.(paginationSelector) || source.closest?.(paginationSelector));
+};
 
 const markPaginationNavigation = (detail) => {
-  if (!detail) return;
-  detail.__paginationNavigation = true;
-  if (detail.requestConfig && typeof detail.requestConfig === 'object') {
-    detail.requestConfig.__paginationNavigation = true;
-  }
-  if (detail.xhr && typeof detail.xhr === 'object') {
-    paginationRequests.add(detail.xhr);
-  }
+  if (detail?.ctx) detail.ctx.paginationNavigation = true;
 };
-
 export const getCenterLoader = () => {
   let el = typeof document !== 'undefined' ? document.getElementById('spa-center-loader') : null;
   if (!el && typeof document !== 'undefined' && document.body) {
@@ -90,7 +75,6 @@ export const lockPaginationButtons = (targetEl) => {
   currentlyLockedButtons.forEach((btn) => {
     btn.setAttribute('aria-disabled', 'true');
     btn.classList.add('is-disabled');
-    btn.style.pointerEvents = 'none';
   });
   isPaginationLocked = true;
 };
@@ -100,7 +84,6 @@ export const unlockPaginationButtons = () => {
     currentlyLockedButtons.forEach((btn) => {
       btn.removeAttribute('aria-disabled');
       btn.classList.remove('is-disabled');
-      btn.style.pointerEvents = '';
     });
     currentlyLockedButtons = [];
   }
@@ -109,7 +92,6 @@ export const unlockPaginationButtons = () => {
     region.querySelectorAll('[data-pagination-nav], [data-category-pagination], [data-pagination-link], .pagination a, .pagination-nav a').forEach((btn) => {
       btn.removeAttribute('aria-disabled');
       btn.classList.remove('is-disabled');
-      btn.style.pointerEvents = '';
     });
   }
   isPaginationLocked = false;
@@ -126,45 +108,23 @@ export const setupPaginationNavigation = () => {
   if (document.__paginationNavigationBound) return;
   document.__paginationNavigationBound = true;
 
-  document.addEventListener('htmx:beforeRequest', (event) => {
+  document.addEventListener('htmx:before:request', (event) => {
     if (!isPaginationNavigation(event.detail)) return;
 
     markPaginationNavigation(event.detail);
 
     if (isPaginationLocked) {
       event.preventDefault();
-      if (event.detail.xhr && typeof event.detail.xhr.abort === 'function') {
-        try {
-          event.detail.xhr.abort();
-        } catch (_) {}
-      }
       return;
     }
 
     showCenterLoader();
-    lockPaginationButtons(event.detail.target);
+    lockPaginationButtons(event.detail.ctx.target);
   });
 
-  document.addEventListener('htmx:afterSwap', (event) => {
+  document.addEventListener('htmx:after:swap', (event) => {
     if (!isPaginationNavigation(event.detail)) return;
 
-    hideCenterLoader();
-    unlockPaginationButtons();
-
-    scrollToDocumentTop();
-
-    const targetUrl = event.detail.pathInfo?.requestPath || event.detail.requestConfig?.path || event.detail.elt?.getAttribute('href');
-    if (targetUrl && event.detail.elt?.getAttribute('hx-push-url') === 'true' && !event.detail.boosted && typeof window !== 'undefined' && window.history?.pushState) {
-      try {
-        if (window.location.href !== targetUrl && (window.location.pathname + window.location.search) !== targetUrl) {
-          window.history.pushState({ path: targetUrl }, '', targetUrl);
-        }
-      } catch (_) {}
-    }
-  });
-
-  document.addEventListener('htmx:afterSettle', (event) => {
-    if (!isPaginationNavigation(event.detail)) return;
     hideCenterLoader();
     unlockPaginationButtons();
     scrollToDocumentTop();
@@ -176,14 +136,9 @@ export const setupPaginationNavigation = () => {
     unlockPaginationButtons();
   };
 
-  document.addEventListener('htmx:afterRequest', handleEnd);
-  document.addEventListener('htmx:responseError', handleEnd);
-  document.addEventListener('htmx:sendError', handleEnd);
-  document.addEventListener('htmx:timeout', handleEnd);
-  document.addEventListener('htmx:swapError', handleEnd);
-  document.addEventListener('htmx:abort', handleEnd);
-  document.addEventListener('htmx:sendAbort', handleEnd);
-
+  document.addEventListener('htmx:finally:request', handleEnd);
+  document.addEventListener('htmx:response:error', handleEnd);
+  document.addEventListener('htmx:error', handleEnd);
   const resetAll = () => {
     const hadActivePagination = isPaginationLocked;
     unlockPaginationButtons();
@@ -192,8 +147,7 @@ export const setupPaginationNavigation = () => {
     }
   };
 
-  document.addEventListener('htmx:beforeHistorySave', resetAll);
-  document.addEventListener('htmx:historyRestore', resetAll);
+  document.addEventListener('htmx:before:history:restore', resetAll);
   if (typeof window !== 'undefined') {
     window.addEventListener('popstate', resetAll);
     window.addEventListener('pageshow', resetAll);

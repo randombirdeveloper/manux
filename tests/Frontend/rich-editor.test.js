@@ -380,7 +380,7 @@ describe('RichEditor V2 Frontend Component', () => {
     expect(container._richEditorInstance).toBeUndefined();
   });
 
-  it('cleans up instance on htmx:beforeCleanupElement', () => {
+  it('cleans up instance on htmx:before:cleanup', () => {
     document.body.innerHTML = `
       <div id="parent-container">
         ${createEditorMarkup('editor-htmx', 'Cleanup content')}
@@ -396,9 +396,7 @@ describe('RichEditor V2 Frontend Component', () => {
     expect(inst).toBeDefined();
     expect(inst.editor).not.toBeNull();
 
-    window.dispatchEvent(new CustomEvent('htmx:beforeCleanupElement', {
-      detail: { elt: parent },
-    }));
+    parent.dispatchEvent(new CustomEvent('htmx:before:cleanup', { bubbles: true }));
 
     expect(inst.editor).toBeNull();
     expect(container._richEditorInstance).toBeUndefined();

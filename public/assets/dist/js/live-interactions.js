@@ -5,7 +5,7 @@
     var reconnectAttempts = new Map();
     var maxReconnectAttempts = 5;
 
-    var config = document.querySelector('[data-live-config]');
+    var config = document.querySelector('meta[name="navigation-config"]') || document.querySelector('[data-live-config]');
     if (!config) {
         return;
     }
@@ -172,7 +172,7 @@
     window.addEventListener('pagehide', cleanup);
     window.addEventListener('beforeunload', cleanup);
     document.addEventListener('app:cleanup', cleanup);
-    document.addEventListener('htmx:beforeCleanupElement', function (e) {
+    document.addEventListener('htmx:before:cleanup', function (e) {
         if (root && (e.target === root || root.contains(e.target))) {
             cleanup();
         }

@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
       PollModal.init();
       PollCardView.init();
     }
-    document.addEventListener('htmx:afterSwap', () => {
+    document.addEventListener('htmx:after:swap', () => {
       PollComposer.init();
       PollModal.init();
       PollCardView.init();

@@ -109,8 +109,7 @@ return  [
     ],
     'methods' =>
      [
-      0 => 'GET',
-      1 => 'POST',
+      0 => 'POST',
     ],
     'href' => 'routes.logout',
     'prefix_href' => '',

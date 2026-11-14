@@ -64,6 +64,11 @@
   </div>
 
   <div id="discovery-feed-container" class="discovery-page__feed"
+       data-endpoint="{{ true ? route_path('api.v1.get.feed.discover') : '/api/v1/feed/discover' }}"
+       data-events-endpoint="{{ true ? route_path('api.v1.post.feed.events') : '/api/v1/feed/events' }}"
+       data-feedback-endpoint="{{ true ? route_path('api.v1.post.feed.feedback') : '/api/v1/feed/feedback' }}"
+       data-preferences-endpoint="{{ true ? route_path('api.v1.put.user.feed-preferences') : '/api/v1/user/feed-preferences' }}"
+       data-reset-endpoint="{{ true ? route_path('api.v1.post.user.feed-preferences.reset-learning') : '/api/v1/user/feed-preferences/reset-learning' }}"
        data-next-cursor="{{ sanitize(nextCursor) }}"
        data-has-more="{{ hasMore ? '1' : '0' }}"
        data-session-id="{{ sanitize(sessionId) }}"

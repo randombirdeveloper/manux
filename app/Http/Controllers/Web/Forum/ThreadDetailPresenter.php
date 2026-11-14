@@ -83,17 +83,24 @@ class ThreadDetailPresenter
     {
         $id = (int)$thread->id;
         $params = $request->getQueryParams();
-        $page = max(1, (int)($params['page'] ?? 1));
         $perPage = $this->resolvePerPage();
-        $offset = ($page - 1) * $perPage;
-
         $totalPosts = $this->deps->posts?->count(['thread_id' => $id]) ?? 0;
         $totalPages = max(1, (int)ceil($totalPosts / $perPage));
+
+        $aroundId = isset($params['around']) ? (int)$params['around'] : 0;
+        if ($aroundId > 0) {
+            $priorPosts = $this->deps->posts?->count(['thread_id' => $id, 'id' => ['<' => $aroundId]]) ?? 0;
+            $page = max(1, (int)floor($priorPosts / $perPage) + 1);
+        } else {
+            $page = max(1, (int)($params['page'] ?? 1));
+        }
+
+        $offset = ($page - 1) * $perPage;
         if ($page > $totalPages && $totalPosts > 0) {
             return new Psr7Response(302, ['Location' => $canonicalUrl . '?page=' . $totalPages], '');
         }
 
-        $contextData = $this->buildContextData($request, $thread, $id, $page, $perPage, $offset, $totalPosts, $totalPages);
+        $contextData = $this->buildContextData($request, $thread, $id, $page, $perPage, $offset, $totalPosts, $totalPages, $aroundId);
         $html = $isHtmxPartial
             ? $this->view->render('threads/show', $contextData, null)
             : $this->renderer->renderPageType(PageType::THREAD_DETAIL, $contextData);
@@ -109,7 +116,8 @@ class ThreadDetailPresenter
         int $perPage,
         int $offset,
         int $totalPosts,
-        int $totalPages
+        int $totalPages,
+        int $aroundId = 0
     ): array {
         $posts = $this->deps->posts?->findBy(['thread_id' => $id], ['id' => 'ASC'], $perPage, $offset) ?? [];
         $userId = current_user_id();
@@ -184,6 +192,9 @@ class ThreadDetailPresenter
                 'total' => $totalPosts,
                 'totalPages' => $totalPages,
                 'offset' => $offset,
+                'around' => $aroundId > 0 ? $aroundId : null,
+                'firstPostId' => !empty($posts) ? (int)($posts[0]->id ?? 0) : null,
+                'lastPostId' => !empty($posts) ? (int)(end($posts)->id ?? 0) : null,
             ],
         ];
     }

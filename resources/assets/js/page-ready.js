@@ -91,8 +91,8 @@
     }
     window.addEventListener('pageshow', restoreViewModes);
     window.addEventListener('popstate', restoreViewModes);
-    document.addEventListener('htmx:afterSwap', restoreViewModes);
-    document.addEventListener('htmx:historyRestore', restoreViewModes);
+    document.addEventListener('htmx:after:swap', restoreViewModes);
+    document.addEventListener('app:historyRestored', restoreViewModes);
 
     const reveal = () => {
         document.documentElement.dataset.pageState = 'ready';

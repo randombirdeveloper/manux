@@ -43,17 +43,16 @@ if (typeof window !== 'undefined') {
     initRichEditors();
   }
 
-  window.addEventListener('htmx:afterSwap', e => {
-    const target = (e && e.detail && e.detail.target) || document;
-    initRichEditors(target);
+  window.addEventListener('htmx:after:swap', e => {
+    initRichEditors(e.detail?.ctx?.target ?? document);
   });
 
-  window.addEventListener('htmx:historyRestore', () => {
+  window.addEventListener('app:historyRestored', () => {
     initRichEditors(document);
   });
 
-  window.addEventListener('htmx:beforeCleanupElement', e => {
-    const el = e && e.detail && e.detail.elt;
+  window.addEventListener('htmx:before:cleanup', e => {
+    const el = e.target;
     if (el && el.querySelectorAll) {
       el.querySelectorAll('[data-rich-editor="true"]').forEach(c => {
         if (c._richEditorInstance && typeof c._richEditorInstance.destroy === 'function') {

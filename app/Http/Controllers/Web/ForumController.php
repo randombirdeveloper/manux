@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Enums\HtmxHeader;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\View\DataBinding\CategoryDataProvider;
@@ -50,26 +52,26 @@ class ForumController
         }
         $isCategories = ($routeName === 'categories.index') || in_array($path, $categoriesPaths, true);
 
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
-            || $isHistoryRestore;
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false)
-            || strtolower($request->getHeaderLine('HX-Request')) === 'true';
+        $htmx = HtmxRequestContext::fromRequest($request);
 
-        $isEligibleGuest = !$isHistoryRestore && !$isHtmx && !$isBoosted && $page === 1;
+        $isEligibleGuest = !$htmx->isHtmx && !$htmx->isBoostedNavigation() && $page === 1;
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : 0;
         $cacheKey = null;
 
         if ($isEligibleGuest && $currentUserId === 0) {
             $locale = function_exists('current_locale') ? (string)current_locale() : 'tr';
             $theme = function_exists('app') && app()->has(\App\View\ThemeManager::class) ? app(\App\View\ThemeManager::class)->getActiveTheme() : 'default';
-            $cacheKey = 'page:home:v2:' . $locale . ':' . $theme . ':' . ($isCategories ? 'categories' : 'home');
+            $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+            $cacheKey = 'page:home:v3:' . $tenantId . ':' . $locale . ':' . $theme . ':' . ($isCategories ? 'categories' : 'home');
             if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
                 try {
                     $cached = app(\App\Cache\HybridCacheManager::class)->get($cacheKey);
                     if (is_string($cached) && $cached !== '') {
+                        $currentNonce = function_exists('csp_nonce') ? csp_nonce() : '';
+                        if ($currentNonce !== '') {
+                            $cached = (string)preg_replace('/nonce=["\'][a-f0-9]{16,64}["\']/i', 'nonce="' . $currentNonce . '"', $cached);
+                            $cached = (string)preg_replace('/"inline(Script|Style)Nonce":"[a-f0-9]{16,64}"/i', '"inline$1Nonce":"' . $currentNonce . '"', $cached);
+                        }
                         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $cached);
                     }
                 } catch (\Throwable $e) {
@@ -78,7 +80,7 @@ class ForumController
             }
         }
 
-        if (!$isCategories && !$isHistoryRestore && $isHtmx && !$isBoosted) {
+        if (!$isCategories && $htmx->isFragment()) {
             $html = $this->view->render('threads/page', [
                 'threads' => $threads,
                 'page' => $page,
@@ -87,7 +89,7 @@ class ForumController
             $currentPath = $request->getUri()->getPath();
             return new Psr7Response(200, [
                 'Content-Type' => 'text/html; charset=utf-8',
-                'HX-Push-Url' => ($currentPath !== '' ? $currentPath : route('forum.index')) . '?page=' . $page,
+                HtmxHeader::PushUrl->value => ($currentPath !== '' ? $currentPath : route('forum.index')) . '?page=' . $page,
             ], $html);
         }
 

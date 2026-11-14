@@ -38,5 +38,5 @@ if (typeof document !== 'undefined') {
     } else {
         initBlogAdminTags(document);
     }
-    document.addEventListener('htmx:afterSwap', (e) => initBlogAdminTags(e.detail.target || document));
+    document.addEventListener('htmx:after:swap', (e) => initBlogAdminTags((e.detail?.ctx?.target ?? e.target) || document));
 }

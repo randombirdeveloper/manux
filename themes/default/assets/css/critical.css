@@ -187,6 +187,7 @@ body.is-page-assets-pending #main-content {
 .spa-center-loader {
     position: fixed;
     inset: 0;
+    background-color: var(--color-surface, var(--page-transition-surface));
     background: var(--color-bg-overlay, var(--page-transition-backdrop));
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);

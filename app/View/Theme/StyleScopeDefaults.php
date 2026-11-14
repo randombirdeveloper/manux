@@ -27,7 +27,8 @@ final class StyleScopeDefaults
         'page_ready_js',
         'sweetalert2_js',
         'htmx',
-        'htmx_ext_head_support',
+        'htmx_ext_head',
+        'htmx_ext_preload',
         'asset_manager_js',
         'admin_spa_navigation_js',
         'theme_app_js',
@@ -53,7 +54,7 @@ final class StyleScopeDefaults
     public function sanitizeScope(string $scope, array &$enqueuedStyles, array &$enqueuedScripts): void
     {
         if ($scope !== 'forum' && $scope !== \App\Domain\Enums\RouteScope::ADMIN->value) {
-            unset($enqueuedScripts['htmx_ext_head_support'], $enqueuedScripts['asset_manager_js']);
+            unset($enqueuedScripts['htmx_ext_head'], $enqueuedScripts['htmx_ext_preload'], $enqueuedScripts['asset_manager_js']);
         }
         if ($scope !== \App\Domain\Enums\RouteScope::ADMIN->value) {
             unset(
@@ -86,7 +87,8 @@ final class StyleScopeDefaults
             unset(
                 $enqueuedStyles['theme_core'],
                 $enqueuedScripts['htmx'],
-                $enqueuedScripts['htmx_ext_head_support'],
+                $enqueuedScripts['htmx_ext_head'],
+                $enqueuedScripts['htmx_ext_preload'],
                 $enqueuedScripts['asset_manager_js'],
                 $enqueuedScripts['admin_spa_navigation_js'],
                 $enqueuedScripts['theme_app_js'],
@@ -99,7 +101,8 @@ final class StyleScopeDefaults
             unset(
                 $enqueuedStyles['theme_core'],
                 $enqueuedScripts['htmx'],
-                $enqueuedScripts['htmx_ext_head_support'],
+                $enqueuedScripts['htmx_ext_head'],
+                $enqueuedScripts['htmx_ext_preload'],
                 $enqueuedScripts['asset_manager_js'],
                 $enqueuedScripts['admin_spa_navigation_js'],
                 $enqueuedScripts['theme_app_js'],
@@ -182,7 +185,8 @@ final class StyleScopeDefaults
                 'page_ready_js',
                 'sweetalert2_js',
                 'htmx',
-                'htmx_ext_head_support',
+                'htmx_ext_head',
+                'htmx_ext_preload',
                 'asset_manager_js',
                 'admin_spa_navigation_js',
                 'admin_theme_bootstrap_js',
@@ -200,7 +204,7 @@ final class StyleScopeDefaults
             ];
         } else {
             $defaultStyles = ['theme_critical', 'theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-            $defaultScripts = ['page_ready_js', 'sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'asset_manager_js', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'theme_customizer_js'];
+            $defaultScripts = ['page_ready_js', 'sweetalert2_js', 'htmx', 'htmx_ext_head', 'htmx_ext_preload', 'asset_manager_js', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'theme_customizer_js'];
         }
 
         foreach ($defaultStyles as $handle) {

@@ -52,14 +52,13 @@ import {
 export function applyOptimizationLevel(level) {
     applyLevelStyles(level);
 
+    startMediaObserver(refreshMedia);
+
     if (level === 'off') {
-        stopMediaObserver();
         restoreMediaElements(document, updateBlockedMediaCounter);
     } else if (level === 'low') {
-        startMediaObserver(refreshMedia);
         applyEcoMode(document, updateBlockedMediaCounter);
     } else {
-        startMediaObserver(refreshMedia);
         adaptMediaElements(document, true, createMediaOptions(level));
     }
 
@@ -68,12 +67,29 @@ export function applyOptimizationLevel(level) {
     dispatchLevelEvents(level);
 }
 
+function ensureI18nLoaded() {
+    if (typeof window === 'undefined') return;
+    if (window.DataSaverI18n && Object.keys(window.DataSaverI18n).length > 0) return;
+    const el = document.getElementById('data-saver-i18n');
+    if (el) {
+        try {
+            window.DataSaverI18n = JSON.parse(el.textContent || '{}');
+        } catch {
+            window.DataSaverI18n = {};
+        }
+    }
+}
+
+ensureI18nLoaded();
+
 export function setLevel(lvl) {
+    ensureI18nLoaded();
     setSavedLevel(lvl);
     evaluateOptimization(true, applyOptimizationLevel);
 }
 
 export function init() {
+    ensureI18nLoaded();
     evaluateOptimization(true, applyOptimizationLevel);
 
     initEventListeners({

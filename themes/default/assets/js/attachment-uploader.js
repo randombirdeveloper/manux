@@ -118,7 +118,7 @@ if (typeof document !== 'undefined') {
     initAttachmentUploader();
   }
 
-  document.addEventListener('htmx:afterSwap', function (e) {
+  document.addEventListener('htmx:after:swap', function (e) {
     initAttachmentUploader(e.target instanceof Element ? e.target : document);
   });
 }

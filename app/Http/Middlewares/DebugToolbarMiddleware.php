@@ -6,6 +6,7 @@ namespace App\Http\Middlewares;
 
 use App\Core\Config;
 use App\Database\QueryProfiler;
+use App\Domain\Enums\HtmxHeader;
 use App\Http\Psr7Response;
 use App\View\Theme\StyleLoader;
 use App\View\ViewRenderer;
@@ -157,8 +158,8 @@ final class DebugToolbarMiddleware implements MiddlewareInterface
             return true;
         }
 
-        $hxTrigger = $request->getHeaderLine('HX-Trigger');
-        if (str_contains(strtolower($hxTrigger), 'poll')) {
+        $hxSource = $request->getHeaderLine(HtmxHeader::Source->value);
+        if (str_contains(strtolower($hxSource), 'poll')) {
             return true;
         }
 

@@ -34,7 +34,8 @@
         "assets": []
     },
     "capabilities": [
-        "database"
+        "database",
+        "routes"
     ],
     "name": "Spa Navigation",
     "activation": {
@@ -60,7 +61,7 @@
         "sitemaps": []
     },
     "author": "Speed Lab",
-    "description": "Enables smooth, page-flicker-free single-page transitions using HTMX or Turbo.",
+    "description": "Enables smooth, page-flicker-free single-page transitions using HTMX.",
     "admin": {
         "settingsRoute": "admin.spa"
     }

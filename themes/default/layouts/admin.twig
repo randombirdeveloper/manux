@@ -3,7 +3,7 @@
 <head{% if spaAdminEnabled %} hx-head="merge"{% endif %}>
     {{ file_include(headPartial, _context) }}
 </head>
-<body class="admin-app"{% if spaAdminEnabled %} hx-ext="head-support" data-admin-spa="on" data-admin-spa-enabled="true"{% endif %}>
+<body class="admin-app"{% if spaAdminEnabled %} data-admin-spa="on" data-admin-spa-enabled="true"{% endif %}>
     {% if spaAdminEnabled %}
         <div id="admin-spa-progress-bar" class="admin-spa-progress-bar" aria-hidden="true"></div>
     {% endif %}

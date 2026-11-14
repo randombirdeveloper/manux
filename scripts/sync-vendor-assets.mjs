@@ -6,7 +6,8 @@ const target = path.join(root, 'public/assets/vendor');
 
 const copies = [
   ['node_modules/htmx.org/dist/htmx.min.js', 'htmx/htmx.min.js'],
-  ['node_modules/htmx-ext-head-support/dist/head-support.min.js', 'htmx/head-support.js'],
+  ['node_modules/htmx.org/dist/ext/hx-head.min.js', 'htmx/hx-head.min.js'],
+  ['node_modules/htmx.org/dist/ext/hx-preload.min.js', 'htmx/hx-preload.min.js'],
   ['node_modules/sweetalert2/dist/sweetalert2.min.js', 'sweetalert2/sweetalert2.min.js'],
   ['node_modules/sweetalert2/dist/sweetalert2.min.css', 'sweetalert2/sweetalert2.min.css'],
   ['node_modules/@fortawesome/fontawesome-free/css/all.min.css', 'fontawesome/css/all.min.css'],

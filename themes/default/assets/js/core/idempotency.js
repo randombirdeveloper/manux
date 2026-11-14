@@ -75,21 +75,19 @@ export const attachIdempotencyListeners = () => {
     }
   }, true);
 
-  document.addEventListener('htmx:configRequest', (e) => {
-    const elt = e.detail?.elt;
+  document.addEventListener('htmx:config:request', (e) => {
+    const elt = e.detail?.ctx?.sourceElement;
     if (!elt) return;
 
     const form = elt.closest('form');
     if (form && (form.dataset.idempotent === 'true' || form.getAttribute('data-idempotent') === 'true')) {
       const key = ensureIdempotencyKey(form);
-      if (e.detail.headers) {
-        e.detail.headers['X-Idempotency-Key'] = key;
-      }
+      e.detail.ctx.request.headers['X-Idempotency-Key'] = key;
     }
   });
 
-  document.addEventListener('htmx:afterRequest', (e) => {
-    const elt = e.detail?.elt;
+  document.addEventListener('htmx:finally:request', (e) => {
+    const elt = e.detail?.ctx?.sourceElement;
     if (!elt) return;
 
     const form = elt.closest('form');

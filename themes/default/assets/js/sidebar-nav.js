@@ -92,18 +92,22 @@ function bindGlobalListeners() {
     }
   });
 
-  document.body.addEventListener('htmx:afterSettle', function(evt) {
+  document.body.addEventListener('htmx:after:settle', function() {
     updateActiveLinks();
+  });
+
+  document.body.addEventListener('htmx:after:request', function(evt) {
     var activeLayout = document.querySelector('[data-layout="sidebar"]');
     if (!activeLayout) return;
-    var responseVersion = evt.detail && evt.detail.xhr ? evt.detail.xhr.getResponseHeader('X-Layout-Version') : null;
+    var headers = evt.detail && evt.detail.ctx && evt.detail.ctx.response ? evt.detail.ctx.response.headers : null;
+    var responseVersion = headers ? headers.get('X-Layout-Version') : null;
     var currentVersion = activeLayout.getAttribute('data-layout-version');
     if (responseVersion && currentVersion && responseVersion !== currentVersion) {
       window.location.reload();
     }
   });
 
-  document.body.addEventListener('htmx:load', function() {
+  document.body.addEventListener('htmx:after:init', function() {
     updateActiveLinks();
   });
 

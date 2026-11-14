@@ -159,12 +159,7 @@ export const initAppUiEvents = () => {
       return;
     }
 
-    if (window.htmx && typeof window.htmx.ajax === 'function') {
-      const mainTarget = document.querySelector('#main-content') ? '#main-content' : 'body';
-      window.htmx.ajax('GET', href, { target: mainTarget, select: mainTarget, swap: 'innerHTML', pushUrl: true, headers: { 'HX-Boosted': 'true' } });
-    } else {
-      window.location.href = href;
-    }
+    window.location.href = href;
   });
 
   document.addEventListener('click', (e) => {

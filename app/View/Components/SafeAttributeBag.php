@@ -15,8 +15,11 @@ final readonly class SafeAttributeBag
         'for', 'action', 'method', 'enctype', 'novalidate', 'hx-get', 'hx-post',
         'hx-put', 'hx-delete', 'hx-patch', 'hx-target', 'hx-swap', 'hx-trigger',
         'hx-indicator', 'hx-push-url', 'hx-select', 'hx-vals', 'hx-include',
-        'hx-headers', 'hx-boost', 'hx-ext', 'hx-preserve'
+        'hx-headers', 'hx-boost', 'hx-preserve', 'hx-preload', 'hx-morph-skip',
+        'hx-morph-skip-children'
     ];
+
+    private const ALLOWED_HTMX_PATTERN = '/^hx-(?:boost|target|swap|indicator|push-url|select|include|headers|sync):inherited$|^hx-status:[0-9x]{3}$/';
 
     public function __construct(
         private array $attributes = []
@@ -96,6 +99,10 @@ final readonly class SafeAttributeBag
     {
         if (in_array($key, self::ALLOWED_ATTRIBUTES, true)) {
             return true;
+        }
+
+        if (str_starts_with($key, 'hx-')) {
+            return (bool)preg_match(self::ALLOWED_HTMX_PATTERN, $key);
         }
 
         if (str_starts_with($key, 'data-') || str_starts_with($key, 'aria-')) {

@@ -277,6 +277,7 @@ return [
         'popular' => 'Popüler',
         'community' => 'Topluluk',
         'loading_page' => 'Sayfa yükleniyor…',
+        'page_changed' => 'Sayfa değişti',
     ],
     'orientation_horizontal' => 'Kompakt',
     'orientation_vertical' => 'Yazar sütunu',

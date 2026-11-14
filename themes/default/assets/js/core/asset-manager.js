@@ -19,10 +19,9 @@
   const loadedScriptUrls = new Set();
   const loadedScriptHandles = new Set();
   const loadedScriptUrlByHandle = new Map();
-  const navigationIdsByRequest = new WeakMap();
   const manifestsByUrl = new Map();
   let activeNavigationId = 0;
-  let activePageXhr = null;
+  let activePageCtx = null;
   let eventsBound = false;
   const ASSET_LOAD_TIMEOUT_MS = 10000;
   const VISUAL_READY_TIMEOUT_MS = 60;
@@ -562,53 +561,37 @@
     }
   }
 
-  function getRequestVerb(detail) {
-    if (!detail) return 'GET';
-    const verb = detail.verb || detail.requestConfig?.verb;
-    if (verb) return String(verb).toUpperCase();
-    if (detail.elt && detail.elt.getAttribute) {
-      if (detail.elt.getAttribute('hx-post')) return 'POST';
-      if (detail.elt.getAttribute('hx-put')) return 'PUT';
-      if (detail.elt.getAttribute('hx-patch')) return 'PATCH';
-      if (detail.elt.getAttribute('hx-delete')) return 'DELETE';
-      const method = detail.elt.getAttribute('method');
-      if (method) return String(method).toUpperCase();
-    }
-    return 'GET';
+  function requestMethodOf(ctx) {
+    return String(ctx?.request?.method || 'GET').toUpperCase();
   }
 
-  function isPageNavigation(detail) {
-    if (!detail) return false;
-    if (detail.boosted === true || detail.requestConfig?.boosted === true) return true;
-    const target = detail.target;
-    if (!target) return false;
-    const isMainTarget = (
-      target === document.body ||
-      target.id === 'main-content' ||
-      target.tagName?.toLowerCase() === 'body' ||
-      (target.classList && target.classList.contains('site-main'))
+  function isBoostedRequest(ctx) {
+    return ctx?.request?.headers?.['HX-Boosted'] === 'true';
+  }
+
+  function isHistoryRestoreRequest(ctx) {
+    return ctx?.request?.headers?.['HX-History-Restore-Request'] === 'true';
+  }
+
+  function isMainTarget(target) {
+    return Boolean(
+      target &&
+      (target === document.body || target.id === 'main-content' || (target.classList && target.classList.contains('site-main')))
     );
-    if (isMainTarget && !detail.elt?.hasAttribute('hx-target')) {
-      return true;
-    }
-    return isMainTarget;
   }
 
-  function isPageGetNavigation(detail) {
-    if (!isPageNavigation(detail)) return false;
-    return getRequestVerb(detail) === 'GET';
+  function isPageNavigation(ctx) {
+    if (!ctx) return false;
+    return isBoostedRequest(ctx) || isHistoryRestoreRequest(ctx) || isMainTarget(ctx.target);
   }
 
-  function extractRequestUrl(detail) {
-    if (!detail) return '';
-    if (detail.pathInfo?.requestPath) return detail.pathInfo.requestPath;
-    if (detail.requestConfig?.path) return detail.requestConfig.path;
-    if (detail.xhr?.responseURL) return detail.xhr.responseURL;
-    if (detail.elt && detail.elt.getAttribute) {
-      const href = detail.elt.getAttribute('href') || detail.elt.getAttribute('hx-get') || detail.elt.getAttribute('action');
-      if (href) return href;
-    }
-    return typeof window !== 'undefined' ? window.location.href : '';
+  function isPageGetNavigation(ctx) {
+    return isPageNavigation(ctx) && requestMethodOf(ctx) === 'GET';
+  }
+
+  function extractRequestUrl(ctx) {
+    if (!ctx) return '';
+    return ctx.request?.action || ctx.response?.raw?.url || (typeof window !== 'undefined' ? window.location.href : '');
   }
 
   function registerInitialAssets() {
@@ -660,197 +643,105 @@
     if (!eventsBound) {
       eventsBound = true;
 
-      document.addEventListener('htmx:beforeRequest', (event) => {
-      const isPageNav = isPageNavigation(event.detail);
-      const isGetNav = isPageGetNavigation(event.detail);
+      document.addEventListener('htmx:before:request', (event) => {
+        const ctx = event.detail?.ctx;
+        if (!isPageNavigation(ctx)) return;
 
-      if (!isPageNav) return;
-
-      if (isGetNav) {
-        if (activePageXhr && typeof activePageXhr.abort === 'function') {
-          if (event.detail?.xhr !== activePageXhr) {
-            try {
-              activePageXhr.abort();
-            } catch (e) {}
+        if (isPageGetNavigation(ctx)) {
+          if (activePageCtx && activePageCtx !== ctx) {
+            activePageCtx.superseded = true;
+            activePageCtx.request?.abort?.();
           }
+          activePageCtx = ctx;
         }
-        activePageXhr = event.detail?.xhr || null;
-      }
 
-      const url = extractRequestUrl(event.detail);
-      const targetEl = event.detail?.target || document.getElementById('main-content') || document.body;
-      const existingNavId = event.detail?.__navigationId ?? event.detail?.__progressNavId;
-      const navId = triggerBeforePageChange(url, targetEl, existingNavId);
-      if (event.detail) {
-        event.detail.__navigationId = navId;
-        event.detail.__assetNavId = navId;
-        if (event.detail.requestConfig) {
-          event.detail.requestConfig.__navigationId = navId;
-          event.detail.requestConfig.__assetNavId = navId;
-        }
-        if (event.detail.xhr && typeof event.detail.xhr === 'object') {
-          navigationIdsByRequest.set(event.detail.xhr, navId);
-        }
-      }
-    });
+        const url = extractRequestUrl(ctx);
+        const targetEl = ctx.target || document.getElementById('main-content') || document.body;
+        ctx.navigationId = triggerBeforePageChange(url, targetEl, ctx.navigationId);
+      });
 
-    document.addEventListener('htmx:beforeSwap', (event) => {
-      if (!isPageNavigation(event.detail)) return;
-      const requestNavId = event.detail?.__navigationId
-        ?? event.detail?.__assetNavId
-        ?? event.detail?.requestConfig?.__navigationId
-        ?? event.detail?.requestConfig?.__assetNavId
-        ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
+      document.addEventListener('htmx:before:swap', (event) => {
+        const ctx = event.detail?.ctx;
+        if (!isPageNavigation(ctx)) return;
 
-      if (requestNavId !== undefined && requestNavId < activeNavigationId) {
-        if (event.detail) {
-          event.detail.shouldSwap = false;
+        if (ctx.navigationId !== undefined && ctx.navigationId < activeNavigationId) {
+          event.preventDefault();
+          return;
         }
-        return;
-      }
 
-      const xhr = event.detail?.xhr;
-      const resp = xhr ? xhr.responseText : '';
-      const target = event.detail?.target;
-      const isTargetingMain = target && (target.id === 'main-content' || (target.classList && target.classList.contains('site-main')));
-      if (isTargetingMain && resp && !resp.includes('id="main-content"') && !resp.includes("id='main-content'") && !resp.includes('<main')) {
-        if (event.detail) {
-          event.detail.shouldSwap = false;
+        const resp = ctx.text || '';
+        const isTargetingMain = ctx.target && (ctx.target.id === 'main-content' || (ctx.target.classList && ctx.target.classList.contains('site-main')));
+        const targetUrl = extractRequestUrl(ctx);
+        if (isTargetingMain && resp && !resp.includes('id="main-content"') && !resp.includes("id='main-content'") && !resp.includes('<main')) {
+          event.preventDefault();
+          if (targetUrl && typeof window !== 'undefined' && window.location) {
+            window.location.href = targetUrl;
+          }
+          return;
         }
-        const targetUrl = extractRequestUrl(event.detail) || xhr?.responseURL || (typeof window !== 'undefined' ? window.location.href : '');
-        if (targetUrl && typeof window !== 'undefined' && window.location) {
-          window.location.href = targetUrl;
-        }
-        return;
-      }
 
-      const manifest = parseManifest(document, resp);
-      const targetUrl = extractRequestUrl(event.detail) || xhr?.responseURL || (typeof window !== 'undefined' ? window.location.href : '');
-      if (manifest) {
-        manifestsByUrl.set(normalizePageUrl(targetUrl), manifest);
-      }
-
-      const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReducedMotion && event.detail && event.detail.shouldSwap !== false) {
-        const existingSwap = String(event.detail.swapOverride || event.detail.elt?.getAttribute('hx-swap') || 'innerHTML');
-        if (!existingSwap.includes('swap:')) {
-          event.detail.swapOverride = existingSwap + ' swap:140ms';
+        const manifest = parseManifest(document, resp);
+        if (manifest) {
+          manifestsByUrl.set(normalizePageUrl(targetUrl), manifest);
         }
-        const mainEl = document.getElementById('main-content');
+      });
+
+      document.addEventListener('htmx:after:swap', (event) => {
+        const ctx = event.detail?.ctx;
+        if (!isPageNavigation(ctx)) return;
+        const targetEl = ctx.target || document.getElementById('main-content') || document.body;
+        const url = extractRequestUrl(ctx);
+        const navId = ctx.navigationId;
+
+        if (navId !== undefined && navId < activeNavigationId) {
+          return;
+        }
+
+        if (activePageCtx === ctx) {
+          activePageCtx = null;
+        }
+
+        const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
         if (mainEl) {
-          mainEl.classList.add('page-content-leaving');
-        }
-      }
-    });
-
-    document.addEventListener('htmx:afterSwap', (event) => {
-      if (!isPageNavigation(event.detail)) return;
-      const targetEl = event.detail?.target || document.getElementById('main-content') || document.body;
-      const url = extractRequestUrl(event.detail) || (typeof window !== 'undefined' ? window.location.href : '');
-      const requestNavId = event.detail?.xhr && typeof event.detail.xhr === 'object'
-        ? navigationIdsByRequest.get(event.detail.xhr)
-        : undefined;
-      const navId = event.detail?.__navigationId
-        ?? event.detail?.__assetNavId
-        ?? event.detail?.requestConfig?.__navigationId
-        ?? event.detail?.requestConfig?.__assetNavId
-        ?? requestNavId;
-
-      if (navId !== undefined && navId < activeNavigationId) {
-        return;
-      }
-
-      if (activePageXhr && event.detail?.xhr === activePageXhr) {
-        activePageXhr = null;
-      }
-
-      const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
-      if (mainEl) {
-        mainEl.classList.remove('page-content-leaving');
-        if (!mainEl.classList.contains('page-content-pending')) {
           mainEl.classList.add('page-content-pending');
         }
-      }
-      if (document.body && !document.body.classList.contains('is-page-assets-pending')) {
-        document.body.classList.add('is-page-assets-pending');
-      }
-
-      const rawHtml = event.detail?.xhr?.responseText || '';
-      armRevealWatchdog(url, targetEl, 'htmx', navId);
-      handlePageTransition(targetEl, url, 'htmx', navId, rawHtml);
-    });
-
-    const handleRequestEnd = (event) => {
-      if (activePageXhr && event.detail?.xhr === activePageXhr) {
-        activePageXhr = null;
-      }
-    };
-    document.addEventListener('htmx:afterRequest', handleRequestEnd);
-    document.addEventListener('htmx:abort', handleRequestEnd);
-    document.addEventListener('htmx:sendAbort', handleRequestEnd);
-    document.addEventListener('htmx:responseError', handleRequestEnd);
-    document.addEventListener('htmx:sendError', handleRequestEnd);
-    document.addEventListener('htmx:timeout', handleRequestEnd);
-
-    const isManagedHeadElement = (el) => {
-      const target = el?.tagName ? el : el?.firstElementChild;
-      if (!target || !target.tagName) return false;
-      const tag = target.tagName.toUpperCase();
-      const id = target.id || '';
-      if (target.dataset?.navigationManaged === 'true') return true;
-      if (tag === 'LINK' && id.startsWith('style-')) return true;
-      if (tag === 'SCRIPT' && (id === 'navigation-assets' || id.startsWith('script-') || target.hasAttribute('src'))) return true;
-      return false;
-    };
-
-    document.addEventListener('htmx:addingHeadElement', (event) => {
-      if (isManagedHeadElement(event.detail?.headElement)) {
-        event.preventDefault();
-      }
-    });
-
-    document.addEventListener('htmx:removingHeadElement', (event) => {
-      if (isManagedHeadElement(event.detail?.headElement)) {
-        event.preventDefault();
-      }
-    });
-
-    document.addEventListener('htmx:beforeHistorySave', (event) => {
-      const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
-      if (mainEl) {
-        mainEl.classList.remove('page-content-swapping', 'page-content-pending', 'page-content-leaving');
-        mainEl.removeAttribute('aria-busy');
-        mainEl.removeAttribute('inert');
-      }
-      if (document.body) {
-        document.body.classList.remove('is-page-transitioning', 'is-page-assets-pending');
-        document.body.removeAttribute('aria-busy');
-      }
-      const centerLoader = typeof document !== 'undefined' ? document.getElementById('spa-center-loader') : null;
-      if (centerLoader) {
-        centerLoader.classList.remove('is-visible');
-        centerLoader.setAttribute('aria-hidden', 'true');
-      }
-      const savePath = event?.detail?.path || (typeof window !== 'undefined' ? window.location.href : '');
-      const saveUrl = normalizePageUrl(savePath);
-      const currentManifest = (mainEl ? parseManifest(mainEl) : null) || manifestsByUrl.get(saveUrl) || parseManifest(document);
-      if (currentManifest) {
-        if (saveUrl) {
-          manifestsByUrl.set(saveUrl, currentManifest);
+        if (document.body) {
+          document.body.classList.add('is-page-assets-pending');
         }
-        persistManifestOnDom(currentManifest);
-      }
-    });
 
-    document.addEventListener('htmx:historyRestore', (event) => {
-      const url = event?.detail?.path || (typeof window !== 'undefined' ? window.location.href : '');
-      const navId = triggerBeforePageChange(url, document.body);
-      const mainEl = document.getElementById('main-content');
-      if (mainEl) mainEl.classList.add('page-content-pending');
-      if (document.body) document.body.classList.add('is-page-assets-pending');
-      armRevealWatchdog(url, document.body, 'history', navId);
-      handlePageTransition(document.body, url, 'history', navId, event?.detail?.serverResponse || '');
-    });
+        const transitionType = isHistoryRestoreRequest(ctx) ? 'history' : 'htmx';
+        armRevealWatchdog(url, targetEl, transitionType, navId);
+        handlePageTransition(targetEl, url, transitionType, navId, ctx.text || '');
+      });
+
+      document.addEventListener('htmx:finally:request', (event) => {
+        if (activePageCtx && event.detail?.ctx === activePageCtx) {
+          activePageCtx = null;
+        }
+      });
+
+      const isManagedHeadElement = (el) => {
+        const target = el?.tagName ? el : el?.firstElementChild;
+        if (!target || !target.tagName) return false;
+        const tag = target.tagName.toUpperCase();
+        const id = target.id || '';
+        if (target.dataset?.navigationManaged === 'true') return true;
+        if (tag === 'LINK' && id.startsWith('style-')) return true;
+        if (tag === 'SCRIPT' && (id === 'navigation-assets' || id.startsWith('script-') || target.hasAttribute('src'))) return true;
+        return false;
+      };
+
+      document.addEventListener('htmx:head:before:add', (event) => {
+        if (isManagedHeadElement(event.detail?.headElement)) {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener('htmx:head:before:remove', (event) => {
+        if (isManagedHeadElement(event.detail?.headElement)) {
+          event.preventDefault();
+        }
+      });
     }
 
     const initialNavigationId = activeNavigationId;
@@ -887,7 +778,7 @@
       loadedScriptUrlByHandle.clear();
       manifestsByUrl.clear();
       activeNavigationId = 0;
-      activePageXhr = null;
+      activePageCtx = null;
     },
     init,
   };

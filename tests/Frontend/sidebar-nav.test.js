@@ -171,18 +171,16 @@ describe('Sidebar Navigation Component', () => {
     expect(document.body.hasAttribute('data-mobile-sidebar-open')).toBe(false);
   });
 
-  it('reloads page on HTMX settle if X-Layout-Version header changes', () => {
+  it('reloads page after an HTMX request if X-Layout-Version header changes', () => {
     initSidebarNav();
     const originalReload = window.location.reload;
     const reloadMock = vi.fn();
     delete window.location;
     window.location = { reload: reloadMock, pathname: '/' };
 
-    const event = new CustomEvent('htmx:afterSettle', {
+    const event = new CustomEvent('htmx:after:request', {
       detail: {
-        xhr: {
-          getResponseHeader: (name) => (name === 'X-Layout-Version' ? '2' : null)
-        }
+        ctx: { response: { headers: new Headers({ 'X-Layout-Version': '2' }) } }
       }
     });
 
@@ -214,13 +212,13 @@ describe('Sidebar Navigation Component', () => {
     expect(popularLink.hasAttribute('aria-current')).toBe(false);
 
     window.location = new URL(route('threads.index') + '?sort=popular');
-    document.body.dispatchEvent(new CustomEvent('htmx:load'));
+    document.body.dispatchEvent(new CustomEvent('htmx:after:init'));
 
     expect(recentLink.classList.contains('sidebar-nav__link--active')).toBe(false);
     expect(popularLink.classList.contains('sidebar-nav__link--active')).toBe(true);
 
     window.location = new URL(route('threads.index'));
-    document.body.dispatchEvent(new CustomEvent('htmx:load'));
+    document.body.dispatchEvent(new CustomEvent('htmx:after:init'));
 
     expect(recentLink.classList.contains('sidebar-nav__link--active')).toBe(true);
     expect(popularLink.classList.contains('sidebar-nav__link--active')).toBe(false);
@@ -251,13 +249,13 @@ describe('Sidebar Navigation Component', () => {
     expect(popularLink.classList.contains('sidebar-nav__link--active')).toBe(false);
 
     window.location = new URL('http://localhost:8080/konular?sort=popular');
-    document.body.dispatchEvent(new CustomEvent('htmx:load'));
+    document.body.dispatchEvent(new CustomEvent('htmx:after:init'));
 
     expect(recentLink.classList.contains('sidebar-nav__link--active')).toBe(false);
     expect(popularLink.classList.contains('sidebar-nav__link--active')).toBe(true);
 
     window.location = new URL('http://localhost:8080/konular');
-    document.body.dispatchEvent(new CustomEvent('htmx:load'));
+    document.body.dispatchEvent(new CustomEvent('htmx:after:init'));
 
     expect(recentLink.classList.contains('sidebar-nav__link--active')).toBe(true);
     expect(popularLink.classList.contains('sidebar-nav__link--active')).toBe(false);

@@ -565,11 +565,11 @@
     document.addEventListener('app:pageReady', function(e) {
         initThreadsForm(e.detail?.rootElement || document);
     });
-    document.addEventListener('htmx:load', function(e) {
-        initThreadsForm(e.detail?.elt || document);
+    document.addEventListener('htmx:after:init', function(e) {
+        initThreadsForm((e.detail?.ctx?.sourceElement ?? e.target) || document);
     });
-    document.addEventListener('htmx:afterSwap', function(e) {
-        initThreadsForm(e.detail?.target || document);
+    document.addEventListener('htmx:after:swap', function(e) {
+        initThreadsForm((e.detail?.ctx?.target ?? e.target) || document);
     });
 
 })(typeof window !== 'undefined' ? window : this, typeof document !== 'undefined' ? document : null);

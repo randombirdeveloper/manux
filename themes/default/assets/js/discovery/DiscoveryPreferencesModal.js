@@ -43,7 +43,9 @@ export class DiscoveryPreferencesModal {
       modal.querySelector('button, input, [tabindex]:not([tabindex="-1"])')?.focus();
 
       try {
-        const prefEndpoint = window.__appConfig?.api?.userFeedPreferences || '';
+        const prefEndpoint = this.controller.container?.getAttribute('data-preferences-endpoint')
+          || window.__appConfig?.api?.userFeedPreferences
+          || '/api/v1/user/feed-preferences';
         if (prefEndpoint) {
           const p = await this.controller.request(prefEndpoint);
           const ratio = typeof p.discovery_ratio === 'number' ? p.discovery_ratio : (ratioInput?.value || 0.30);
@@ -119,7 +121,9 @@ export class DiscoveryPreferencesModal {
         const learnFromBehavior = learnCheckbox ? learnCheckbox.checked : true;
 
         try {
-          const prefEndpoint = window.__appConfig?.api?.userFeedPreferences || '';
+          const prefEndpoint = this.controller.container?.getAttribute('data-preferences-endpoint')
+          || window.__appConfig?.api?.userFeedPreferences
+          || '/api/v1/user/feed-preferences';
           if (!prefEndpoint) return;
           await this.controller.request(prefEndpoint, {
             method: 'PUT',
@@ -154,7 +158,9 @@ export class DiscoveryPreferencesModal {
           if (!confirmResult.isConfirmed) return;
         }
         try {
-          const resetEndpoint = window.__appConfig?.api?.userFeedReset || '';
+          const resetEndpoint = this.controller.container?.getAttribute('data-reset-endpoint')
+            || window.__appConfig?.api?.userFeedReset
+            || '/api/v1/user/feed-preferences/reset-learning';
           if (!resetEndpoint) return;
           await this.controller.request(resetEndpoint, {
             method: 'POST',

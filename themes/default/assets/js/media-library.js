@@ -882,6 +882,6 @@ document.addEventListener('app:pageReady', (e) => {
     initMediaLibrary(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
 });
 
-document.addEventListener('htmx:afterSwap', (e) => {
+document.addEventListener('htmx:after:swap', (e) => {
     initMediaLibrary(e.target instanceof Element ? e.target : document);
 });

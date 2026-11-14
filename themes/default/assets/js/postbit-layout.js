@@ -49,8 +49,8 @@
             }
         } catch (_) {}
     });
-    document.addEventListener('htmx:afterSwap', init);
-    document.addEventListener('htmx:historyRestore', init);
+    document.addEventListener('htmx:after:swap', init);
+    document.addEventListener('app:historyRestored', init);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
     else init();
 })();

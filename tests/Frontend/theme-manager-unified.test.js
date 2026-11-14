@@ -332,7 +332,7 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         `;
         document.body.appendChild(newPanelContainer);
 
-        document.dispatchEvent(new window.CustomEvent('htmx:afterSwap', {
+        document.dispatchEvent(new window.CustomEvent('htmx:after:swap', {
             detail: { target: newPanelContainer }
         }));
 

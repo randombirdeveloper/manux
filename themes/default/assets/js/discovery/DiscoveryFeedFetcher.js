@@ -57,7 +57,9 @@ export class DiscoveryFeedFetcher {
     this.controller.setFeedState('loading');
 
     try {
-      const endpoint = window.__appConfig?.api?.feedDiscover || '';
+      const endpoint = this.controller.container?.getAttribute('data-endpoint')
+        || window.__appConfig?.api?.feedDiscover
+        || '/api/v1/feed/discover';
       if (!endpoint) {
         throw new Error(window.ForumFeedI18n?.error_load || 'feeds.endpoint_missing');
       }

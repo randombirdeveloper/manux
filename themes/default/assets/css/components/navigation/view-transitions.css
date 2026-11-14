@@ -1,0 +1,45 @@
+﻿@view-transition {
+    navigation: auto;
+}
+
+#main-content {
+    view-transition-name: main-content;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 160ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-old(main-content) {
+    animation: 140ms ease-out both view-transition-fade-out;
+}
+
+::view-transition-new(main-content) {
+    animation: 180ms ease-out both view-transition-fade-in;
+}
+
+@keyframes view-transition-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes view-transition-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}

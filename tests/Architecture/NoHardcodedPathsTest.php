@@ -17,6 +17,7 @@ final class NoHardcodedPathsTest extends TestCase
     public function testNoDirnameTraversalInAppDirectory(): void
     {
         $baseDir = dirname(__DIR__, 2);
+        $normalizedBase = rtrim(str_replace('\\', '/', $baseDir), '/') . '/';
         $appDir = $baseDir . '/app';
         $violations = [];
 
@@ -27,7 +28,9 @@ final class NoHardcodedPathsTest extends TestCase
             }
 
             $pathname = str_replace('\\', '/', $file->getPathname());
-            $relativePath = ltrim(str_replace(str_replace('\\', '/', $baseDir), '', $pathname), '/');
+            $relativePath = str_starts_with($pathname, $normalizedBase)
+                ? substr($pathname, strlen($normalizedBase))
+                : ltrim($pathname, '/');
 
             if (in_array($relativePath, self::ALLOWED_PATH_TRAVERSAL_FILES, true)) {
                 continue;
@@ -48,6 +51,7 @@ final class NoHardcodedPathsTest extends TestCase
     public function testNoDirnameTraversalInConfigDirectory(): void
     {
         $baseDir = dirname(__DIR__, 2);
+        $normalizedBase = rtrim(str_replace('\\', '/', $baseDir), '/') . '/';
         $configDir = $baseDir . '/config';
         $violations = [];
 
@@ -58,7 +62,9 @@ final class NoHardcodedPathsTest extends TestCase
             }
 
             $pathname = str_replace('\\', '/', $file->getPathname());
-            $relativePath = ltrim(str_replace(str_replace('\\', '/', $baseDir), '', $pathname), '/');
+            $relativePath = str_starts_with($pathname, $normalizedBase)
+                ? substr($pathname, strlen($normalizedBase))
+                : ltrim($pathname, '/');
 
             $content = (string)file_get_contents($pathname);
             if (preg_match('/dirname\s*\(\s*__DIR__/u', $content) === 1) {

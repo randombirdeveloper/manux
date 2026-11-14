@@ -160,29 +160,23 @@ final class PluginLifecycleAutomationTest extends TestCase
         $hookEngine = ThemeHookEngine::getInstance();
 
         $this->pluginService->enablePlugin('rich_editor');
-        $this->pluginService->enablePlugin('spa_navigation');
         $this->pluginService->enablePlugin('direct_message');
 
         (new \App\Plugins\RichEditorPlugin\RichEditorPlugin())->boot($this->container);
-        (new \App\Plugins\SpaNavigationPlugin\SpaNavigationPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext($this->container, 'spa_navigation', ''));
         (new \App\Plugins\DirectMessagePlugin\DirectMessagePlugin())->boot($this->container);
 
         $this->assertNotEmpty($hookEngine->renderHook('rich_editor_toolbar'));
-        $this->assertNotEmpty($hookEngine->renderHook('spa_scripts'));
         $this->assertNotEmpty($hookEngine->renderHook('dm_popover'));
 
         $this->pluginService->disablePlugin('rich_editor');
-        $this->pluginService->disablePlugin('spa_navigation');
         $this->pluginService->disablePlugin('direct_message');
         (new \App\Plugins\RichEditorPlugin\RichEditorPlugin())->detach();
         (new \App\Plugins\DirectMessagePlugin\DirectMessagePlugin())->detach();
 
         $this->assertEmpty($hookEngine->renderHook('rich_editor_toolbar'));
-        $this->assertEmpty($hookEngine->renderHook('spa_scripts'));
         $this->assertEmpty($hookEngine->renderHook('dm_popover'));
 
         $this->pluginService->enablePlugin('rich_editor');
-        $this->pluginService->enablePlugin('spa_navigation');
         $this->pluginService->enablePlugin('direct_message');
     }
 

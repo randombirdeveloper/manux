@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Web;
 
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserPrivacySetting;
+use App\Domain\Enums\HttpHeader;
+use App\Domain\Enums\ViewKind;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
@@ -188,9 +190,9 @@ class UserWebController
         ], $modData);
 
         if (\App\Services\ProfileTabService::isPartialRequest($request)) {
-            return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'fragment'], \App\Services\ProfileTabService::renderTabPane($this->view, $activeTab, $viewData));
+            return new Psr7Response(200, [HttpHeader::ContentType->value => 'text/html; charset=UTF-8', HttpHeader::ViewKind->value => ViewKind::Fragment->value], \App\Services\ProfileTabService::renderTabPane($this->view, $activeTab, $viewData));
         }
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'page'], $this->view->render('user/profile', $viewData, 'layouts/main'));
+        return new Psr7Response(200, [HttpHeader::ContentType->value => 'text/html; charset=UTF-8', HttpHeader::ViewKind->value => ViewKind::Page->value], $this->view->render('user/profile', $viewData, 'layouts/main'));
     }
 }

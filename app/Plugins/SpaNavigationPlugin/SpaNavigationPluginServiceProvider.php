@@ -47,6 +47,20 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
         $context->singleton(\App\Plugins\SpaNavigationPlugin\Controllers\AdminSpaNavigationController::class, function () {
             return new \App\Plugins\SpaNavigationPlugin\Controllers\AdminSpaNavigationController();
         });
+
+        $context->singleton(\App\Plugins\SpaNavigationPlugin\Services\SpeculationRulesBuilder::class, function () {
+            return new \App\Plugins\SpaNavigationPlugin\Services\SpeculationRulesBuilder();
+        });
+
+        $context->singleton(\App\Plugins\SpaNavigationPlugin\Controllers\SpeculationRulesController::class, function () use ($context) {
+            return new \App\Plugins\SpaNavigationPlugin\Controllers\SpeculationRulesController(
+                $context->get(\App\Plugins\SpaNavigationPlugin\Services\SpeculationRulesBuilder::class)
+            );
+        });
+
+        $context->singleton(\App\Plugins\SpaNavigationPlugin\Infrastructure\Http\Middlewares\SpeculationRulesHeaderMiddleware::class, function () {
+            return new \App\Plugins\SpaNavigationPlugin\Infrastructure\Http\Middlewares\SpeculationRulesHeaderMiddleware();
+        });
     }
 
     public function boot(RuntimeContext $context): void
@@ -56,26 +70,6 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
             AdminNavigationRegistry::getDefaultInstance()->register($item);
         }
 
-        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('spa_scripts', function () use ($context): string {
-            if (!SpaNavigationPlugin::isAttached()) {
-                return '';
-            }
-            if ($context->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class) && !extension_active('spa_navigation')) {
-                return '';
-            }
-
-            $settings = new \App\Settings\SettingsSchemaManager();
-            if (!(bool)$settings->getSetting('spa_navigation_enabled', true)) {
-                return '';
-            }
-
-            $engine = (string)$settings->getSetting('spa_navigation_engine', 'turbo');
-            return trim(\App\Core\FileLoader::capture('plugin.spa_navigation.partials/scripts', [
-                'source' => asset('js/spa-navigation.js'),
-                'integrity' => asset_integrity('js/spa-navigation.js'),
-                'engine' => $engine,
-            ]));
-        });
     }
 
     public function routes(): array
@@ -100,7 +94,9 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
 
     public function middlewares(): array
     {
-        return [];
+        return [
+            \App\Plugins\SpaNavigationPlugin\Infrastructure\Http\Middlewares\SpeculationRulesHeaderMiddleware::class,
+        ];
     }
 
     public function views(): array
@@ -109,7 +105,6 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
         if (is_dir($viewDir)) {
             return [new ViewSource('spa_navigation', 'plugin.spa_navigation', $viewDir, [
   0 => 'admin/spa/index',
-  1 => 'partials/scripts',
 ])];
         }
 

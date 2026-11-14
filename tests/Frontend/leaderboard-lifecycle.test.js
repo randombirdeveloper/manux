@@ -53,7 +53,7 @@ describe('Leaderboard Lifecycle and Listener Idempotency', () => {
       <div id="leaderboard-content"><div>New Table</div></div>
     `;
 
-    document.dispatchEvent(new CustomEvent('htmx:load', { target: container }));
+    document.dispatchEvent(new CustomEvent('htmx:after:init', { target: container }));
 
     const newBtn = document.getElementById('new-btn');
     expect(newBtn.dataset.leaderboardBound).toBe('true');

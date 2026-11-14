@@ -158,7 +158,7 @@ describe('Header Lifecycle and Listener Idempotency', () => {
     `;
     document.getElementById('site-header').appendChild(extraDropdown);
 
-    document.dispatchEvent(new CustomEvent('htmx:load', { detail: { elt: extraDropdown } }));
+    document.dispatchEvent(new CustomEvent('htmx:after:init', { detail: { elt: extraDropdown } }));
 
     const extraToggle = document.getElementById('extra-toggle');
     expect(extraToggle.dataset.headerBound).toBe('true');

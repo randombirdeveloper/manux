@@ -14,9 +14,12 @@ final class NoOffsetPaginationTest extends TestCase
     private const CRITICAL_TABLES = [
         'posts',
         'threads',
-        'activity_logs',
+        'notifications',
         'audit_logs',
+        'activity_logs',
         'outbox_messages',
+        'feed_session_items',
+        'conversation_messages',
     ];
 
     public function testCriticalTablesDoNotUseOffsetPaginationInQueries(): void

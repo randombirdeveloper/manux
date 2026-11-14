@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Core\Config;
+use App\Http\Psr7Stream;
 use App\Http\Security\CspNonceProvider;
 use App\Http\Security\CspStyleRegistry;
 use Psr\Http\Message\ResponseInterface;
@@ -17,13 +18,15 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $nonceProvider = null;
-        if (function_exists('app') && app()->has(CspNonceProvider::class)) {
-            $nonceProvider = app(CspNonceProvider::class);
-        } else {
-            $nonceProvider = new CspNonceProvider();
-            if (function_exists('app')) {
-                app()->instance(CspNonceProvider::class, $nonceProvider);
+        if (function_exists('app')) {
+            if (app()->hasBindingOrInstance(CspNonceProvider::class)) {
+                $nonceProvider = app(CspNonceProvider::class);
+            } else {
+                $nonceProvider = CspNonceProvider::current();
             }
+            app()->instance(CspNonceProvider::class, $nonceProvider);
+        } else {
+            $nonceProvider = CspNonceProvider::current();
         }
 
         $nonce = $nonceProvider->getNonce();
@@ -80,6 +83,18 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
 
         foreach ($headers as $name => $value) {
             $response = $response->withHeader($name, $value);
+        }
+
+        $contentType = $response->getHeaderLine('Content-Type');
+        if (str_contains($contentType, 'text/html') && $nonce !== '') {
+            $body = (string)$response->getBody();
+            if ($body !== '') {
+                $rewritten = (string)preg_replace('/nonce=["\'][a-f0-9]{16,64}["\']/i', 'nonce="' . $nonce . '"', $body);
+                $rewritten = (string)preg_replace('/"inline(Script|Style)Nonce":"[a-f0-9]{16,64}"/i', '"inline$1Nonce":"' . $nonce . '"', $rewritten);
+                if ($rewritten !== $body) {
+                    $response = $response->withBody(new Psr7Stream($rewritten));
+                }
+            }
         }
 
         return $response;

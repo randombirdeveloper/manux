@@ -196,16 +196,9 @@ describe('debug-toolbar', () => {
             is_poll: false,
         };
 
-        const event = new CustomEvent('htmx:afterOnLoad', {
+        const event = new CustomEvent('htmx:after:request', {
             detail: {
-                xhr: {
-                    getResponseHeader: (headerName) => {
-                        if (headerName.toLowerCase() === 'x-debug-toolbar') {
-                            return JSON.stringify(mockMetrics);
-                        }
-                        return null;
-                    },
-                },
+                ctx: { response: { headers: new Headers({ 'X-Debug-Toolbar': JSON.stringify(mockMetrics) }) } },
             },
         });
 
@@ -254,16 +247,9 @@ describe('debug-toolbar', () => {
             is_poll: true,
         };
 
-        const event = new CustomEvent('htmx:afterOnLoad', {
+        const event = new CustomEvent('htmx:after:request', {
             detail: {
-                xhr: {
-                    getResponseHeader: (headerName) => {
-                        if (headerName.toLowerCase() === 'x-debug-toolbar') {
-                            return JSON.stringify(pollMetrics);
-                        }
-                        return null;
-                    },
-                },
+                ctx: { response: { headers: new Headers({ 'X-Debug-Toolbar': JSON.stringify(pollMetrics) }) } },
             },
         });
 

@@ -9,7 +9,7 @@ use App\Domain\Enums\SystemCapability;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\UnauthorizedException;
-use App\Http\Psr7Response;
+use App\Http\Responders\HtmxRedirectResponder;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -170,17 +170,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
             $fallbackPath = function_exists('route_path') ? route_path('admin.login', [], $currentLocale) : null;
             $fullLoginTargetUrl = function_exists('route') ? route('admin.login', [], $currentLocale) : ($fallbackPath ?? ('/' . $adminPrefix));
 
-            $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-            if ($isHtmx) {
-                return new Psr7Response(200, [
-                    'HX-Redirect' => $fullLoginTargetUrl,
-                    'Content-Type' => 'text/html; charset=UTF-8',
-                ], '');
-            }
-
-            return new Psr7Response(302, [
-                'Location' => $fullLoginTargetUrl,
-            ]);
+            return HtmxRedirectResponder::forRequest($request, $fullLoginTargetUrl);
         }
 
         $tokenId = $request->getAttribute('auth_token_id');

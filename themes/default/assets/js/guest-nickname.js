@@ -198,7 +198,7 @@ if (typeof document !== 'undefined') {
         initGuestNickname();
     }
 
-    document.addEventListener('htmx:afterSwap', (e) => {
+    document.addEventListener('htmx:after:swap', (e) => {
         initGuestNickname(e.target instanceof Element ? e.target : document);
     });
 }

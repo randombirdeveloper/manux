@@ -150,8 +150,8 @@
     initMobileSidebarToggle();
   };
 
-  document.addEventListener('htmx:afterSwap', (e) => {
-    if (e.detail?.target && (e.detail.target.matches?.('.thread-view-grid') || e.detail.target.querySelector?.('[data-thread-sidebar]'))) {
+  document.addEventListener('htmx:after:swap', (e) => {
+    if ((e.detail?.ctx?.target ?? e.target) && ((e.detail?.ctx?.target ?? e.target).matches?.('.thread-view-grid') || (e.detail?.ctx?.target ?? e.target).querySelector?.('[data-thread-sidebar]'))) {
       window.initThreadSidebar();
     }
   });

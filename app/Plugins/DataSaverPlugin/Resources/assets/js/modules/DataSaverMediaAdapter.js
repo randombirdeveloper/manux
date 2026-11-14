@@ -283,7 +283,19 @@ export function loadImagesConcurrently(adaptedImages, onComplete = null, callbac
 export function adaptMediaElements(scope, force = false, options = {}) {
     const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
     const isHigh = options.effectiveLevel === 'high';
-    const i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || {};
+    let i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || null;
+    if (!i18n && typeof document !== 'undefined') {
+        const el = document.getElementById('data-saver-i18n');
+        if (el) {
+            try {
+                i18n = JSON.parse(el.textContent || '{}');
+                if (typeof window !== 'undefined') {
+                    window.DataSaverI18n = i18n;
+                }
+            } catch {}
+        }
+    }
+    i18n = i18n || {};
     const dataSource = document.querySelector('[data-data-saver-container]');
     const defaultLoadText = i18n.image_load_tooltip || dataSource?.dataset.imageLoadTooltip || '';
     const defaultMediaLabel = i18n.media_label || dataSource?.dataset.mediaLabel || '';

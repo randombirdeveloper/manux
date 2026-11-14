@@ -31,7 +31,7 @@ class AuthWebControllerFlowTest extends TestCase
         $body = (string)$response->getBody();
 
         $this->assertStringContainsString('auth-layout', $body);
-        $this->assertStringContainsString('hx-boost="true"', $body);
+        $this->assertStringContainsString('hx-boost:inherited="true"', $body);
         $this->assertStringContainsString('auth-card', $body);
         $this->assertStringContainsString('login-identifier', $body);
         $this->assertStringContainsString('login-password', $body);

@@ -372,6 +372,8 @@
   - **Ne İşe Yarar**: `de` dili için `installer` çeviri alanındaki (`installer.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `subtitle`, `step_requirements`, `step_database`, `step_site_admin`, `step_install`.
 - **`app/Shared/Resources/lang/de/lore.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `de` dili için `lore` çeviri alanındaki (`lore.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `created_success`, `updated_success`, `relation_created`, `not_found`, `node_locked`.
+- **`app/Shared/Resources/lang/de/navigation.php`** (19 satır, ~8 çeviri anahtarı)
+  - **Ne İşe Yarar**: `de` dili için `navigation` çeviri alanındaki (`navigation.*`) sayfa geçişleri, ağ hatası, oturum süresi dolumu, CSRF yenileme ve live region bildirim metinlerini sağlar. Örnek anahtarlar: `failed`, `offline`, `retrying`, `session_expired`, `request_failed`, `error_title`, `csrf_failed`, `live_region_label`.
 - **`app/Shared/Resources/lang/de/passkey.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `de` dili için `passkey` çeviri alanındaki (`passkey.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `registered_success`, `deleted_success`, `invalid_challenge`, `credential_not_found`, `register_prompt`.
 - **`app/Shared/Resources/lang/de/plugins.php`** (17 satır, ~8 çeviri anahtarı)
@@ -396,6 +398,8 @@
   - **Ne İşe Yarar**: `en` dili için `installer` çeviri alanındaki (`installer.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `subtitle`, `step_requirements`, `step_database`, `step_site_admin`, `step_install`.
 - **`app/Shared/Resources/lang/en/lore.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `en` dili için `lore` çeviri alanındaki (`lore.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `created_success`, `updated_success`, `relation_created`, `not_found`, `node_locked`.
+- **`app/Shared/Resources/lang/en/navigation.php`** (19 satır, ~8 çeviri anahtarı)
+  - **Ne İşe Yarar**: `en` dili için `navigation` çeviri alanındaki (`navigation.*`) sayfa geçişleri, ağ hatası, oturum süresi dolumu, CSRF yenileme ve live region bildirim metinlerini sağlar. Örnek anahtarlar: `failed`, `offline`, `retrying`, `session_expired`, `request_failed`, `error_title`, `csrf_failed`, `live_region_label`.
 - **`app/Shared/Resources/lang/en/passkey.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `en` dili için `passkey` çeviri alanındaki (`passkey.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `registered_success`, `deleted_success`, `invalid_challenge`, `credential_not_found`, `register_prompt`.
 - **`app/Shared/Resources/lang/en/plugins.php`** (17 satır, ~8 çeviri anahtarı)
@@ -420,6 +424,8 @@
   - **Ne İşe Yarar**: `tr` dili için `installer` çeviri alanındaki (`installer.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `subtitle`, `step_requirements`, `step_database`, `step_site_admin`, `step_install`.
 - **`app/Shared/Resources/lang/tr/lore.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `tr` dili için `lore` çeviri alanındaki (`lore.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `created_success`, `updated_success`, `relation_created`, `not_found`, `node_locked`.
+- **`app/Shared/Resources/lang/tr/navigation.php`** (19 satır, ~8 çeviri anahtarı)
+  - **Ne İşe Yarar**: `tr` dili için `navigation` çeviri alanındaki (`navigation.*`) sayfa geçişleri, ağ hatası, oturum süresi dolumu, CSRF yenileme ve live region bildirim metinlerini sağlar. Örnek anahtarlar: `failed`, `offline`, `retrying`, `session_expired`, `request_failed`, `error_title`, `csrf_failed`, `live_region_label`.
 - **`app/Shared/Resources/lang/tr/passkey.php`** (13 satır, ~6 çeviri anahtarı)
   - **Ne İşe Yarar**: `tr` dili için `passkey` çeviri alanındaki (`passkey.*`) kullanıcı arayüzü, doğrulama, bildirim ve hata metinlerini doğrudan dizi olarak sağlar. Örnek anahtarlar: `title`, `registered_success`, `deleted_success`, `invalid_challenge`, `credential_not_found`, `register_prompt`.
 - **`app/Shared/Resources/lang/tr/plugins.php`** (17 satır, ~8 çeviri anahtarı)

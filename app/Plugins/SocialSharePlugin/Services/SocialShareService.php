@@ -171,18 +171,18 @@ final class SocialShareService
         foreach ($items as $item) {
             $safeName = htmlspecialchars((string)$item['name'], ENT_QUOTES, 'UTF-8');
             $icon = htmlspecialchars((string)$item['icon'], ENT_QUOTES, 'UTF-8');
-            $color = htmlspecialchars((string)$item['color'], ENT_QUOTES, 'UTF-8');
+            $platformKey = htmlspecialchars((string)$item['key'], ENT_QUOTES, 'UTF-8');
 
             if ($item['is_action']) {
                 $html .= "<button type='button' class='thread-share-dropdown__item thread-share-dropdown__item--action' data-action='copy-share-url' data-url='{$safeUrl}' data-copied-msg='{$copiedMsg}' role='menuitem'>";
-                $html .= "<span class='thread-share-dropdown__icon-wrap' style='--brand-color: {$color};'><i class='{$icon}'></i></span>";
+                $html .= "<span class='thread-share-dropdown__icon-wrap' data-platform='{$platformKey}'><i class='{$icon}'></i></span>";
                 $html .= "<span class='thread-share-dropdown__label'>{$safeName}</span>";
                 $html .= "<i class='fa-regular fa-copy text-xs text-muted ml-auto'></i>";
                 $html .= "</button>";
             } else {
                 $safeShareUrl = htmlspecialchars((string)$item['url'], ENT_QUOTES, 'UTF-8');
                 $html .= "<a href='{$safeShareUrl}' target='_blank' rel='noopener noreferrer' class='thread-share-dropdown__item' role='menuitem'>";
-                $html .= "<span class='thread-share-dropdown__icon-wrap' style='--brand-color: {$color};'><i class='{$icon}'></i></span>";
+                $html .= "<span class='thread-share-dropdown__icon-wrap' data-platform='{$platformKey}'><i class='{$icon}'></i></span>";
                 $html .= "<span class='thread-share-dropdown__label'>{$safeName}</span>";
                 $html .= "<i class='fa-solid fa-arrow-up-right-from-square text-[10px] text-muted ml-auto'></i>";
                 $html .= "</a>";

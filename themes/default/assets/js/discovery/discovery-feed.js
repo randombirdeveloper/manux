@@ -272,11 +272,11 @@ if (typeof document !== 'undefined') {
     initDiscoveryFeed();
   }
 
-  document.addEventListener('htmx:afterSwap', (e) => {
+  document.addEventListener('htmx:after:swap', (e) => {
     initDiscoveryFeed(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:beforeSwap', () => {
+  document.addEventListener('htmx:before:swap', () => {
     window.discoveryFeedController?.destroy();
   });
 }

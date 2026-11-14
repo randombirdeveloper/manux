@@ -11,7 +11,9 @@ use App\Core\Container;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\UnauthorizedException;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Response;
+use App\Http\Responders\HtmxRedirectResponder;
 use App\I18n\Translator;
 use App\Tenancy\TenantIdentity;
 use App\Tenancy\TenantResolver;
@@ -152,19 +154,11 @@ final class PermissionMiddleware implements MiddlewareInterface
             return $exceptionHandler->handle($exception, $request);
         }
 
-        $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
         $currentUrl = (string)$request->getUri();
         $loginUrl = route('login');
         $redirectTarget = $loginUrl . '?return_to=' . urlencode($currentUrl);
 
-        if ($isHtmx) {
-            return new Psr7Response(200, [
-                'HX-Redirect' => $redirectTarget,
-                'Content-Type' => 'text/html; charset=UTF-8',
-            ], '');
-        }
-
-        return new Psr7Response(302, ['Location' => $redirectTarget], '');
+        return HtmxRedirectResponder::forRequest($request, $redirectTarget);
     }
 
     private function forbiddenResponse(ServerRequestInterface $request, string $permission, ?string $customMessage = null): ResponseInterface
@@ -184,8 +178,7 @@ final class PermissionMiddleware implements MiddlewareInterface
             return $exceptionHandler->handle($exception, $request);
         }
 
-        $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-        if ($isHtmx) {
+        if (HtmxRequestContext::fromRequest($request)->isHtmx) {
             return new Psr7Response(403, [
                 'Content-Type' => 'text/html; charset=UTF-8',
             ], '<div class="alert alert-danger">' . sanitize($message) . '</div>');

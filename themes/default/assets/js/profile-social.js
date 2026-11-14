@@ -37,8 +37,8 @@ if (typeof document !== 'undefined') {
     initProfileSocial();
   }
   document.addEventListener('app:pageReady', (e) => initProfileSocial(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document));
-  document.addEventListener('htmx:afterSwap', (e) => initProfileSocial(e.detail?.target instanceof Element ? e.detail.target : document));
-  document.addEventListener('htmx:afterSettle', (e) => initProfileSocial(e.detail?.target instanceof Element ? e.detail.target : document));
-  document.addEventListener('htmx:load', () => initProfileSocial());
-  document.addEventListener('htmx:historyRestore', () => initProfileSocial());
+  document.addEventListener('htmx:after:swap', (e) => initProfileSocial((e.detail?.ctx?.target ?? e.target) instanceof Element ? (e.detail?.ctx?.target ?? e.target) : document));
+  document.addEventListener('htmx:after:settle', (e) => initProfileSocial((e.detail?.ctx?.target ?? e.target) instanceof Element ? (e.detail?.ctx?.target ?? e.target) : document));
+  document.addEventListener('htmx:after:init', () => initProfileSocial());
+  document.addEventListener('app:historyRestored', () => initProfileSocial());
 }

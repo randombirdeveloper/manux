@@ -9,8 +9,8 @@ This document is the **mandatory, zero-exception engineering rulebook** for ever
 **Manux** is a modern, enterprise-grade community and forum platform engineered with:
 - **Runtime & Storage**: PHP 8.3+ (`declare(strict_types=1);` mandatory in every file), MariaDB 11.4+ (Production/Dev) & SQLite (Test/In-Memory), Redis (Cache, Queue, Redlock), Meilisearch (Full-Text & Semantic Search), Mercure (Real-Time SSE), S3-Compatible Object Storage.
 - **Architectural Paradigms**: Hexagonal Architecture (Ports & Adapters), Modular Domain-Driven Design (**9 Bounded Context Modules**), CQRS (`CommandBus` & `QueryBus`), Transactional Outbox Pattern, Zero-Dependency Micro-Kernel (`Framework\*`), Manifest V4 Extension & Theme Engine (`BootCoordinator`), Multi-Tenancy (`TenantContext`), and Full i18n (`en`, `tr`, `de`).
-- **Frontend & Template Stack**: Twig 3.14+ (`ThemeV5` contract, zero PHP templates, `.twig` only), Vite 8, HTMX 2.0 + Idiomorph (SPA transitions), TipTap 3.31 (Rich Editor), SweetAlert2 (`data-swal-*` / `data-confirm` dataset contract).
-- **Quality Baseline**: **3,300+ automated tests** (including **68 Architecture Boundary Tests** in `tests/Architecture/`), **PHPStan Level 8** with zero errors, **zero comments** across all first-party code/templates, **zero hardcoded user-visible text**, **zero raw SQL**, and **100% `BackedEnum` state/permission typing**.
+- **Frontend & Template Stack**: Twig 3.14+ (`ThemeV5` contract, zero PHP templates, `.twig` only), Vite 8, HTMX 4.0.0 (View Transitions, native morphing, preload, hx-head), TipTap 3.31 (Rich Editor), SweetAlert2 (`data-swal-*` / `data-confirm` dataset contract).
+- **Quality Baseline**: **3,300+ automated tests** (including **72 Architecture Boundary Tests** in `tests/Architecture/`), **PHPStan Level 8** with zero errors, **zero comments** across all first-party code/templates, **zero hardcoded user-visible text**, **zero raw SQL**, and **100% `BackedEnum` state/permission typing**.
 
 ---
 

@@ -1,116 +1,129 @@
 (function () {
     'use strict';
 
-    function refreshCsrfToken(callback) {
-        var xhr = new XMLHttpRequest();
-        xhr.open('GET', '/api/v1/csrf-token', true);
-        xhr.setRequestHeader('Accept', 'application/json');
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4) {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    try {
-                        var res = JSON.parse(xhr.responseText);
-                        var token = res.token || (res.data && res.data.token);
-                        if (token) {
-                            var meta = document.querySelector('meta[name="csrf-token"]');
-                            if (!meta) {
-                                meta = document.createElement('meta');
-                                meta.name = 'csrf-token';
-                                document.head.appendChild(meta);
-                            }
-                            meta.content = token;
-                            var inputs = document.querySelectorAll('input[name="_token"], input[name="csrf_token"]');
-                            for (var i = 0; i < inputs.length; i++) {
-                                inputs[i].value = token;
-                            }
-                            if (typeof callback === 'function') {
-                                callback(token);
-                            }
-                            return;
-                        }
-                    } catch (e) {
-                    }
-                }
-                if (typeof callback === 'function') {
-                    callback(null);
-                }
-            }
-        };
-        xhr.send();
+    if (window.__htmxExtensionsBound) {
+        return;
+    }
+    window.__htmxExtensionsBound = true;
+
+    var CSRF_HEADER = 'X-CSRF-Token';
+    var CSRF_RETRY_HEADER = 'X-CSRF-Retry';
+    var CSRF_STATUS = 419;
+    var CSRF_ENDPOINT = '/api/v1/csrf-token';
+    var TOKEN_INPUT_SELECTOR = 'input[name="_token"], input[name="csrf_token"]';
+
+    function csrfMeta() {
+        return document.querySelector('meta[name="csrf-token"]');
     }
 
-    document.addEventListener('htmx:configRequest', function (event) {
-        var token = document.querySelector('meta[name="csrf-token"]');
-        if (token && event.detail && event.detail.headers) {
-            event.detail.headers['X-CSRF-Token'] = token.content;
-        }
-    });
+    function navigationConfig() {
+        return document.querySelector('meta[name="navigation-config"]') || document.querySelector('[data-live-config]');
+    }
 
-    document.addEventListener('htmx:beforeSwap', function (event) {
-        var status = event.detail && event.detail.xhr ? event.detail.xhr.status : 0;
-        var isBoosted = Boolean(event.detail && (event.detail.boosted || (event.detail.requestConfig && event.detail.requestConfig.boosted)));
-        var target = event.detail ? event.detail.target : null;
-        var isMainTarget = target === document.body || (target && target.id === 'main-content');
+    function csrfEndpoint() {
+        var config = navigationConfig();
+        return (config && config.dataset && config.dataset.csrfUrl) || CSRF_ENDPOINT;
+    }
 
-        if (status === 419) {
-            event.detail.shouldSwap = false;
-            event.detail.isError = false;
-            var requestConfig = event.detail.requestConfig;
-            if (requestConfig && !requestConfig._csrfRetried && window.htmx) {
-                requestConfig._csrfRetried = true;
-                refreshCsrfToken(function (newToken) {
-                    if (newToken) {
-                        if (requestConfig.headers) {
-                            requestConfig.headers['X-CSRF-Token'] = newToken;
-                        }
-                        var verb = requestConfig.verb || 'GET';
-                        var path = requestConfig.path;
-                        if (path && window.htmx.ajax) {
-                            window.htmx.ajax(verb, path, {
-                                target: event.detail.target,
-                                swap: event.detail.swapConfig ? event.detail.swapConfig.swapStyle : 'innerHTML',
-                                headers: requestConfig.headers,
-                                values: requestConfig.parameters,
-                                source: event.detail.elt
-                            });
-                        }
-                    } else {
-                        var liveConfig = document.querySelector('[data-live-config]');
-                        if (window.AppNotify && liveConfig && liveConfig.dataset.csrfFailed) {
-                            window.AppNotify.warning(liveConfig.dataset.csrfFailed, liveConfig.dataset.errorTitle);
-                        }
-                    }
-                });
-            }
+    function notify(level, messageKey) {
+        var config = navigationConfig();
+        if (!window.AppNotify || !config || !config.dataset || !config.dataset[messageKey]) {
             return;
         }
+        window.AppNotify[level](config.dataset[messageKey], config.dataset.errorTitle);
+    }
 
-        if (status === 403 || status === 404) {
-            if (isBoosted || isMainTarget) {
-                var responseText = event.detail.xhr ? (event.detail.xhr.responseText || '') : '';
-                var requestPath = (event.detail.pathInfo && event.detail.pathInfo.requestPath) || (event.detail.requestConfig && event.detail.requestConfig.path);
-                if (responseText.indexOf('maintenance-body') !== -1 && typeof document !== 'undefined' && document.body && document.body.classList.contains('site-shell')) {
-                    event.detail.shouldSwap = false;
-                    event.detail.isError = false;
-                    if (requestPath && typeof window !== 'undefined' && window.location) {
-                        window.location.href = requestPath;
-                    }
-                    return;
+    function applyToken(token) {
+        var meta = csrfMeta();
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'csrf-token';
+            document.head.appendChild(meta);
+        }
+        meta.content = token;
+        document.querySelectorAll(TOKEN_INPUT_SELECTOR).forEach(function (input) {
+            input.value = token;
+        });
+    }
+
+    function refreshCsrfToken() {
+        var endpoint = csrfEndpoint();
+        var signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(5000) : undefined;
+        return fetch(endpoint, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+            signal: signal
+        })
+            .then(function (response) {
+                return response.ok ? response.json() : null;
+            })
+            .then(function (body) {
+                var token = body && (body.token || (body.data && body.data.token));
+                if (token) {
+                    applyToken(token);
                 }
-                event.detail.shouldSwap = true;
-                event.detail.isError = false;
-            }
+                return token || null;
+            })
+            .catch(function () {
+                notify('warning', 'csrfFailed');
+                return null;
+            });
+    }
+
+    function requestValues(ctx) {
+        var body = ctx.request.body;
+        if (body instanceof FormData || body instanceof URLSearchParams) {
+            return Object.fromEntries(body.entries());
+        }
+        return {};
+    }
+
+    function retryRequest(ctx, token) {
+        var headers = {};
+        headers[CSRF_HEADER] = token;
+        headers[CSRF_RETRY_HEADER] = '1';
+        return window.htmx.ajax(ctx.request.method, ctx.request.action, {
+            source: ctx.sourceElement,
+            target: ctx.target,
+            swap: ctx.swap,
+            select: ctx.select,
+            headers: headers,
+            values: requestValues(ctx)
+        });
+    }
+
+    document.addEventListener('htmx:config:request', function (event) {
+        var ctx = event.detail && event.detail.ctx;
+        var meta = csrfMeta();
+        if (ctx && ctx.request && meta) {
+            ctx.request.headers[CSRF_HEADER] = meta.content;
         }
     });
 
-    document.addEventListener('htmx:responseError', function (event) {
-        var status = event.detail && event.detail.xhr ? event.detail.xhr.status : 0;
-        if (status === 419) {
+    document.addEventListener('htmx:after:request', function (event) {
+        var ctx = event.detail && event.detail.ctx;
+        if (!ctx || !ctx.response || ctx.response.status !== CSRF_STATUS) {
             return;
         }
-        var config = document.querySelector('[data-live-config]');
-        if (window.AppNotify && config) {
-            window.AppNotify.error(config.dataset.requestFailed, config.dataset.errorTitle);
+        event.preventDefault();
+        if (ctx.request.headers[CSRF_RETRY_HEADER] || !window.htmx) {
+            notify('warning', 'csrfFailed');
+            return;
         }
+        refreshCsrfToken().then(function (token) {
+            if (!token) {
+                notify('warning', 'csrfFailed');
+                return;
+            }
+            retryRequest(ctx, token);
+        });
+    });
+
+    document.addEventListener('htmx:response:error', function (event) {
+        var ctx = event.detail && event.detail.ctx;
+        if (!ctx || !ctx.response || ctx.response.status === CSRF_STATUS) {
+            return;
+        }
+        notify('error', 'requestFailed');
     });
 }());

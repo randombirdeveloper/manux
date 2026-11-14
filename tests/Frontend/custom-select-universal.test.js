@@ -129,7 +129,7 @@ describe('universal custom select conversion and behavior', () => {
         `;
         document.getElementById('test-form').appendChild(dynamicDiv);
 
-        document.dispatchEvent(new Event('htmx:afterSwap'));
+        document.dispatchEvent(new Event('htmx:after:swap'));
 
         const dynamicSelect = document.getElementById('dynamic-select');
         expect(dynamicSelect.classList.contains('custom-select-native-hidden')).toBe(true);

@@ -161,6 +161,25 @@ class DiscoveryFeedQueryService
         $this->hydrator->setForcedBlogActive($active);
     }
 
+    public function getPopularFeed(?int $userId = null, int $page = 1, int $limit = 5): array
+    {
+        $tenantId = (string)($_SESSION['tenant_id'] ?? 'default');
+        $resolvedUserId = $userId ?? (int)($_SESSION['user_id'] ?? (function_exists('current_user_id') ? (current_user_id() ?? 0) : 0));
+        $userRoleId = $resolvedUserId > 0 ? (int)($_SESSION['role_id'] ?? 4) : 5;
+
+        return $this->getFeed(
+            $tenantId,
+            $resolvedUserId,
+            $userRoleId,
+            null,
+            $limit,
+            null,
+            null,
+            FeedSourceType::ALL->value,
+            FeedSortMode::POPULAR->value
+        );
+    }
+
     private function fetchHydratedCards(
         array $session,
         string $tenantId,

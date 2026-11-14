@@ -9,6 +9,7 @@ use App\Auth\RbacEngine;
 use App\Core\Container;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 use Psr\Http\Message\ResponseInterface;
@@ -122,8 +123,7 @@ final class WebPermissionEnforcerMiddleware implements MiddlewareInterface
             return $exceptionHandler->handle($exception, $request);
         }
 
-        $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-        if ($isHtmx) {
+        if (HtmxRequestContext::fromRequest($request)->isHtmx) {
             return new Psr7Response(403, [
                 'Content-Type' => 'text/html; charset=UTF-8',
             ], '<div class="alert alert-danger">' . sanitize($this->translator->trans($messageKey)) . '</div>');

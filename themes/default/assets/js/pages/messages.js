@@ -451,20 +451,20 @@ if (typeof document !== 'undefined') {
     initMessagesPage();
   }
 
-  document.addEventListener('htmx:beforeCleanupElement', (e) => {
+  document.addEventListener('htmx:before:cleanup', (e) => {
     const appEl = document.getElementById('dm-messenger-app');
-    if (appEl && (e.detail?.target?.contains(appEl) || e.detail?.target === appEl)) {
+    if (appEl && (e.target?.contains(appEl) || e.target === appEl)) {
       destroyMessagesPage();
     }
   });
 
-  document.addEventListener('htmx:afterSwap', () => {
+  document.addEventListener('htmx:after:swap', () => {
     if (document.getElementById('dm-messenger-app')) {
       initMessagesPage();
     }
   });
 
-  document.addEventListener('htmx:historyRestore', () => {
+  document.addEventListener('app:historyRestored', () => {
     if (document.getElementById('dm-messenger-app')) {
       initMessagesPage();
     }

@@ -207,6 +207,6 @@ if (document.readyState === 'loading') {
     initAdminThemeEdit();
 }
 
-document.addEventListener('htmx:afterSwap', function(e) {
+document.addEventListener('htmx:after:swap', function(e) {
     initAdminThemeEdit(e.target instanceof Element ? e.target : document);
 });

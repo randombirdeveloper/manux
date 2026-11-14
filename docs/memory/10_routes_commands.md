@@ -108,7 +108,7 @@
 - **`POST /admin/localization/restore`** (Rota Adı: `admin.localization.restore`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
 - **`GET /admin/login`** (Rota Adı: `admin.login`, Kapsam: `web`) -> Hedef: `Closure`
 - **`POST /admin/login`** (Rota Adı: `admin.login.post`, Kapsam: `web`) -> Hedef: `Closure`
-- **`GET|POST /admin/logout`** (Rota Adı: `admin.logout`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /admin/logout`** (Rota Adı: `admin.logout`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /admin/logs`** (Rota Adı: `admin.logs`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
 - **`GET /admin/logs/download`** (Rota Adı: `admin.logs.download`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
 - **`GET /admin/mail-templates`** (Rota Adı: `admin.mail_templates`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
@@ -644,7 +644,7 @@
 - **`GET /lists/mine`** (Rota Adı: `media.lists.mine`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /login`** (Rota Adı: `login`, Kapsam: `web`) -> Hedef: `Closure`
 - **`POST /login`** (Rota Adı: `login.post`, Kapsam: `web`) -> Hedef: `Closure`
-- **`GET|POST /logout`** (Rota Adı: `logout`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /logout`** (Rota Adı: `logout`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /media/catalog`** (Rota Adı: `media.catalog`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /messages`** (Rota Adı: `messages.index`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /metrics`** (Rota Adı: `metrics`, Kapsam: `web`) -> Hedef: `Closure`
@@ -672,6 +672,7 @@
 - **`GET /moderation/warnings`** (Rota Adı: `moderation.warnings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
 - **`POST /moderation/warnings`** (Rota Adı: `moderation.warnings.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
 - **`POST /moderation/warnings/{id}/revoke`** (Rota Adı: `moderation.warnings.revoke`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
+- **`GET /navigation/speculation-rules.json`** (Rota Adı: `navigation.speculation_rules`, Kapsam: `web`) -> Hedef: `Closure`
 - **`GET /notifications`** (Rota Adı: `notifications.index`, Kapsam: `web`) -> Hedef: `Closure`
 - **`POST /notifications/mark-all-read`** (Rota Adı: `notifications.mark_all_read`, Kapsam: `web`) -> Hedef: `Closure`
 - **`POST /notifications/mark-read/{id}`** (Rota Adı: `notifications.mark_read`, Kapsam: `web`) -> Hedef: `Closure`

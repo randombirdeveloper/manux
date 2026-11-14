@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Responders;
 
+use App\Domain\Enums\HttpHeader;
+use App\Domain\Enums\ViewKind;
 use App\Http\Psr7Response;
 use App\Http\View\FlashMessageBag;
 use App\I18n\Translator;
@@ -45,14 +47,14 @@ final class WebResponder
         ], $data);
 
         $content = $renderer->render($template, $viewData, $layout);
-        return new Psr7Response($status, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'page'], $content);
+        return new Psr7Response($status, [HttpHeader::ContentType->value => 'text/html; charset=UTF-8', HttpHeader::ViewKind->value => ViewKind::Page->value], $content);
     }
 
     public function fragment(string $template, array $data = [], int $status = 200): Psr7Response
     {
         $renderer = $this->renderer ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
         $content = $renderer->render($template, $data, null);
-        return new Psr7Response($status, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'fragment'], $content);
+        return new Psr7Response($status, [HttpHeader::ContentType->value => 'text/html; charset=UTF-8', HttpHeader::ViewKind->value => ViewKind::Fragment->value], $content);
     }
 
     public function json(mixed $data, int $status = 200): Psr7Response

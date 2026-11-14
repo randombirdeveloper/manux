@@ -40,15 +40,15 @@ if (typeof document !== 'undefined') {
     initHeader();
   }
 
-  document.addEventListener('htmx:load', (e) => {
+  document.addEventListener('htmx:after:init', (e) => {
     initHeader(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:afterSettle', (e) => {
+  document.addEventListener('htmx:after:settle', (e) => {
     initHeader(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:historyRestore', () => {
+  document.addEventListener('app:historyRestored', () => {
     initHeader();
   });
 

@@ -1165,7 +1165,6 @@
             "name": "admin.logout",
             "scope": "web",
             "methods": [
-                "GET",
                 "POST"
             ]
         },
@@ -1222,7 +1221,6 @@
             "name": "logout",
             "scope": "web",
             "methods": [
-                "GET",
                 "POST"
             ]
         },

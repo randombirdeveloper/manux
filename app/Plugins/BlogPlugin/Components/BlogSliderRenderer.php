@@ -72,7 +72,7 @@ final class BlogSliderRenderer
         if (!empty($categories)) {
             foreach (array_slice($categories, 0, 2) as $cat) {
                 $catUrl = function_exists('route') ? route('blog.category', ['slug' => $cat->getSlug()]) : '/blog/kategori/' . $cat->getSlug();
-                $html .= '<a href="' . htmlspecialchars($catUrl) . '" class="blog-badge" style="background-color: ' . htmlspecialchars($cat->getColor()) . '20; color: ' . htmlspecialchars($cat->getColor()) . ';">' . htmlspecialchars($cat->getName()) . '</a>';
+                $html .= '<a href="' . htmlspecialchars($catUrl) . '" class="blog-badge" data-cat-color="' . htmlspecialchars($cat->getColor()) . '">' . htmlspecialchars($cat->getName()) . '</a>';
             }
         }
 
@@ -100,7 +100,7 @@ final class BlogSliderRenderer
     {
         if ($coverType === 'poster') {
             $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster"><div class="blog-hero-slide__cover-backdrop" style="background-image: url(\'' . $cover . '\');" aria-hidden="true"></div><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" ' . $loadingAttr . ' data-cover-img="true" /></div>';
+            return '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster"><img src="' . $cover . '" alt="" class="blog-hero-slide__cover-backdrop" aria-hidden="true" /><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" ' . $loadingAttr . ' data-cover-img="true" /></div>';
         }
         if ($coverType === 'landscape') {
             $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';

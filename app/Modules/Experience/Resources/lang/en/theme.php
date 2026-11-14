@@ -277,6 +277,7 @@ return [
         'popular' => 'Popular',
         'community' => 'Community',
         'loading_page' => 'Loading page…',
+        'page_changed' => 'Page changed',
     ],
     'orientation_horizontal' => 'Compact',
     'orientation_vertical' => 'Author column',

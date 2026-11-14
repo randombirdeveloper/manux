@@ -1087,7 +1087,8 @@
   - **Ne İşe Yarar**: **mobile bottom bar (`mobile-bottom-bar.js`) Frontend JavaScript Modülü** (207 satır); istemci tarafında mobile bottom bar etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `getNavigationData`, `updateActiveNavigationItem`, `setupScrollToReply`, `setupVirtualKeyboardListener`, `initMobileBottomBar`, `updateBarVisibility`.
 - **`themes/default/assets/js/navigation/active-link-resolver.js`**
   - **Ne İşe Yarar**: **active link resolver (`active-link-resolver.js`) Frontend JavaScript Modülü** (89 satır); istemci tarafında active link resolver etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `normalizePath`, `isRouteOrPathMatch`, `resolveActiveLink`.
-- **`themes/default/assets/js/navigation/instant-preload.js`**
+- **`themes/default/assets/js/navigation/navigation-error-policy.js`**
+  - **Ne İşe Yarar**: **Navigasyon Hata ve Oturum Politikası (`navigation-error-policy.js`) Frontend JavaScript Modülü** (131 satır); HTMX 4 sayfa navigasyonu ve fragment isteklerindeki hata durumlarını (2xx swap, 401 login yönlendirme, 403/404, 419 CSRF yenileme ve otomatik tekrar, 429 rate limit bildirimi, 5xx tek seferlik fallback ve SweetAlert2 bildirimleri) yönetir. Tanımlı fonksiyonlar: `handleNavigationError`, `isPageNavigation`, `navigationConfig`.
   - **Ne İşe Yarar**: **instant preload (`instant-preload.js`) Frontend JavaScript Modülü**; link üzerinde 120 ms bekledikten sonra HTMX başlıklarıyla (`HX-Request`, `HX-Boosted`) düşük öncelikli tek bir `fetch` ile sayfayı ön yükler (tarayıcı HTTP önbelleğini ısıtır). Gerçek bir `htmx:beforeRequest` başladığında uçuştaki ön yükleme iptal edilir; yanıt `no-store`/`no-cache`/`private` ise ön yükleme oturum boyunca kapatılır. Eski `<link rel="prefetch">` yaklaşımı kaldırılmıştır. Tanımlı sınıf/fonksiyonlar: `initInstantPreload`.
 - **`themes/default/assets/js/notification-badge-poller.js`**
   - **Ne İşe Yarar**: **notification badge poller (`notification-badge-poller.js`) Frontend JavaScript Modülü** (100 satır); istemci tarafında notification badge poller etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `initNotificationBadgePoller`.
@@ -1456,6 +1457,8 @@
   - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — partials mobile bottom bar Şablonu** (105 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`themes/default/partials/navigation-sidebar.twig`**
   - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — partials navigation sidebar Şablonu** (141 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
+- **`themes/default/partials/navigation_config.twig`**
+  - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — Navigasyon Konfigürasyon Meta Şablonu** (14 satır); HTMX 4 sayfa geçiş hataları, çevrimdışı bildirimler, CSRF token yenileme uç noktası ve SweetAlert2 mesajlarının dataset özniteliklerini (`meta[name="navigation-config"]`) i18n çevirileriyle HTML head'e enjekte eder.
 - **`themes/default/partials/notification-drawer.twig`**
   - **Ne İşe Yarar**: **Kısmi Görünüm (Partial) — partials notification drawer Şablonu** (55 satır); sayfalara dahil edilen ortak arayüz parçasını (header, footer, postbit, sidebar, bildirim çekmecesi, tema özelleştirici, widget vb.) render eder.
 - **`themes/default/partials/pagination.twig`**
@@ -1684,6 +1687,14 @@
   - **Ne İşe Yarar**: **admin sidebar (`admin-sidebar.js`) Frontend JavaScript Modülü** (172 satır); istemci tarafında admin sidebar etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir.
 - **`resources/assets/js/admin-spa-navigation.js`**
   - **Ne İşe Yarar**: **admin spa navigation (`admin-spa-navigation.js`) Frontend JavaScript Modülü** (418 satır); istemci tarafında admin spa navigation etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `getMetaConfig`, `getAdminBasePath`, `isQualifyingUrl`, `isQualifyingLink`, `enhanceLink`, `enhanceContainer`.
+- **`resources/assets/js/admin-nav/active-menu.js`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Aktif Menü Senkronizasyonu (`active-menu.js`)** (80 satır); HTMX 4 navigasyonu sonrası geçerli URL ile sol menü ve sekme bağlantılarını senkronize eder.
+- **`resources/assets/js/admin-nav/dirty-forms.js`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Değiştirilmiş Form Koruması (`dirty-forms.js`)** (116 satır); kaydedilmemiş değişiklik olan admin formlarında sayfa terk edilirken SweetAlert2 onay kutusunu tetikler.
+- **`resources/assets/js/admin-nav/guards.js`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Navigasyon Filtreleri ve Güvenlik Korumaları (`guards.js`)** (99 satır); URL, dosya indirme, dış bağlantılar ve admin kapsam sınır kontrollerini gerçekleştirir.
+- **`resources/assets/js/admin-spa-navigation.js`**
+  - **Ne İşe Yarar**: **admin spa navigation (`admin-spa-navigation.js`) Frontend JavaScript Modülü** (226 satır); yönetim paneli HTMX 4 tek sayfa navigasyonu, CSRF başlığı, ilerleme çubuğu ve koruma modüllerini entegre eder. Tanımlı sınıf/fonksiyonlar: `getMetaConfig`, `getAdminBasePath`, `isQualifyingUrl`, `isQualifyingLink`, `enhanceLink`, `enhanceContainer`.
 - **`resources/assets/js/admin-table-export.js`**
   - **Ne İşe Yarar**: **admin table export (`admin-table-export.js`) Frontend JavaScript Modülü** (182 satır); istemci tarafında admin table export etkileşimlerini, DOM olaylarını ve dinamik arayüz güncellemelerini yönetir. Tanımlı sınıf/fonksiyonlar: `downloadBlob`, `exportTableData`.
 - **`resources/assets/js/admin-tables-sortable.js`**

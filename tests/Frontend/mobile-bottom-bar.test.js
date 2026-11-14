@@ -93,7 +93,7 @@ describe('mobile-bottom-bar', () => {
 
         setMainContentNavigation({ search: true });
         const main = document.getElementById('main-content');
-        document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: main } }));
+        document.dispatchEvent(new CustomEvent('htmx:after:swap', { detail: { target: main } }));
 
         const homeItem = document.querySelector('[data-nav-target="home"]');
         const searchItem = document.querySelector('[data-nav-target="search"]');
@@ -108,12 +108,12 @@ describe('mobile-bottom-bar', () => {
 
         setMainContentNavigation({ search: true });
         const main = document.getElementById('main-content');
-        document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: main } }));
+        document.dispatchEvent(new CustomEvent('htmx:after:swap', { detail: { target: main } }));
 
         const subComponent = document.createElement('div');
         main.appendChild(subComponent);
 
-        document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: subComponent } }));
+        document.dispatchEvent(new CustomEvent('htmx:after:swap', { detail: { target: subComponent } }));
 
         const searchItem = document.querySelector('[data-nav-target="search"]');
         expect(searchItem?.classList.contains('active')).toBe(true);

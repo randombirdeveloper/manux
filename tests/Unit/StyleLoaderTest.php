@@ -29,7 +29,7 @@ final class StyleLoaderTest extends TestCase
         $headScripts = $this->loader->renderScripts(false);
         $this->assertStringContainsString('id="script-sweetalert2_js"', $headScripts);
         $this->assertStringContainsString('id="script-htmx"', $headScripts);
-        $this->assertStringContainsString('id="script-htmx_ext_head_support"', $headScripts);
+        $this->assertStringContainsString('id="script-htmx_ext_head"', $headScripts);
         $this->assertStringContainsString('hx-preserve="true"', $headScripts);
 
         $footerScripts = $this->loader->renderScripts(true);
@@ -194,7 +194,7 @@ final class StyleLoaderTest extends TestCase
         $this->assertTrue($this->loader->hasScript('theme_auth_js'));
 
         $this->assertFalse($this->loader->hasScript('htmx'));
-        $this->assertFalse($this->loader->hasScript('htmx_ext_head_support'));
+        $this->assertFalse($this->loader->hasScript('htmx_ext_head'));
         $this->assertFalse($this->loader->hasScript('theme_app_js'));
         $this->assertFalse($this->loader->hasScript('theme_header_js'));
         $this->assertFalse($this->loader->hasScript('theme_mobile_bar_js'));
@@ -366,9 +366,9 @@ final class StyleLoaderTest extends TestCase
         $this->assertSame('module', $scriptMap['asset_manager_js']['type']);
         $this->assertSame('true', $scriptMap['asset_manager_js']['attributes']['hx-preserve'] ?? null);
 
-        $this->assertArrayHasKey('htmx_ext_head_support', $scriptMap);
-        $headSupport = $scriptMap['htmx_ext_head_support'];
-        $this->assertSame('sha384-' . base64_encode(hash_file('sha384', dirname(__DIR__, 2) . '/public/assets/vendor/htmx/head-support.js', true)), $headSupport['integrity']);
+        $this->assertArrayHasKey('htmx_ext_head', $scriptMap);
+        $headSupport = $scriptMap['htmx_ext_head'];
+        $this->assertSame('sha384-' . base64_encode(hash_file('sha384', dirname(__DIR__, 2) . '/public/assets/vendor/htmx/hx-head.min.js', true)), $headSupport['integrity']);
         $this->assertSame('anonymous', $headSupport['crossorigin']);
         $this->assertFalse($headSupport['in_footer']);
 

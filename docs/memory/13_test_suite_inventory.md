@@ -59,6 +59,10 @@
   - **Ne İşe Yarar**: **Frontend Behavior Policy Mimari Kural Testi** (170 satır, 10 test); kod tabanında Frontend Behavior Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTemplatesAndAdminRenderersContainNoInlineStylesOrEventHandlers`, `testJavaScriptContainsNoNativeDialogs`, `testAdminTemplatesContainNoHtmlComments`, `testAdminMutationFormsContainCsrfFields`, `testCategoryPreviewDoesNotBuildMarkupWithInnerHtml`, ....
 - **`tests/Architecture/FrontendBundleSizeContractTest.php`**
   - **Ne İşe Yarar**: **Frontend Bundle Size Contract Mimari Kural Testi** (82 satır, 3 test); kod tabanında Frontend Bundle Size Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testViteConfigurationEnforcesVendorChunkSplitting`, `testCoreJavaScriptSourceFilesStayWithinModularityBudgets`, `testCompiledManifestIntegrityIfPresent`.
+- **`tests/Architecture/HtmxHeaderAccessBoundaryTest.php`**
+  - **Ne İşe Yarar**: **HTMX Başlık Erişim Sınırı Mimari Kural Testi** (54 satır, 2 test); Controller ve Plugin sınıflarının ham `HX-*` başlık dizgilerini doğrudan okumasını engelleyerek `HtmxRequestContext` ve `HtmxHeader` enum kullanımını zorunlu kılar. Test senaryoları: `testControllersDoNotReadRawHtmxHeaderStringsDirectly`, `testPluginsDoNotReadRawHtmxHeaderStringsDirectly`.
+- **`tests/Architecture/HtmxNoEvalSurfaceTest.php`**
+  - **Ne İşe Yarar**: **HTMX CSP Eval Yüzeyi Kural Testi** (61 satır, 2 test); Twig şablonları ve dinamik render çıktılarında `hx-on`, `hx-confirm`, `js:` ve satır içi eval ifadelerini engelleyerek strict CSP uyumluluğunu garanti eder. Test senaryoları: `testTemplatesDoNotUseEvalSurfaceAttributes`, `testPluginTemplatesDoNotUseEvalSurfaceAttributes`.
 - **`tests/Architecture/ImageDimensionContractTest.php`**
   - **Ne İşe Yarar**: **Görsel Dimension Contract Mimari Kural Testi** (53 satır, 1 test); kod tabanında Görsel Dimension Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testThemeImgTagsHaveAltAttributes`.
 - **`tests/Architecture/LayerDependencyAndExceptionPolicyTest.php`**
@@ -85,6 +89,10 @@
   - **Ne İşe Yarar**: **No Hardcoded Paths Mimari Kural Testi** (75 satır, 2 test); kod tabanında No Hardcoded Paths mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoDirnameTraversalInAppDirectory`, `testNoDirnameTraversalInConfigDirectory`.
 - **`tests/Architecture/NoHardcodedPluginConditionTest.php`**
   - **Ne İşe Yarar**: **No Hardcoded Eklenti Condition Mimari Kural Testi** (94 satır, 4 test); kod tabanında No Hardcoded Eklenti Condition mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testThemesContainNoPluginConditionalChecks`, `testApplicationServicesContainNoPluginConditionalChecks`, `testInfrastructureServicesContainNoPluginConditionalChecks`, `testControllersContainNoPluginConditionalChecks`.
+- **`tests/Architecture/NoHtmxCompatShimTest.php`**
+  - **Ne İşe Yarar**: **HTMX Uyumluluk Köprüsü Yasağı Kural Testi** (58 satır, 2 test); kod tabanında `htmx-2-compat`, `implicitInheritance`, `idiomorph` ve eski htmx 2 uzantı/olaylarının kullanılmasını engeller. Test senaryoları: `testNoHtmxCompatShimsInCodebase`, `testNoLegacyHtmxExtensions`.
+- **`tests/Architecture/NoLegacySpaEngineTest.php`**
+  - **Ne İşe Yarar**: **Eski SPA Motoru İzolasyon Testi** (49 satır, 2 test); eski `spa-navigation.js`, `spa_scripts` hook'u veya kaldırılan `spa_navigation_engine` ayarlarının okunmamasını doğrular. Test senaryoları: `testNoLegacySpaScriptsInTemplates`, `testSettingsSchemaDoesNotContainLegacySpaEngine`.
 - **`tests/Architecture/NoOffsetPaginationTest.php`**
   - **Ne İşe Yarar**: **No Offset Sayfalama Mimari Kural Testi** (76 satır, 1 test); kod tabanında No Offset Sayfalama mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCriticalTablesDoNotUseOffsetPaginationInQueries`.
 - **`tests/Architecture/NoRequireStatementTest.php`**
@@ -621,6 +629,8 @@
   - **Ne İşe Yarar**: **Scheduled Task Registry Birim (Unit) Testi** (64 satır, 2 test); Scheduled Task Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterAndRunActiveTasks`, `testCollectFromPlugins`.
 - **`tests/Unit/Plugins/SocialSharePluginTest.php`**
   - **Ne İşe Yarar**: **Social Share Eklenti Birim (Unit) Testi** (174 satır, 7 test); Social Share Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPluginMetadata`, `testAttachAndDetachLifecycle`, `testContainerRegistrationAndBoot`, `testPlatformUrlGeneration`, `testConfigurablePlatformsFilter`, ....
+- **`tests/Unit/Plugins/SpaNavigation/SpeculationRulesTest.php`**
+  - **Ne İşe Yarar**: **Speculation Rules Birim (Unit) Testi** (65 satır, 4 test); W3C Speculation Rules JSON kurallarının (`prefetch`/`prerender`), admin ve API yollarının hariç tutulmasını, HTTP yanıt başlıklarının doğru üretilmesini doğrular. Test senaryoları: `testSpeculationRulesBuilderStructure`, `testSpeculationRulesControllerReturnsValidSpeculationJson`, `testSpeculationRulesHeaderMiddlewareAppendsHeader`, `testSpeculationRulesHeaderMiddlewareSkipsNonHtmlResponse`.
 - **`tests/Unit/Plugins/SpoilerPluginTest.php`**
   - **Ne İşe Yarar**: **Spoiler Gizleyici Eklenti Birim (Unit) Testi** (169 satır, 10 test); Spoiler Gizleyici Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testParseCollapseSpoilerWithoutTitle`, `testParseCollapseSpoilerWithCustomTitle`, `testParseBlurSpoiler`, `testParseBlurSpoilerWithCustomTitle`, `testXssSanitizationInTitle`, ....
 - **`tests/Unit/Plugins/VersusTierListMiniReviewTest.php`**
@@ -1263,6 +1273,8 @@
   - **Ne İşe Yarar**: **Instant Arama Engine Entegrasyon Testi** (52 satır, 2 test); Instant Arama Engine bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchNormalizerTurkishCharacters`, `testInstantSearchApiControllerMeilisearchPath`.
 - **`tests/Integration/JsonLoggingTest.php`**
   - **Ne İşe Yarar**: **Json Logging Entegrasyon Testi** (83 satır, 3 test); Json Logging bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testJsonStreamHandlerFiltersByMinLevel`, `testJsonStreamHandlerRotatingDaily`, `testLoggerCreateJsonFactory`.
+- **`tests/Integration/KeysetNavigationTest.php`**
+  - **Ne İşe Yarar**: **Keyset Navigasyon Entegrasyon Testi** (85 satır, 4 test); forum konu içi Keyset navigasyonu (`around`, `before`, `after`) ve Keyset imleçlerinin URL/Presenter entegrasyonunu doğrular. Test senaryoları: `testAroundParameterResolvesTargetPostPage`, `testAroundParameterOnFirstPage`, `testAroundParameterWithUnknownPostFallsBackToFirstPage`, `testKeysetPaginationMetadataExposedInPresenter`.
 - **`tests/Integration/KeysetPaginationIntegrationTest.php`**
   - **Ne İşe Yarar**: **Keyset Sayfalama Integration Entegrasyon Testi** (62 satır, 1 test); Keyset Sayfalama Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFirstPageAndSubsequentPageWithKeysetCursor`.
 - **`tests/Integration/LayoutContextIntegrationTest.php`**

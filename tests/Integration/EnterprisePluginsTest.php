@@ -208,20 +208,16 @@ final class EnterprisePluginsTest extends TestCase
         $this->pluginService->enablePlugin('bot_notifier');
     }
 
-    public function testSpaNavigationPluginLifecycleAndHooks(): void
+    public function testSpaNavigationPluginLifecycleRegistersNoLegacyEngineHook(): void
     {
         $this->pluginService->enablePlugin('spa_navigation');
         (new \App\Plugins\SpaNavigationPlugin\SpaNavigationPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext($this->container, 'spa_navigation', ''));
         $this->assertTrue(extension_active('spa_navigation'));
 
-        $rendered = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('spa_scripts');
-        $this->assertStringContainsString('turbo-drive', $rendered);
+        $this->assertEmpty(\App\View\Theme\ThemeHookEngine::getInstance()->renderHook('spa_scripts'));
 
         $this->pluginService->disablePlugin('spa_navigation');
         $this->assertFalse(extension_active('spa_navigation'));
-
-        $detachedRendered = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('spa_scripts');
-        $this->assertEmpty($detachedRendered);
         $this->pluginService->enablePlugin('spa_navigation');
     }
 

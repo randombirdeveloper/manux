@@ -218,8 +218,8 @@
     initLazyTriggers();
   }
 
-  window.addEventListener('htmx:afterSwap', initLazyTriggers);
-  window.addEventListener('htmx:historyRestore', initLazyTriggers);
+  window.addEventListener('htmx:after:swap', initLazyTriggers);
+  window.addEventListener('app:historyRestored', initLazyTriggers);
   document.addEventListener('app:pageReady', initLazyTriggers);
   window.addEventListener('rich-editor:load', e => {
     const target = (e && e.detail && e.detail.target) || document.querySelector('[data-rich-editor-lazy="true"]');

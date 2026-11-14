@@ -8,7 +8,9 @@ use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Core\Container;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\UnauthorizedException;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Response;
+use App\Http\Responders\HtmxRedirectResponder;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -73,12 +75,8 @@ final class WebAuthMiddleware implements MiddlewareInterface
         $loginUrl = route('login');
         $redirectTarget = $loginUrl . '?return_to=' . urlencode($currentUrl);
 
-        $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-        if ($isHtmx) {
-            return new Psr7Response(200, [
-                'HX-Redirect' => $redirectTarget,
-                'Content-Type' => 'text/html; charset=UTF-8',
-            ], '');
+        if (HtmxRequestContext::fromRequest($request)->isHtmx) {
+            return HtmxRedirectResponder::toUrl($redirectTarget);
         }
 
         $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json')

@@ -9,6 +9,7 @@ use App\Domain\Entities\Category;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -109,12 +110,7 @@ class CategoryWebController
         $canonicalUrl = route_path('categories.show', ['slug' => $canonicalSlug, 'id' => (string)$category->id]);
         $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
 
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
-            || $isHistoryRestore;
-        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+        $isHtmxPartial = HtmxRequestContext::fromRequest($request)->isFragment();
 
         if (!$isHtmxPartial && rtrim($requestPath, '/') !== rtrim($canonicalPath, '/') && $rawTarget !== $canonicalSlug && $rawTarget !== (string)$category->id && !empty($category->slug)) {
             $targetUrl = $canonicalPath;
@@ -222,12 +218,7 @@ class CategoryWebController
             'pagination' => $queryResult->toPaginationArray(),
         ];
 
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
-            || $isHistoryRestore;
-        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+        $isHtmxPartial = HtmxRequestContext::fromRequest($request)->isFragment();
 
         if ($isHtmxPartial) {
             $threadListComp = new \App\View\Components\Forum\ThreadListComponent();

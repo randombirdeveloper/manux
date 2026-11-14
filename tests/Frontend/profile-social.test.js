@@ -284,9 +284,9 @@ describe('profile social interactions', () => {
     });
 
     it('remains idempotent and does not bind duplicate event listeners on HTMX lifecycle events', async () => {
-        document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: document.body } }));
-        document.dispatchEvent(new CustomEvent('htmx:afterSettle', { detail: { target: document.body } }));
-        document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
+        document.dispatchEvent(new CustomEvent('htmx:after:swap', { detail: { target: document.body } }));
+        document.dispatchEvent(new CustomEvent('htmx:after:settle', { detail: { target: document.body } }));
+        document.dispatchEvent(new CustomEvent('app:historyRestored'));
 
         const btn = document.querySelector('[data-action="follow-toggle"]');
         const countEl = document.querySelector('[data-follower-count]');

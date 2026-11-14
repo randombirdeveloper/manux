@@ -67,10 +67,16 @@ final class StyleRegistry
             'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true'],
             'in_footer' => false,
         ],
-        'htmx_ext_head_support' => [
+        'htmx_ext_head' => [
             'type' => 'js',
-            'src' => '/assets/vendor/htmx/head-support.js',
-            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true', 'integrity' => 'sha384-cvMqHzjCJsOHgGuyB3sWXaUSv/Krm0BdzjuI1rtkjCbL1l1oHJx+cHyVRJhyuEz0', 'crossorigin' => 'anonymous'],
+            'src' => '/assets/vendor/htmx/hx-head.min.js',
+            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true', 'integrity' => 'sha384-FjICjdWYOQck8ukLoMLf4S37gpdGoxSQMK4BLIvCIJGcbCzPp/S72I227yY8ve5m', 'crossorigin' => 'anonymous'],
+            'in_footer' => false,
+        ],
+        'htmx_ext_preload' => [
+            'type' => 'js',
+            'src' => '/assets/vendor/htmx/hx-preload.min.js',
+            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true', 'integrity' => 'sha384-LSxugL3er+b7Uzb5mUEXqf/04QBmk03jifaR6p8VcImZQw4rUNO+bNbMC5eYzK82', 'crossorigin' => 'anonymous'],
             'in_footer' => false,
         ],
         'asset_manager_js' => [

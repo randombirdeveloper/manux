@@ -528,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        ['htmx:afterSwap', 'htmx:load', 'turbo:load'].forEach(evtType => {
+        ['htmx:after:swap', 'htmx:after:init'].forEach(evtType => {
             document.addEventListener(evtType, () => {
                 convertNativeSelectsToCustomSelects();
                 document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);

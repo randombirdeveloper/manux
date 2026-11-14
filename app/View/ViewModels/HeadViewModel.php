@@ -71,8 +71,31 @@ final readonly class HeadViewModel
                 'register' => function_exists('route') ? (string)route('register') : '',
                 'home' => function_exists('route') ? (string)route('forum.index') : '',
             ],
+            'api' => [
+                'feedDiscover' => $this->resolveRoutePath('api.v1.get.feed.discover', '/api/v1/feed/discover'),
+                'feedEvents' => $this->resolveRoutePath('api.v1.post.feed.events', '/api/v1/feed/events'),
+                'feedFeedback' => $this->resolveRoutePath('api.v1.post.feed.feedback', '/api/v1/feed/feedback'),
+                'userFeedPreferences' => $this->resolveRoutePath('api.v1.put.user.feed-preferences', '/api/v1/user/feed-preferences'),
+                'userFeedReset' => $this->resolveRoutePath('api.v1.post.user.feed-preferences.reset-learning', '/api/v1/user/feed-preferences/reset-learning'),
+                'notifications' => $this->resolveRoutePath('api.v1.get.notifications', '/api/v1/notifications'),
+                'notificationsMarkAllRead' => $this->resolveRoutePath('api.v1.post.notifications.mark_all_read', '/api/v1/notifications/mark-all-read'),
+                'notificationsUnreadCount' => $this->resolveRoutePath('api.v1.get.notifications.unread_count', '/api/v1/notifications/unread-count'),
+                'searchInstant' => $this->resolveRoutePath('api.v1.get.search.instant', '/api/v1/search/instant'),
+                'markdownPreview' => $this->resolveRoutePath('api.v1.post.markdown.preview', '/api/v1/markdown/preview'),
+                'themePreferences' => $this->resolveRoutePath('api.v1.put.user.theme.preferences', '/api/v1/user/theme-preferences'),
+                'attachments' => $this->resolveRoutePath('api.v1.attachments.store', '/api/v1/attachments'),
+                'webVitals' => $this->resolveRoutePath('api.v1.post.telemetry.web_vitals', '/api/v1/telemetry/web-vitals'),
+            ],
             'themeDefaults' => $themeDefaults,
         ];
+    }
+
+    private function resolveRoutePath(string $routeName, string $fallback = ''): string
+    {
+        if (class_exists(\App\Core\Routing\RouteCatalog::class) && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has($routeName)) {
+            return (string)route_path($routeName);
+        }
+        return $fallback;
     }
 
     public function getAppConfigJson(): string

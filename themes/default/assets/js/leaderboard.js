@@ -135,15 +135,15 @@ if (typeof document !== 'undefined') {
     initLeaderboard(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
   });
 
-  document.addEventListener('htmx:load', (e) => {
+  document.addEventListener('htmx:after:init', (e) => {
     initLeaderboard(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:afterSettle', (e) => {
+  document.addEventListener('htmx:after:settle', (e) => {
     initLeaderboard(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:historyRestore', () => {
+  document.addEventListener('app:historyRestored', () => {
     initLeaderboard();
   });
 }

@@ -272,6 +272,7 @@ final class DataSaverMediaFilter
             }
 
             $newAttrs = preg_replace('/background(?:-image)?\s*:[^;]*url\([^)]+\)[^;]*;?/i', '', $attrs);
+            $newAttrs = preg_replace('/\s*\bstyle=([\'"])\s*;?\s*\1/i', '', (string)$newAttrs);
             $newAttrs .= ' data-bg-image="' . htmlspecialchars($bgUrl, ENT_QUOTES, 'UTF-8') . '"';
 
             if (preg_match('/\bclass=[\'"]([^\'"]*)[\'"]/i', (string)$newAttrs, $classMatch)) {

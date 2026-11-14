@@ -339,8 +339,8 @@ import { HoverCardSocialActions } from './hover-card/HoverCardSocialActions.js';
         const card = document.getElementById('user-hover-card');
         if (activeTrigger && card?.open && window.innerWidth >= 768) positionCard(card, activeAnchor || activeTrigger);
     }, { passive: true });
-    document.addEventListener('htmx:beforeCleanupElement', event => {
-        if (activeTrigger && (event.detail.elt.contains(activeTrigger) || event.detail.elt.contains(document.getElementById('user-hover-card')))) closeCard();
+    document.addEventListener('htmx:before:cleanup', event => {
+        if (activeTrigger && ((event.detail?.ctx?.sourceElement ?? event.target).contains(activeTrigger) || (event.detail?.ctx?.sourceElement ?? event.target).contains(document.getElementById('user-hover-card')))) closeCard();
     });
 
     window.initUserHoverCard = () => {
@@ -352,5 +352,5 @@ import { HoverCardSocialActions } from './hover-card/HoverCardSocialActions.js';
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.initUserHoverCard);
     else window.initUserHoverCard();
 
-    document.addEventListener('htmx:afterSwap', () => window.initUserHoverCard());
+    document.addEventListener('htmx:after:swap', () => window.initUserHoverCard());
 })();

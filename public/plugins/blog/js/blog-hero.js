@@ -134,13 +134,13 @@ if (typeof window !== 'undefined') {
     window.initBlogSlider = initBlogHero;
     if (!window.__blogHeroEventsAttached) {
         window.__blogHeroEventsAttached = true;
-        document.addEventListener('htmx:afterSwap', (e) => {
-            initBlogHero(e.detail?.target || document);
+        document.addEventListener('htmx:after:swap', (e) => {
+            initBlogHero((e.detail?.ctx?.target ?? e.target) || document);
         });
-        document.addEventListener('htmx:afterSettle', (e) => {
-            initBlogHero(e.detail?.target || document);
+        document.addEventListener('htmx:after:settle', (e) => {
+            initBlogHero((e.detail?.ctx?.target ?? e.target) || document);
         });
-        document.addEventListener('htmx:historyRestore', () => {
+        document.addEventListener('app:historyRestored', () => {
             initBlogHero(document);
         });
         document.addEventListener('pagebuilder:rendered', (e) => {

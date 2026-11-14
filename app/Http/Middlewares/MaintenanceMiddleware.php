@@ -8,7 +8,10 @@ use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\PersonalAccessToken;
 use App\Domain\Enums\SystemCapability;
+use App\Domain\Enums\HttpHeader;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Response;
+use App\Http\Responders\HtmxRedirectResponder;
 use App\I18n\Translator;
 use App\Infrastructure\Services\DefaultMaintenanceManager;
 use App\Services\ThemeResolutionService;
@@ -69,12 +72,10 @@ final class MaintenanceMiddleware implements MiddlewareInterface
         }
 
         if ($this->isHtmxRequest($request)) {
-            return new Psr7Response(200, [
-                'HX-Redirect' => '/',
-                'Content-Type' => 'text/html; charset=UTF-8',
-                'Retry-After' => '300',
-                'Cache-Control' => 'no-store, no-cache, must-revalidate',
-            ], '');
+            return HtmxRedirectResponder::toUrl('/', [
+                HttpHeader::RetryAfter->value => '300',
+                HttpHeader::CacheControl->value => 'no-store, no-cache, must-revalidate',
+            ]);
         }
 
         return $this->createHtmlResponse($manager, $request, $isExempt);
@@ -204,7 +205,7 @@ final class MaintenanceMiddleware implements MiddlewareInterface
 
     private function isHtmxRequest(ServerRequestInterface $request): bool
     {
-        return strtolower($request->getHeaderLine('HX-Request')) === 'true';
+        return HtmxRequestContext::fromRequest($request)->isHtmx;
     }
 
     private function createJsonResponse(MaintenanceManagerInterface $manager): Psr7Response

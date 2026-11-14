@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web;
 
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\DTOs\MediaListDiscoveryFilters;
@@ -32,10 +33,7 @@ class MediaListWebController
 
         $paginated = $this->discoveryRepo->paginate($filters, $viewerId, $viewerRoleId, $tenantId);
 
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false) || $request->getHeaderLine('HX-Request') === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false) || $request->getHeaderLine('HX-Boosted') === 'true';
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || $request->getHeaderLine('HX-History-Restore-Request') === 'true';
+        $isFragment = HtmxRequestContext::fromRequest($request)->isFragment();
 
         $data = [
             'paginated' => $paginated,
@@ -45,7 +43,7 @@ class MediaListWebController
             'noindex' => $filters->getPage() > 1 || $filters->hasActiveFilters(),
         ];
 
-        if ($isHtmx && !$isBoosted && !$isHistoryRestore) {
+        if ($isFragment) {
             $html = $this->view->render('plugin.media::lists/partials/grid', $data, null);
         } else {
             $layout = $this->resolveLayout($request);
@@ -54,7 +52,6 @@ class MediaListWebController
 
         return new Psr7Response(200, [
             'Content-Type' => 'text/html; charset=utf-8',
-            'Vary' => 'HX-Request, HX-Boosted, HX-History-Restore-Request, X-Requested-With',
         ], $html);
     }
 
@@ -77,10 +74,7 @@ class MediaListWebController
 
         $paginated = $this->discoveryRepo->getUserLists($viewerId, $filters, $viewerId, $viewerRoleId, $tenantId);
 
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false) || $request->getHeaderLine('HX-Request') === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false) || $request->getHeaderLine('HX-Boosted') === 'true';
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || $request->getHeaderLine('HX-History-Restore-Request') === 'true';
+        $isFragment = HtmxRequestContext::fromRequest($request)->isFragment();
 
         $data = [
             'paginated' => $paginated,
@@ -90,7 +84,7 @@ class MediaListWebController
             'noindex' => true,
         ];
 
-        if ($isHtmx && !$isBoosted && !$isHistoryRestore) {
+        if ($isFragment) {
             $html = $this->view->render('plugin.media::lists/partials/grid', $data, null);
         } else {
             $layout = $this->resolveLayout($request);
@@ -99,7 +93,6 @@ class MediaListWebController
 
         return new Psr7Response(200, [
             'Content-Type' => 'text/html; charset=utf-8',
-            'Vary' => 'HX-Request, HX-Boosted, HX-History-Restore-Request, X-Requested-With',
         ], $html);
     }
 
@@ -122,15 +115,6 @@ class MediaListWebController
 
     private function resolveLayout(Psr7Request $request): ?string
     {
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || $request->getHeaderLine('HX-History-Restore-Request') === 'true';
-        if ($isHistoryRestore) {
-            return 'layouts/main';
-        }
-
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false) || $request->getHeaderLine('HX-Request') === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false) || $request->getHeaderLine('HX-Boosted') === 'true';
-
-        return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
+        return HtmxRequestContext::fromRequest($request)->resolveLayout();
     }
 }

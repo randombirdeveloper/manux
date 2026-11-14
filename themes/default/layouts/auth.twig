@@ -10,6 +10,8 @@
     {{ style_loader().renderStyles() }}
     {{ style_loader().renderScripts(false) }}
     {{ style_loader().renderNavigationManifest() }}
+    <meta name="htmx-config" hx-preserve="true" content='{"defaultSwap":"innerHTML","includeIndicatorCSS":false,"history":true,"transitions":true,"noSwap":[204,304,"419","5xx"],"extensions":"hx-head,preload","inlineScriptNonce":"{{ csp_nonce() }}"}'>
+    {% include 'partials/navigation_config.twig' %}
 
     <meta data-swal-config
           data-swal-ok="{{ sanitize(__('admin.common.ok')) }}"
@@ -21,7 +23,7 @@
           data-swal-warning="{{ sanitize(__('admin.common.warning')) }}"
           data-swal-info="{{ sanitize(__('admin.common.info')) }}">
 </head>
-<body class="auth-layout" hx-boost="true">
+<body class="auth-layout" hx-boost:inherited="true">
     <div class="auth-bg" aria-hidden="true">
         <div class="auth-bg__mesh"></div>
         <div class="auth-bg__grid"></div>

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Exceptions\ForbiddenException;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\Http\RedirectResponse;
+use App\Http\Responders\HtmxRedirectResponder;
 use App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService;
 use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
@@ -111,14 +112,7 @@ class DiscoveryWebController
                     $returnTarget .= '?' . $queryPart;
                 }
                 $loginUrl = route('login') . '?return_to=' . rawurlencode($returnTarget);
-                $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-                if ($isHtmx) {
-                    return new Psr7Response(200, [
-                        'HX-Redirect' => $loginUrl,
-                        'Content-Type' => 'text/html; charset=UTF-8',
-                    ], '');
-                }
-                return new RedirectResponse($loginUrl);
+                return HtmxRedirectResponder::forRequest($request, $loginUrl);
             }
             $html = $this->view->render('errors/403', [
                 'message' => function_exists('__') ? (string)__('feeds.unauthorized_view') : '',
@@ -167,13 +161,7 @@ class DiscoveryWebController
             'activeRoute' => 'discovery.index',
         ];
 
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
-            || $isHistoryRestore;
-        $isHtmx = ((bool)$request->getAttribute('is_htmx', false)
-            || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+        $isHtmx = HtmxRequestContext::fromRequest($request)->isFragment();
 
         $html = $isHtmx
             ? $this->view->render('discovery/index', $contextData, null)

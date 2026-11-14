@@ -281,7 +281,11 @@ class AdminRoutingAndAuthRedirectionIntegrationTest extends TestCase
         try {
             $_SESSION['user_id'] = 1;
             $_SESSION['role_id'] = 1;
-            $logoutRequest = new Psr7Request('GET', route_path('admin.logout', [], 'tr'));
+            $logoutRequest = (new Psr7Request(
+                'POST',
+                route_path('admin.logout', [], 'tr'),
+                ['Origin' => 'http://localhost', 'Host' => 'localhost']
+            ))->withParsedBody(['_token' => \App\Http\Middlewares\CsrfMiddleware::getToken()]);
             $logoutResponse = $app->handle($logoutRequest);
             $this->assertSame(302, $logoutResponse->getStatusCode());
             $this->assertArrayNotHasKey('user_id', $_SESSION);

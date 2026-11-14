@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Enums\HttpHeader;
+use App\Domain\Enums\ViewKind;
 use App\Modules\Engagement\Application\Service\LeaderboardQueryService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -38,7 +40,7 @@ final class LeaderboardController
         $isExplicitAjax = !empty($params['ajax']) || !empty($params['json']);
 
         if ($wantsJson || $isExplicitAjax) {
-            return new Psr7Response(200, ['Content-Type' => 'application/json; charset=utf-8', 'X-View-Kind' => 'data'], (string)json_encode([
+            return new Psr7Response(200, [HttpHeader::ContentType->value => 'application/json; charset=utf-8', HttpHeader::ViewKind->value => ViewKind::Data->value], (string)json_encode([
                 'success' => true,
                 'period' => $period,
                 'sort' => $sort,
@@ -57,6 +59,6 @@ final class LeaderboardController
             'title' => $this->translator->trans('gamification.leaderboard.title'),
         ], 'layouts/main');
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8', 'X-View-Kind' => 'page'], $html);
+        return new Psr7Response(200, [HttpHeader::ContentType->value => 'text/html; charset=utf-8', HttpHeader::ViewKind->value => ViewKind::Page->value], $html);
     }
 }

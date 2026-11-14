@@ -381,12 +381,12 @@ export function initAvatarFallbacks(scope) {
 if (typeof window !== 'undefined') {
   window.initAvatarFallbacks = initAvatarFallbacks;
 
-  document.addEventListener('htmx:afterSwap', (e) => {
-    initAvatarFallbacks(e.detail?.target || document);
+  document.addEventListener('htmx:after:swap', (e) => {
+    initAvatarFallbacks((e.detail?.ctx?.target ?? e.target) || document);
   });
 
-  document.addEventListener('htmx:afterSettle', (e) => {
-    initAvatarFallbacks(e.detail?.target || document);
+  document.addEventListener('htmx:after:settle', (e) => {
+    initAvatarFallbacks((e.detail?.ctx?.target ?? e.target) || document);
   });
 
   document.addEventListener('profile:tabLoaded', (e) => {

@@ -166,10 +166,13 @@
                 </div>
 
                 <div class="admin-user-dropdown__footer">
-                    <a href="{{ route('admin.logout') }}" class="admin-user-dropdown__logout">
-                        <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                        <span>{{ sanitize(__('admin.header.sign_out')) }}</span>
-                    </a>
+                    <form action="{{ sanitize(route('admin.logout')) }}" method="post" class="admin-user-dropdown__logout-form" hx-boost="false">
+                        {{ csrf_field()|raw }}
+                        <button type="submit" class="admin-user-dropdown__logout">
+                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                            <span>{{ sanitize(__('admin.header.sign_out')) }}</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

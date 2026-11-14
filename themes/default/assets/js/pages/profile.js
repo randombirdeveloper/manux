@@ -236,11 +236,11 @@ if (typeof document !== 'undefined') {
     }
   });
 
-  document.addEventListener('htmx:afterSwap', function(e) {
+  document.addEventListener('htmx:after:swap', function(e) {
     initProfilePage(e.target instanceof Element ? e.target : document);
   });
 
-  document.addEventListener('htmx:historyRestore', function() {
+  document.addEventListener('app:historyRestored', function() {
     initProfilePage(document);
   });
 }

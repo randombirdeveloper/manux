@@ -62,6 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initSearchPage();
 });
 
-document.addEventListener('htmx:afterSwap', (event) => {
+document.addEventListener('htmx:after:swap', (event) => {
   initSearchPage(event.target instanceof Element ? event.target : document);
 });

@@ -1,6 +1,6 @@
 # 08. Twig V5 Templates, Frontend Assets, CSP, SweetAlert2, & Plugin Ecosystem
 
-Manux uses **Twig 3.14+ (`ThemeV5` contract)**, **Vite 8**, **HTMX 2.0 + Idiomorph**, **TipTap 3.31**, and **SweetAlert2** under a strict **Content Security Policy (CSP)** and capability-enforced **Manifest V4 Plugin Ecosystem**.
+Manux uses **Twig 3.14+ (`ThemeV5` contract)**, **Vite 8**, **HTMX 4.0.0** (View Transitions, native morphing, preload, hx-head), **TipTap 3.31**, and **SweetAlert2** under a strict **Content Security Policy (CSP)** and capability-enforced **Manifest V4 Plugin Ecosystem**.
 
 ---
 

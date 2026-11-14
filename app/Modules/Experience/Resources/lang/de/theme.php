@@ -277,6 +277,7 @@ return [
         'popular' => 'Beliebt',
         'community' => 'Community',
         'loading_page' => 'Seite wird geladen…',
+        'page_changed' => 'Seite gewechselt',
     ],
     'orientation_horizontal' => 'Kompakt',
     'orientation_vertical' => 'Autorenspalte',

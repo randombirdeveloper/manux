@@ -381,5 +381,5 @@ if (typeof document !== 'undefined') {
   } else {
     new LiveDesignerApp()
   }
-  document.addEventListener('htmx:afterSwap', () => new LiveDesignerApp())
+  document.addEventListener('htmx:after:swap', () => new LiveDesignerApp())
 }

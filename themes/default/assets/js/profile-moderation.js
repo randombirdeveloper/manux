@@ -127,5 +127,5 @@ if (typeof document !== 'undefined') {
     initProfileModeration()
   }
   document.addEventListener('app:pageReady', () => initProfileModeration())
-  document.addEventListener('htmx:afterSwap', () => initProfileModeration())
+  document.addEventListener('htmx:after:swap', () => initProfileModeration())
 }

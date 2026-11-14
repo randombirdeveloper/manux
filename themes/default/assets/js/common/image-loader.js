@@ -81,7 +81,7 @@ if (typeof document !== 'undefined') {
     initImageLoader();
   }
 
-  document.addEventListener('htmx:afterSwap', function(e) {
+  document.addEventListener('htmx:after:swap', function(e) {
     initImageLoader(e.target instanceof Element ? e.target : document);
   });
 }

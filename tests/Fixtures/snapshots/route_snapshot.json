@@ -3622,7 +3622,6 @@
         "name": "admin.logout",
         "scope": "web",
         "methods": [
-            "GET",
             "POST"
         ],
         "callback": [
@@ -20491,7 +20490,6 @@
         "name": "logout",
         "scope": "web",
         "methods": [
-            "GET",
             "POST"
         ],
         "callback": [

@@ -17,7 +17,19 @@ const LEVEL_VARIANTS = {
 };
 
 function getLevelLabel(level) {
-    const i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || {};
+    let i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || null;
+    if (!i18n && typeof document !== 'undefined') {
+        const el = document.getElementById('data-saver-i18n');
+        if (el) {
+            try {
+                i18n = JSON.parse(el.textContent || '{}');
+                if (typeof window !== 'undefined') {
+                    window.DataSaverI18n = i18n;
+                }
+            } catch {}
+        }
+    }
+    i18n = i18n || {};
     const translated = i18n[`level_${level}`];
     if (translated) return translated;
     const detailCard = document.querySelector('[data-saver-detail-card]');
@@ -185,13 +197,13 @@ export function initEventListeners(handlers = {}) {
         }
     });
 
-    document.addEventListener('htmx:afterSwap', () => {
+    document.addEventListener('htmx:after:swap', () => {
         if (typeof handlers.onHtmxSwap === 'function') {
             handlers.onHtmxSwap();
         }
     });
 
-    document.addEventListener('htmx:afterSettle', () => {
+    document.addEventListener('htmx:after:settle', () => {
         if (typeof handlers.onSyncControls === 'function') {
             handlers.onSyncControls();
         }

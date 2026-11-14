@@ -284,6 +284,9 @@ final class WidgetViewComposer
             }
         }
         $data['items'] = is_array($items) ? $items : [];
+        if (!isset($data['discoverUrl'])) {
+            $data['discoverUrl'] = function_exists('route_path') ? (string)route_path('discovery.index') : '/discover';
+        }
         return $data;
     }
 }

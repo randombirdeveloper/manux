@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin\HTTP\Controllers;
 
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\BlogPlugin\Application\Services\BlogCategoryService;
@@ -226,10 +227,7 @@ class BlogPublicController
 
     private function resolveLayout(Psr7Request $request): ?string
     {
-        $isHtmx = (bool)($request->getAttribute('is_htmx') ?? false);
-        $isBoosted = (bool)($request->getAttribute('is_boosted') ?? false);
-
-        return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
+        return HtmxRequestContext::fromRequest($request)->resolveLayout();
     }
 
     private function extractFilterParams(Psr7Request $request): array

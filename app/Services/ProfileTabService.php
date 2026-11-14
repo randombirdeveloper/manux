@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Enums\HttpHeader;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\View\TemplateEngine;
 
@@ -31,10 +33,8 @@ final class ProfileTabService
 
     public static function isPartialRequest(Psr7Request $request): bool
     {
-        $isBoosted = strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
-        $isHistoryRestore = strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $hxTarget = strtolower($request->getHeaderLine('HX-Target'));
-        if ($isBoosted || $isHistoryRestore || $hxTarget === 'body') {
+        $htmx = HtmxRequestContext::fromRequest($request);
+        if ($htmx->isBoostedNavigation()) {
             return false;
         }
 
@@ -43,15 +43,11 @@ final class ProfileTabService
             return true;
         }
 
-        if ($request->getHeaderLine('HX-Request') !== '') {
+        if ($htmx->isFragment()) {
             return true;
         }
 
-        if (strtolower($request->getHeaderLine('X-Requested-With')) === 'xmlhttprequest') {
-            return true;
-        }
-
-        return false;
+        return strtolower($request->getHeaderLine(HttpHeader::XRequestedWith->value)) === 'xmlhttprequest';
     }
 
     public static function renderTabPane(TemplateEngine $view, string $tab, array $viewData): string

@@ -1,3 +1,6 @@
+import { HtmxEvent, HttpHeaderName } from './navigation-constants.js';
+import { responseHeader, swapTargetOf } from './htmx-request-info.js';
+
 
 export class ShellNavigator {
   constructor() {
@@ -8,11 +11,11 @@ export class ShellNavigator {
   init() {
     if (typeof window === 'undefined') return;
 
-    document.body.addEventListener('htmx:beforeOnLoad', (event) => {
-      const xhr = event.detail.xhr;
-      if (!xhr) return;
+    document.body.addEventListener(HtmxEvent.afterRequest, (event) => {
+      const ctx = event.detail?.ctx;
+      if (!ctx) return;
 
-      const serverVersion = xhr.getResponseHeader('X-Layout-Version');
+      const serverVersion = responseHeader(ctx, HttpHeaderName.layoutVersion);
       if (serverVersion) {
         const parsedVersion = parseInt(serverVersion, 10);
         if (!isNaN(parsedVersion) && parsedVersion > this.currentLayoutVersion) {
@@ -26,12 +29,12 @@ export class ShellNavigator {
       }
     });
 
-    document.body.addEventListener('htmx:beforeSwap', (event) => {
-      this.cleanupBeforeSwap(event.detail.target);
+    document.body.addEventListener(HtmxEvent.beforeSwap, (event) => {
+      this.cleanupBeforeSwap(swapTargetOf(event));
     });
 
-    document.body.addEventListener('htmx:afterSwap', (event) => {
-      this.initAfterSwap(event.detail.target);
+    document.body.addEventListener(HtmxEvent.afterSwap, (event) => {
+      this.initAfterSwap(swapTargetOf(event));
     });
 
     window.ShellNavigator = this;
@@ -46,7 +49,8 @@ export class ShellNavigator {
           if (typeof inst.destroy === 'function') {
             inst.destroy();
           }
-        } catch (e) {
+        } catch (error) {
+          console.error(error);
         }
       });
       window.activeSortableInstances = [];

@@ -22,10 +22,10 @@ if (typeof document !== 'undefined') {
   } else {
     initUserSettings();
   }
-  document.addEventListener('htmx:afterSwap', (event) => initUserSettings(event.detail?.target instanceof Element ? event.detail.target : document));
-  document.addEventListener('htmx:afterSettle', (event) => initUserSettings(event.detail?.target instanceof Element ? event.detail.target : document));
-  document.addEventListener('htmx:load', () => initUserSettings());
-  document.addEventListener('htmx:historyRestore', () => initUserSettings());
+  document.addEventListener('htmx:after:swap', (event) => initUserSettings((event.detail?.ctx?.target ?? event.target) instanceof Element ? (event.detail?.ctx?.target ?? event.target) : document));
+  document.addEventListener('htmx:after:settle', (event) => initUserSettings((event.detail?.ctx?.target ?? event.target) instanceof Element ? (event.detail?.ctx?.target ?? event.target) : document));
+  document.addEventListener('htmx:after:init', () => initUserSettings());
+  document.addEventListener('app:historyRestored', () => initUserSettings());
 
   document.addEventListener('click', (e) => {
     const tabBtn = e.target.closest('.avatar-preset-tab-btn');

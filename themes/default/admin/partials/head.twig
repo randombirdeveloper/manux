@@ -4,6 +4,8 @@
 <meta name="keywords" content="{{ sanitize(siteKeywords ?? '') }}">
 <meta name="author" content="{{ sanitize(siteAuthor ?? '') }}">
 <meta name="csrf-token" content="{{ sanitize(csrf_token()) }}">
+<meta name="htmx-config" hx-preserve="true" content='{"defaultSwap":"innerHTML","includeIndicatorCSS":false,"history":true,"transitions":true,"noSwap":[204,304,"419","5xx"],"extensions":"hx-head,preload","inlineScriptNonce":"{{ csp_nonce() }}"}'>
+{% include 'partials/navigation_config.twig' %}
 <meta name="admin-base-url" content="{{ sanitize(route('admin.dashboard')) }}">
 <meta name="admin-dashboard-url" content="{{ sanitize(route('admin.dashboard')) }}">
 <meta data-swal-config

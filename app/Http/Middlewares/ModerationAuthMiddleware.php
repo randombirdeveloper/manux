@@ -11,7 +11,7 @@ use App\Core\Container;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\UnauthorizedException;
-use App\Http\Psr7Response;
+use App\Http\Responders\HtmxRedirectResponder;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -50,15 +50,7 @@ final class ModerationAuthMiddleware implements MiddlewareInterface
             $loginUrl = route('login');
             $redirectTarget = $loginUrl . '?return_to=' . urlencode($currentUrl);
 
-            $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-            if ($isHtmx) {
-                return new Psr7Response(200, [
-                    'HX-Redirect' => $redirectTarget,
-                    'Content-Type' => 'text/html; charset=UTF-8',
-                ], '');
-            }
-
-            return new Psr7Response(302, ['Location' => $redirectTarget], '');
+            return HtmxRedirectResponder::forRequest($request, $redirectTarget);
         }
 
         if ($this->bans !== null && $this->bans->isSiteBanned($userId)) {

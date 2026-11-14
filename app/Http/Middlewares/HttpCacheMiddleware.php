@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Domain\Enums\HtmxHeader;
+use App\Domain\Enums\HttpHeader;
+use App\Http\Headers\VaryHeader;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -12,9 +16,6 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final class HttpCacheMiddleware implements MiddlewareInterface
 {
-    private const ANON_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
-    private const AUTH_VARY = 'Authorization, Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
-
     private const HASHED_ASSET_PATTERN = '/\.[a-f0-9]{8,}\.(js|css|woff2?|png|jpe?g|webp|avif|svg)$/i';
 
     public function __construct(
@@ -51,8 +52,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
             return $this->markPrivateNoStore($response);
         }
 
-        $isHtmxRequest = $request->getHeaderLine('HX-Request') !== '';
-        if ($isHtmxRequest && $isAuthenticated) {
+        if (HtmxRequestContext::fromRequest($request)->isHtmx && $isAuthenticated) {
             return $this->markPrivateNoCache($response);
         }
 
@@ -65,26 +65,37 @@ final class HttpCacheMiddleware implements MiddlewareInterface
         $clientEtag = trim($request->getHeaderLine('If-None-Match'));
 
         $cacheControl = "public, max-age={$this->maxAge}, stale-while-revalidate={$this->staleWhileRevalidate}";
-        $vary = $isAuthenticated ? self::AUTH_VARY : self::ANON_VARY;
+        $varyNames = $this->varyNames($isAuthenticated);
 
         if ($clientEtag !== '' && $this->matchesIfNoneMatch($clientEtag, $etag)) {
-            return new Psr7Response(304, [
-                'ETag' => $etag,
-                'Cache-Control' => $cacheControl,
-                'Vary' => $vary,
-            ], '');
+            return VaryHeader::merge(new Psr7Response(304, [
+                HttpHeader::ETag->value => $etag,
+                HttpHeader::CacheControl->value => $cacheControl,
+            ], ''), ...$varyNames);
         }
 
-        $response = $response->withHeader('ETag', $etag);
-        if (!$response->hasHeader('Vary')) {
-            $response = $response->withHeader('Vary', $vary);
-        }
+        $response = VaryHeader::merge($response->withHeader(HttpHeader::ETag->value, $etag), ...$varyNames);
 
-        if (!$response->hasHeader('Cache-Control')) {
-            $response = $response->withHeader('Cache-Control', $cacheControl);
+        if (!$response->hasHeader(HttpHeader::CacheControl->value)) {
+            $response = $response->withHeader(HttpHeader::CacheControl->value, $cacheControl);
         }
 
         return $response;
+    }
+
+    private function varyNames(bool $isAuthenticated): array
+    {
+        $names = [
+            HttpHeader::AcceptEncoding,
+            HttpHeader::AcceptLanguage,
+            HttpHeader::Accept,
+            ...HtmxHeader::varying(),
+            HttpHeader::XRequestedWith,
+            HttpHeader::Cookie,
+            HttpHeader::TenantId,
+        ];
+
+        return $isAuthenticated ? [HttpHeader::Authorization, ...$names] : $names;
     }
 
     private function isHashedAsset(string $path): bool
@@ -95,8 +106,8 @@ final class HttpCacheMiddleware implements MiddlewareInterface
     private function applyImmutableCache(ResponseInterface $response): ResponseInterface
     {
         return $response
-            ->withHeader('Cache-Control', 'public, max-age=31536000, immutable')
-            ->withHeader('Vary', 'Accept-Encoding');
+            ->withHeader(HttpHeader::CacheControl->value, 'public, max-age=31536000, immutable')
+            ->withHeader(HttpHeader::Vary->value, HttpHeader::AcceptEncoding->value);
     }
 
     private function isPersonalizedOrSensitive(ServerRequestInterface $request, ResponseInterface $response): bool
@@ -105,7 +116,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
             return true;
         }
 
-        $existingCacheControl = strtolower($response->getHeaderLine('Cache-Control'));
+        $existingCacheControl = strtolower($response->getHeaderLine(HttpHeader::CacheControl->value));
         if (str_contains($existingCacheControl, 'private') || str_contains($existingCacheControl, 'no-store')) {
             return true;
         }
@@ -213,10 +224,10 @@ final class HttpCacheMiddleware implements MiddlewareInterface
 
     private function markPrivateNoStore(ResponseInterface $response): ResponseInterface
     {
-        $response = $response->withHeader('Vary', self::AUTH_VARY);
-        $current = $response->getHeaderLine('Cache-Control');
+        $response = VaryHeader::merge($response, ...$this->varyNames(true));
+        $current = $response->getHeaderLine(HttpHeader::CacheControl->value);
         if ($current === '' || !str_contains(strtolower($current), 'no-store')) {
-            return $response->withHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+            return $response->withHeader(HttpHeader::CacheControl->value, 'private, no-cache, no-store, must-revalidate');
         }
 
         return $response;
@@ -224,8 +235,8 @@ final class HttpCacheMiddleware implements MiddlewareInterface
 
     private function markPrivateNoCache(ResponseInterface $response): ResponseInterface
     {
-        $response = $response->withHeader('Vary', self::AUTH_VARY);
-        return $response->withHeader('Cache-Control', 'private, no-cache, must-revalidate');
+        $response = VaryHeader::merge($response, ...$this->varyNames(true));
+        return $response->withHeader(HttpHeader::CacheControl->value, 'private, no-cache, must-revalidate');
     }
 
     private function matchesIfNoneMatch(string $ifNoneMatchHeader, string $etag): bool

@@ -65,7 +65,9 @@ export class DiscoveryTelemetry {
     const events = this.pendingTelemetryEvents.splice(0, 20);
     const payload = JSON.stringify({ events });
 
-    const eventsEndpoint = window.__appConfig?.api?.feedEvents || '';
+    const eventsEndpoint = this.controller.container?.getAttribute('data-events-endpoint')
+      || window.__appConfig?.api?.feedEvents
+      || '/api/v1/feed/events';
     if (!eventsEndpoint) return;
     try {
       await this.controller.request(eventsEndpoint, {

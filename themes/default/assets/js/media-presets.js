@@ -117,6 +117,6 @@ if (document.readyState === 'loading') {
     initMediaPresets();
 }
 
-document.addEventListener('htmx:afterSwap', (e) => {
+document.addEventListener('htmx:after:swap', (e) => {
     initMediaPresets(e.target instanceof Element ? e.target : document);
 });

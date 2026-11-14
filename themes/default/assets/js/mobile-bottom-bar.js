@@ -49,8 +49,8 @@
             return;
         }
 
-        if (event && event.type === 'htmx:afterSwap' && event.detail && event.detail.target) {
-            var target = event.detail.target;
+        if (event && event.type === 'htmx:after:swap' && event.detail && (event.detail?.ctx?.target ?? event.target)) {
+            var target = (event.detail?.ctx?.target ?? event.target);
             var main = document.getElementById('main-content');
             if (main && target !== main && main.contains(target) && target !== document.body) {
                 return;
@@ -198,8 +198,8 @@
             }
         }, { passive: true });
 
-        document.addEventListener('htmx:afterSwap', updateActiveNavigationItem);
-        document.addEventListener('htmx:historyRestore', updateActiveNavigationItem);
+        document.addEventListener('htmx:after:swap', updateActiveNavigationItem);
+        document.addEventListener('app:historyRestored', updateActiveNavigationItem);
         window.addEventListener('popstate', updateActiveNavigationItem);
     }
 

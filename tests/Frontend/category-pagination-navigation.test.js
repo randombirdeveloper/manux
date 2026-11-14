@@ -9,6 +9,7 @@ import {
   getPaginationLockState,
   resetPaginationState
 } from '../../themes/default/assets/js/core/pagination-navigation.js';
+import { abortError, htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
 
 describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
   let centerLoader;
@@ -67,13 +68,22 @@ describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
     vi.useRealTimers();
   });
 
+  const paginationCtx = (link) => makeCtx({ source: link, boosted: false, target: region, url: link?.getAttribute('href') ?? '' });
+
+  const dispatch = (name, ctx, extra) => {
+    const event = htmxEvent(name, ctx, extra);
+    document.dispatchEvent(event);
+    return event;
+  };
+
   it('correctly identifies pagination navigation links and ignores filter requests', () => {
     const pageLink = document.getElementById('page-2-link');
     const filterForm = document.querySelector('[data-threads-filters]');
 
-    expect(isPaginationNavigation({ elt: pageLink })).toBe(true);
-    expect(isPaginationNavigation({ elt: filterForm })).toBe(false);
-    expect(isPaginationNavigation({ elt: null })).toBe(false);
+    expect(isPaginationNavigation({ ctx: paginationCtx(pageLink) })).toBe(true);
+    expect(isPaginationNavigation({ ctx: paginationCtx(filterForm) })).toBe(false);
+    expect(isPaginationNavigation({ ctx: paginationCtx(null) })).toBe(false);
+    expect(isPaginationNavigation({})).toBe(false);
   });
 
   it('shows central loader immediately at the beginning of request and locks pagination buttons', () => {
@@ -83,29 +93,16 @@ describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
     expect(page2Link.getAttribute('aria-disabled')).toBeNull();
-    expect(page2Link.style.pointerEvents).toBe('');
 
-    const beforeRequestEvent = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      cancelable: true,
-      detail: {
-        elt: page2Link,
-        target: region,
-        pathInfo: { requestPath: '/category/tech?page=2' },
-      },
-    });
-    document.dispatchEvent(beforeRequestEvent);
+    dispatch('htmx:before:request', paginationCtx(page2Link));
 
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('false');
 
     expect(page2Link.getAttribute('aria-disabled')).toBe('true');
     expect(page2Link.classList.contains('is-disabled')).toBe(true);
-    expect(page2Link.style.pointerEvents).toBe('none');
-
     expect(nextLink.getAttribute('aria-disabled')).toBe('true');
     expect(nextLink.classList.contains('is-disabled')).toBe(true);
-    expect(nextLink.style.pointerEvents).toBe('none');
 
     expect(getPaginationLockState()).toBe(true);
   });
@@ -114,87 +111,35 @@ describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
     const page2Link = document.getElementById('page-2-link');
     const nextLink = document.getElementById('next-page-link');
 
-    const firstRequest = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      cancelable: true,
-      detail: {
-        elt: page2Link,
-        target: region,
-      },
-    });
-    document.dispatchEvent(firstRequest);
-    expect(firstRequest.defaultPrevented).toBe(false);
-
-    const secondRequest = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      cancelable: true,
-      detail: {
-        elt: nextLink,
-        target: region,
-      },
-    });
-    document.dispatchEvent(secondRequest);
-
-    expect(secondRequest.defaultPrevented).toBe(true);
+    expect(dispatch('htmx:before:request', paginationCtx(page2Link)).defaultPrevented).toBe(false);
+    expect(dispatch('htmx:before:request', paginationCtx(nextLink)).defaultPrevented).toBe(true);
   });
 
-  it('closes loader, unlocks buttons, scrolls to top, and updates URL on response (afterSwap)', () => {
-    const pushStateSpy = vi.spyOn(window.history, 'pushState');
+  it('closes loader, unlocks buttons and scrolls to top once the response is swapped', () => {
     const page2Link = document.getElementById('page-2-link');
+    const ctx = paginationCtx(page2Link);
 
-    const detail = {
-      elt: page2Link,
-      target: region,
-      pathInfo: { requestPath: '/category/tech?page=2' },
-    };
-
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
+    dispatch('htmx:before:request', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail }));
+    dispatch('htmx:after:swap', ctx);
 
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
-
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
-
-    expect(pushStateSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ path: '/category/tech?page=2' }),
-      '',
-      '/category/tech?page=2'
-    );
-
     expect(page2Link.getAttribute('aria-disabled')).toBeNull();
     expect(page2Link.classList.contains('is-disabled')).toBe(false);
-    expect(page2Link.style.pointerEvents).toBe('');
     expect(getPaginationLockState()).toBe(false);
   });
 
-  it('tracks the pagination request by xhr when HTMX replaces detail.elt after the swap', () => {
-    const page2Link = document.getElementById('page-2-link');
-    const xhr = { status: 0 };
+  it('tracks the pagination request by its context when the source element changes after the swap', () => {
+    const ctx = paginationCtx(document.getElementById('page-2-link'));
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        elt: page2Link,
-        target: region,
-        xhr,
-        requestConfig: {},
-      },
-    }));
-
+    dispatch('htmx:before:request', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:afterSwap', {
-      bubbles: true,
-      detail: {
-        elt: document.body,
-        target: region,
-        xhr,
-        requestConfig: {},
-      },
-    }));
+    ctx.sourceElement = document.body;
+    dispatch('htmx:after:swap', ctx);
 
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
@@ -202,83 +147,45 @@ describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 
-  it('keeps the document at the top after HTMX settles the swapped region', () => {
+  it('closes loader and unlocks buttons on response error and transport error', () => {
     const page2Link = document.getElementById('page-2-link');
-    const xhr = { status: 200 };
+    const ctx = paginationCtx(page2Link);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: { elt: page2Link, target: region, xhr, requestConfig: {} },
-    }));
-
-    window.scrollTo.mockClear();
-
-    document.dispatchEvent(new CustomEvent('htmx:afterSettle', {
-      bubbles: true,
-      detail: { elt: region, target: region, xhr, requestConfig: {} },
-    }));
-
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
-    expect(centerLoader.classList.contains('is-visible')).toBe(false);
-    expect(getPaginationLockState()).toBe(false);
-  });
-
-  it('closes loader and unlocks buttons on error (responseError, sendError, timeout)', () => {
-    const page2Link = document.getElementById('page-2-link');
-    const detail = {
-      elt: page2Link,
-      target: region,
-    };
-
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
+    dispatch('htmx:before:request', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:responseError', { bubbles: true, detail }));
+    dispatch('htmx:response:error', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
     expect(getPaginationLockState()).toBe(false);
-    expect(page2Link.style.pointerEvents).toBe('');
+    expect(page2Link.getAttribute('aria-disabled')).toBeNull();
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
+    dispatch('htmx:before:request', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:sendError', { bubbles: true, detail }));
-    expect(centerLoader.classList.contains('is-visible')).toBe(false);
-    expect(getPaginationLockState()).toBe(false);
-
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
-    expect(centerLoader.classList.contains('is-visible')).toBe(true);
-
-    document.dispatchEvent(new CustomEvent('htmx:timeout', { bubbles: true, detail }));
+    dispatch('htmx:error', ctx, { error: new Error('network') });
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(getPaginationLockState()).toBe(false);
   });
 
   it('closes loader and unlocks buttons on request abort', () => {
     const page2Link = document.getElementById('page-2-link');
-    const detail = {
-      elt: page2Link,
-      target: region,
-    };
+    const ctx = paginationCtx(page2Link);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
+    dispatch('htmx:before:request', ctx);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:abort', { bubbles: true, detail }));
+    dispatch('htmx:error', ctx, { error: abortError() });
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
     expect(getPaginationLockState()).toBe(false);
-    expect(page2Link.style.pointerEvents).toBe('');
+    expect(page2Link.getAttribute('aria-disabled')).toBeNull();
   });
 
   it('closes loader and resets state on browser back/forward history navigation', () => {
     const page2Link = document.getElementById('page-2-link');
-    const detail = {
-      elt: page2Link,
-      target: region,
-    };
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail }));
+    dispatch('htmx:before:request', paginationCtx(page2Link));
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -286,29 +193,20 @@ describe('Category & Thread Pagination Navigation Lifecycle Test', () => {
     expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
     expect(getPaginationLockState()).toBe(false);
 
-    document.dispatchEvent(new CustomEvent('beforeRequest', { bubbles: true, detail }));
     showCenterLoader();
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:historyRestore', { bubbles: true }));
-    expect(centerLoader.classList.contains('is-visible')).toBe(true);
-    expect(centerLoader.getAttribute('aria-hidden')).toBe('false');
+    document.dispatchEvent(new CustomEvent('htmx:before:history:restore', { bubbles: true }));
+    expect(getPaginationLockState()).toBe(false);
   });
 
   it('does not trigger loader or locking for filter and toolbar operations', () => {
     const filterForm = document.querySelector('[data-threads-filters]');
-    const filterDetail = {
-      elt: filterForm,
-      target: region,
-      pathInfo: { requestPath: '/category/tech?sort=recent' },
-    };
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: filterDetail }));
+    dispatch('htmx:before:request', paginationCtx(filterForm));
 
     expect(centerLoader.classList.contains('is-visible')).toBe(false);
     expect(getPaginationLockState()).toBe(false);
-
-    const page2Link = document.getElementById('page-2-link');
-    expect(page2Link.style.pointerEvents).toBe('');
+    expect(document.getElementById('page-2-link').getAttribute('aria-disabled')).toBeNull();
   });
 });

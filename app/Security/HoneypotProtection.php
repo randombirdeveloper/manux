@@ -40,7 +40,7 @@ class HoneypotProtection
         $sig = hash_hmac('sha256', (string)$time, $this->secretKey);
 
         return sprintf(
-            '<div class="honeypot-field" aria-hidden="true" style="display:none !important;"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"><input type="hidden" name="%s" value="%s"></div>',
+            '<div class="honeypot-field hidden" aria-hidden="true"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"><input type="hidden" name="%s" value="%s"></div>',
             sanitize($this->honeyFieldName),
             sanitize($this->timeFieldName),
             $time,

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import NavigationAssetManager from '../../themes/default/assets/js/core/asset-manager.js';
 import { setupProgressBar } from '../../themes/default/assets/js/core/progress-bar.js';
 import { resetNavigationInteractionState, setNavigationBusy } from '../../themes/default/assets/js/core/interaction-state.js';
+import { htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
 
 describe('Admin Navigation Contract and Unified Lifecycle', () => {
   let bar;
@@ -44,35 +45,31 @@ describe('Admin Navigation Contract and Unified Lifecycle', () => {
     document.addEventListener('app:beforePageChange', (e) => beforeChangeCalls.push(e.detail));
     document.addEventListener('app:pageReady', (e) => pageReadyCalls.push(e.detail));
 
-    const requestDetail = {
-      boosted: true,
-      target: mainContent,
-      pathInfo: { requestPath: '/threads/100' },
-    };
+    const ctx = makeCtx({ target: mainContent, url: '/threads/100' });
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: requestDetail }));
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx));
 
-    expect(requestDetail.__navigationId).toBeDefined();
-    expect(requestDetail.__navigationId).toBeGreaterThan(0);
+    expect(ctx.navigationId).toBeDefined();
+    expect(ctx.navigationId).toBeGreaterThan(0);
     expect(beforeChangeCalls.length).toBe(1);
-    expect(beforeChangeCalls[0].navigationId).toBe(requestDetail.__navigationId);
+    expect(beforeChangeCalls[0].navigationId).toBe(ctx.navigationId);
     expect(beforeChangeCalls[0].targetUrl).toBe('/threads/100');
     expect(beforeChangeCalls[0].rootElement).toBe(mainContent);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: requestDetail }));
-    document.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail: requestDetail }));
+    document.dispatchEvent(htmxEvent('htmx:before:swap', ctx));
+    document.dispatchEvent(htmxEvent('htmx:after:swap', ctx));
 
     await vi.advanceTimersByTimeAsync(300);
     await Promise.resolve();
 
     const transitionReady = pageReadyCalls.find((c) => c.transitionType === 'htmx');
     expect(transitionReady).toBeDefined();
-    expect(transitionReady.navigationId).toBe(requestDetail.__navigationId);
+    expect(transitionReady.navigationId).toBe(ctx.navigationId);
     expect(transitionReady.targetUrl).toBe('/threads/100');
     expect(transitionReady.rootElement).toBe(mainContent);
   });
 
-  it('keeps progress bar and center loader active through htmx:afterSettle and closes only on app:pageReady', () => {
+  it('keeps progress bar and center loader active through htmx:after:settle and closes only on app:pageReady', () => {
     const scriptTag = document.createElement('script');
     scriptTag.id = 'navigation-assets';
     scriptTag.type = 'application/json';
@@ -83,13 +80,9 @@ describe('Admin Navigation Contract and Unified Lifecycle', () => {
     });
     mainContent.appendChild(scriptTag);
 
-    const requestDetail = {
-      boosted: true,
-      target: mainContent,
-      pathInfo: { requestPath: '/threads/delayed-assets' },
-    };
+    const ctx = makeCtx({ target: mainContent, url: '/threads/delayed-assets' });
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: requestDetail }));
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx));
     expect(bar.classList.contains('is-active')).toBe(true);
 
     vi.advanceTimersByTime(160);
@@ -98,9 +91,9 @@ describe('Admin Navigation Contract and Unified Lifecycle', () => {
     vi.advanceTimersByTime(60);
     expect(bar.classList.contains('is-loading')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: requestDetail }));
-    document.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail: requestDetail }));
-    document.dispatchEvent(new CustomEvent('htmx:afterSettle', { bubbles: true, detail: requestDetail }));
+    document.dispatchEvent(htmxEvent('htmx:before:swap', ctx));
+    document.dispatchEvent(htmxEvent('htmx:after:swap', ctx));
+    document.dispatchEvent(new CustomEvent('htmx:after:settle', { bubbles: true, detail: { newContent: [] } }));
 
     expect(bar.classList.contains('is-finished')).toBe(false);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);
@@ -108,7 +101,7 @@ describe('Admin Navigation Contract and Unified Lifecycle', () => {
     document.dispatchEvent(new CustomEvent('app:pageReady', {
       bubbles: true,
       detail: {
-        navigationId: requestDetail.__navigationId,
+        navigationId: ctx.navigationId,
         targetUrl: '/threads/delayed-assets',
         transitionType: 'htmx',
       },
@@ -176,7 +169,7 @@ describe('Admin Navigation Contract and Unified Lifecycle', () => {
     expect(document.querySelector('.dropdown').classList.contains('is-active')).toBe(false);
     expect(document.getElementById('mobile-nav-menu').classList.contains('hidden')).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
+    document.dispatchEvent(new CustomEvent('app:historyRestored'));
 
     expect(bar.classList.contains('is-active')).toBe(true);
     expect(centerLoader.classList.contains('is-visible')).toBe(true);

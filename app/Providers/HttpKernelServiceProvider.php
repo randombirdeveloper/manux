@@ -8,6 +8,7 @@ use App\Core\Container;
 use App\Core\Routing\Contracts\RouteParameterTransformerInterface;
 use App\Core\ServiceProvider;
 use App\Http\Routing\RoutePolicyRegistry;
+use App\Http\Security\CspNonceProvider;
 use App\Services\UserRouteParameterTransformer;
 use Framework\Contracts\Extension\ExtensionProviderInterface;
 use Framework\Contracts\Extension\RegistrationContext;
@@ -27,6 +28,7 @@ final class HttpKernelServiceProvider extends ServiceProvider implements Extensi
         );
 
         $this->container->singleton(RoutePolicyRegistry::class, RoutePolicyRegistry::class);
+        $this->container->singleton(CspNonceProvider::class, fn () => new CspNonceProvider());
     }
 
     public function boot(?RuntimeContext $context = null): void

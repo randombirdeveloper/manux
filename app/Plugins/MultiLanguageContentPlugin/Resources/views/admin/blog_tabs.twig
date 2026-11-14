@@ -43,7 +43,7 @@
     {% endfor %}
 </div>
 
-{{ '<script>
+{{ '<script nonce="' ~ csp_nonce() ~ '">
 (function() {
     const container = document.querySelector("#blogMultiLangTabsContainer");
     if (!container) return;

@@ -197,8 +197,8 @@
         initSpoilerEditor(document);
     });
 
-    document.addEventListener('htmx:afterSwap', function(e) {
-        initSpoilerViewer(e.detail.target || document);
-        initSpoilerEditor(e.detail.target || document);
+    document.addEventListener('htmx:after:swap', function(e) {
+        initSpoilerViewer((e.detail?.ctx?.target ?? e.target) || document);
+        initSpoilerEditor((e.detail?.ctx?.target ?? e.target) || document);
     });
 })(window, document);

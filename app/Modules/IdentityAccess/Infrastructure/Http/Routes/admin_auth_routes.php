@@ -59,8 +59,7 @@ return  [
     ],
     'methods' =>
      [
-      0 => 'GET',
-      1 => 'POST',
+      0 => 'POST',
     ],
     'href' => 'routes.admin_logout',
     'prefix_href' => 'routes.admin_prefix',

@@ -87,11 +87,20 @@
     width: 26px;
     height: 26px;
     border-radius: 7px;
-    background: color-mix(in srgb, var(--brand-color) 15%, transparent);
-    color: var(--brand-color);
+    background: color-mix(in srgb, var(--brand-color, var(--color-primary)) 15%, transparent);
+    color: var(--brand-color, var(--color-primary));
     font-size: 13px;
     flex-shrink: 0;
 }
+
+.thread-share-dropdown__icon-wrap[data-platform="whatsapp"] { --brand-color: #25D366; }
+.thread-share-dropdown__icon-wrap[data-platform="twitter"] { --brand-color: #0f1419; }
+.thread-share-dropdown__icon-wrap[data-platform="telegram"] { --brand-color: #24A1DE; }
+.thread-share-dropdown__icon-wrap[data-platform="facebook"] { --brand-color: #1877F2; }
+.thread-share-dropdown__icon-wrap[data-platform="linkedin"] { --brand-color: #0A66C2; }
+.thread-share-dropdown__icon-wrap[data-platform="reddit"] { --brand-color: #FF4500; }
+.thread-share-dropdown__icon-wrap[data-platform="email"] { --brand-color: #EA4335; }
+.thread-share-dropdown__icon-wrap[data-platform="copy_link"] { --brand-color: var(--color-primary); }
 
 .thread-share-dropdown__label {
     flex: 1;

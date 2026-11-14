@@ -169,7 +169,7 @@ import { handleKeyDown } from './spotlight/SpotlightKeyNavigator.js';
     initEvents();
   }
 
-  document.addEventListener('htmx:afterSwap', () => {
+  document.addEventListener('htmx:after:swap', () => {
     initEvents();
   });
 })();

@@ -1296,7 +1296,6 @@
             "path": "/admin/logout",
             "scope": "web",
             "methods": [
-                "GET",
                 "POST"
             ],
             "authenticated": false,
@@ -7923,7 +7922,6 @@
             "path": "/logout",
             "scope": "web",
             "methods": [
-                "GET",
                 "POST"
             ],
             "authenticated": false,

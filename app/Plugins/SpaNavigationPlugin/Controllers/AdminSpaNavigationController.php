@@ -31,12 +31,6 @@ class AdminSpaNavigationController
     {
         $enabled = (bool)$this->settings->getSetting('spa_navigation_enabled', true);
         $adminEnabled = (bool)$this->settings->getSetting('spa_navigation_admin_enabled', true);
-        $engine = (string)$this->settings->getSetting('spa_navigation_engine', 'turbo');
-
-        $engineOptions = [
-            'turbo' => 'Turbo Drive (Hotwire)',
-            'htmx' => 'HTMX Boost Navigation',
-        ];
 
         $form = FormBuilder::create(route('admin.spa.update'), 'POST')
             ->setSubmitLabel($this->translator->trans('admin.common.save'))
@@ -49,10 +43,6 @@ class AdminSpaNavigationController
                 'label' => $this->translator->trans('plugins.spa_navigation.admin_enable_toggle'),
                 'checked' => $adminEnabled,
                 'help' => $this->translator->trans('plugins.spa_navigation.admin_toggle_help'),
-            ])
-            ->select('spa_navigation_engine', $engineOptions, [
-                'label' => $this->translator->trans('plugins.spa_navigation.engine_type'),
-                'value' => $engine,
             ]);
 
         $html = $this->view->render('admin/spa/index', [
@@ -70,7 +60,6 @@ class AdminSpaNavigationController
 
         $this->settings->setSetting('spa_navigation_enabled', !empty($body['spa_navigation_enabled']));
         $this->settings->setSetting('spa_navigation_admin_enabled', !empty($body['spa_navigation_admin_enabled']));
-        $this->settings->setSetting('spa_navigation_engine', (string)($body['spa_navigation_engine'] ?? 'turbo'));
 
         return new Psr7Response(302, ['Location' => route('admin.spa')]);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web;
 
 use App\Core\Container;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
@@ -263,12 +264,6 @@ class MediaLibraryWebController
 
     private function resolveLayout(Psr7Request $request): ?string
     {
-        if ((bool)$request->getAttribute('is_history_restore', false) || $request->getHeaderLine('HX-History-Restore-Request') === 'true') {
-            return 'layouts/main';
-        }
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false) || $request->getHeaderLine('HX-Request') === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false) || $request->getHeaderLine('HX-Boosted') === 'true';
-
-        return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
+        return HtmxRequestContext::fromRequest($request)->resolveLayout();
     }
 }

@@ -46,6 +46,14 @@ export class DiscoveryCardRenderer {
     this.container.querySelector('#feed-empty-state')?.remove();
     this.container.querySelector('#feed-error-state')?.remove();
     this.container.appendChild(fragment);
+
+    if (typeof window !== 'undefined') {
+      if (typeof window.DataSaver?.processContainer === 'function') {
+        window.DataSaver.processContainer(this.container);
+      } else if (typeof window.DataSaver?.refreshMedia === 'function') {
+        window.DataSaver.refreshMedia(this.container);
+      }
+    }
   }
 
   renderEmptyState() {
@@ -147,6 +155,14 @@ export class DiscoveryCardRenderer {
     article.setAttribute('data-category-id', card.category?.id || 0);
     article.setAttribute('data-author-id', card.author?.id || 0);
 
+    const coverWrap = card.cover_image ? `
+      <div class="feed-card__cover-wrap">
+        <a href="${this.escape(card.url)}" tabindex="-1" aria-hidden="true">
+          <img src="${this.escape(card.cover_image)}" alt="${this.escape(card.title)}" class="feed-card__cover" loading="lazy" />
+        </a>
+      </div>
+    ` : '';
+
     article.innerHTML = `
       <div class="feed-card__header">
         <div class="feed-card__author-info">
@@ -193,6 +209,8 @@ export class DiscoveryCardRenderer {
           </div>
         </div>
       </div>
+
+      ${coverWrap}
 
       <div class="feed-card__body">
         <h2 class="feed-card__title">

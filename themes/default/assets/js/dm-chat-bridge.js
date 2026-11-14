@@ -155,7 +155,7 @@ import { DmChatActions } from './dm/DmChatActions.js';
     realtime.disconnectSse();
   });
 
-  document.addEventListener('htmx:afterSwap', (e) => {
+  document.addEventListener('htmx:after:swap', (e) => {
     initDmChatBridge(e.target instanceof Element ? e.target : document);
   });
 })();

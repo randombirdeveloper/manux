@@ -8,6 +8,7 @@ use App\Application\Contracts\ContentAccessConstraintInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\RbacEngine;
 use App\Core\Container;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -66,12 +67,7 @@ final class ThreadDetailAccessHelper
 
     public function resolveCanonicalRedirect(Psr7Request $request, Thread $thread): array
     {
-        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
-            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
-            || $isHistoryRestore;
-        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+        $isHtmxPartial = HtmxRequestContext::fromRequest($request)->isFragment();
 
         $canonicalUrl = ThreadUrlGenerator::url($thread);
         $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);

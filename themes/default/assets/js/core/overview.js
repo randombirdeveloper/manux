@@ -92,11 +92,11 @@ document.addEventListener('mouseout', (event) => {
   item.classList.remove('is-preview-open');
 });
 
-document.addEventListener('htmx:afterSwap', (event) => {
+document.addEventListener('htmx:after:swap', (event) => {
   initOverview(event.target instanceof Element ? event.target : document);
 });
 
-document.addEventListener('htmx:beforeCleanupElement', (event) => {
+document.addEventListener('htmx:before:cleanup', (event) => {
   const element = event.target;
   if (!(element instanceof Element)) return;
   const tracks = element.matches('[data-overview-track]') ? [element] : Array.from(element.querySelectorAll('[data-overview-track]'));

@@ -252,9 +252,9 @@ describe('user settings management interactions', () => {
     });
 
     it('remains idempotent and prevents duplicate bindings on HTMX swaps and history restore', async () => {
-        document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: document.body } }));
-        document.dispatchEvent(new CustomEvent('htmx:afterSettle', { detail: { target: document.body } }));
-        document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
+        document.dispatchEvent(new CustomEvent('htmx:after:swap', { detail: { target: document.body } }));
+        document.dispatchEvent(new CustomEvent('htmx:after:settle', { detail: { target: document.body } }));
+        document.dispatchEvent(new CustomEvent('app:historyRestored'));
 
         const form = document.getElementById('general-info-form');
         const fetchSpy = vi.fn().mockResolvedValue({

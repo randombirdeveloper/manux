@@ -68,7 +68,7 @@
         initCodeBlocks();
     }
 
-    document.addEventListener('htmx:afterSwap', function (e) {
+    document.addEventListener('htmx:after:swap', function (e) {
         initCodeBlocks(e.target instanceof Element ? e.target : document);
     });
 })();

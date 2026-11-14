@@ -47,9 +47,9 @@ if (!function_exists('e')) {
 if (!function_exists('csp_nonce')) {
     function csp_nonce(): string
     {
-        if (function_exists('app') && app()->has(\App\Http\Security\CspNonceProvider::class)) {
+        if (function_exists('app') && app()->hasBindingOrInstance(\App\Http\Security\CspNonceProvider::class)) {
             return app(\App\Http\Security\CspNonceProvider::class)->getNonce();
         }
-        return '';
+        return \App\Http\Security\CspNonceProvider::current()->getNonce();
     }
 }

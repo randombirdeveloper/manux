@@ -41,7 +41,7 @@ Aşağıda projenin 13 ana modüler hafıza dosyası ve içerdikleri sorumluluk 
     - 652 Web ve API rotası (`routes.manifest.json`), yetki matrisi, `CoreCommandMap` konsol komutları ve imza detayları.
 
 11. **[11. Tema, Twig V5 Şablonları ve Frontend Varlıkları (`themes/`, `resources/`, `public/`)](docs/memory/11_themes_twig_frontend.md)**
-    - Default tema hiyerarşisi (`themes/default`), Twig V5 bileşenleri, Vite varlıkları, CSS/JS mimarisi (HTMX, Idiomorph, TipTap).
+    - Default tema hiyerarşisi (`themes/default`), Twig V5 bileşenleri, Vite varlıkları, CSS/JS mimarisi (HTMX 4.0, View Transitions, TipTap).
 
 12. **[12. Çoklu Dil (i18n) Sözlük Envanteri (`lang/`)](docs/memory/12_i18n_dictionaries.md)**
     - `en`, `tr`, `de` dil sözlükleri (`auth`, `admin`, `errors`, `forum`, `validation`, `messages`), modül ve eklenti yerelleştirme envanteri.

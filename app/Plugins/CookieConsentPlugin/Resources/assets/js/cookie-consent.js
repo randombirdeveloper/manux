@@ -291,5 +291,5 @@
         initConsentManager();
     }
 
-    document.addEventListener('htmx:afterSwap', initConsentManager);
+    document.addEventListener('htmx:after:swap', initConsentManager);
 })();

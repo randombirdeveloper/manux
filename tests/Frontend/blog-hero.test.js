@@ -112,7 +112,7 @@ describe('Blog Hero Component', () => {
     const firstInstance = container.__swiperInstance;
     const destroySpy = vi.spyOn(firstInstance, 'destroy');
 
-    const swapEvent = new CustomEvent('htmx:afterSwap', { detail: { target: document.body } });
+    const swapEvent = new CustomEvent('htmx:after:swap', { detail: { target: document.body } });
     document.dispatchEvent(swapEvent);
 
     expect(destroySpy).toHaveBeenCalled();

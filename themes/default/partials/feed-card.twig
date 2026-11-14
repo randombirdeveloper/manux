@@ -13,6 +13,8 @@
 {% set authorName = sanitize(authorRawName) %}
 {% set authorAvatar = (card['author']['avatar'] is not empty) ? sanitize(avatar_url(card['author']['avatar'])) : '/assets/images/default-avatar.png' %}
 {% set authorUrl = sanitize((card['author']['url'] ?? '#')) %}
+{% set initials = avatar_initials(authorName) %}
+{% set paletteIndex = avatar_palette_index(authorName, authorId > 0 ? authorId : null) %}
 {% set categoryId = (card['category']['id'] ?? 0) %}
 {% set categorySlug = (card['category']['slug'] ?? '') %}
 {% set categoryRawName = (card['category']['name'] ?? (contentType == 'blog' ? (true ? __('feeds.badge_blog') : '') : (true ? __('feeds.general_category') : ''))) %}
@@ -39,12 +41,14 @@
   <div class="feed-card__header">
     <div class="feed-card__author-info">
       {% if authorId > 0 and authorUrl != '' and authorUrl != '#' %}
-        <a href="{{ authorUrl }}" class="feed-card__avatar-link" title="{{ authorName }}">
-          <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar" loading="lazy" />
+        <a href="{{ authorUrl }}" class="feed-card__avatar-link user-avatar-wrap user-avatar-wrap--circle" title="{{ authorName }}" data-user-avatar>
+          <div class="user-avatar-fallback avatar-fallback avatar-fallback--palette-{{ paletteIndex }}" data-avatar-fallback aria-hidden="true">{{ sanitize(initials) }}</div>
+          <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar user-avatar-img" data-avatar-img loading="lazy" />
         </a>
       {% else %}
-        <span class="feed-card__avatar-link" title="{{ authorName }}">
-          <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar" loading="lazy" />
+        <span class="feed-card__avatar-link user-avatar-wrap user-avatar-wrap--circle" title="{{ authorName }}" data-user-avatar>
+          <div class="user-avatar-fallback avatar-fallback avatar-fallback--palette-{{ paletteIndex }}" data-avatar-fallback aria-hidden="true">{{ sanitize(initials) }}</div>
+          <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar user-avatar-img" data-avatar-img loading="lazy" />
         </span>
       {% endif %}
       <div class="feed-card__meta">

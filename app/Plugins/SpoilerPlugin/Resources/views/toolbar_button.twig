@@ -3,6 +3,6 @@
 <button type="button" id="btnInsertSpoiler" class="wysiwyg-btn" title="{{ btnTitle }}" aria-label="{{ btnTitle }}">
     <i class="fa-solid fa-eye-slash"></i>
 </button>
-{{ '<script>window._spoilerI18n = '  ~  json_encode(spoilerConfig)  ~  ';</script>' }}
+{{ '<script nonce="' ~ csp_nonce() ~ '">window._spoilerI18n = '  ~  json_encode(spoilerConfig)  ~  ';</script>' }}
 {{ '<link rel="stylesheet" href="/plugins/spoiler/spoiler.css">' }}
-{{ '<script src="/plugins/spoiler/spoiler.js" defer></script>' }}
+{{ '<script nonce="' ~ csp_nonce() ~ '" src="/plugins/spoiler/spoiler.js" defer></script>' }}

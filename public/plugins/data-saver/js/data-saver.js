@@ -784,12 +784,12 @@
             }
         });
 
-        document.addEventListener('htmx:afterSwap', () => {
+        document.addEventListener('htmx:after:swap', () => {
             evaluateOptimization(false);
             syncAllControls();
         });
 
-        document.addEventListener('htmx:afterSettle', () => {
+        document.addEventListener('htmx:after:settle', () => {
             syncAllControls();
         });
 

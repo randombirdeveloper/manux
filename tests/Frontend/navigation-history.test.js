@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupProgressBar } from '../../themes/default/assets/js/core/progress-bar.js';
-import { configureHtmx } from '../../themes/default/assets/js/core/app.js';
+import '../../themes/default/assets/js/core/app.js';
 import NavigationAssetManager from '../../themes/default/assets/js/core/asset-manager.js';
+import { abortError, htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
+
+const dispatch = (name, ctx, extra) => {
+  const event = htmxEvent(name, ctx, extra);
+  document.dispatchEvent(event);
+  return event;
+};
 
 describe('Navigation and History Ownership', () => {
   beforeEach(() => {
@@ -20,12 +27,8 @@ describe('Navigation and History Ownership', () => {
     `;
 
     window.scrollTo = vi.fn();
-    window.htmx = {
-      ajax: vi.fn(),
-      config: {},
-    };
+    window.htmx = { ajax: vi.fn(), config: {} };
 
-    configureHtmx();
     setupProgressBar();
     NavigationAssetManager.init();
   });
@@ -43,6 +46,7 @@ describe('Navigation and History Ownership', () => {
     card.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
     expect(clickSpy).toHaveBeenCalled();
+    expect(window.htmx.ajax).not.toHaveBeenCalled();
   });
 
   it('delegates Enter keydown on focused card to the inner link', () => {
@@ -55,70 +59,54 @@ describe('Navigation and History Ownership', () => {
     card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(clickSpy).toHaveBeenCalled();
+    expect(window.htmx.ajax).not.toHaveBeenCalled();
   });
 
   it('does not push history on aborted requests or network errors', () => {
     const pushStateSpy = vi.spyOn(window.history, 'pushState');
-    const detail = { boosted: true, target: document.getElementById('main-content') };
+    const abortedCtx = makeCtx();
+    abortedCtx.superseded = true;
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail }));
-    document.dispatchEvent(new CustomEvent('htmx:abort', { detail }));
+    dispatch('htmx:before:request', abortedCtx);
+    dispatch('htmx:error', abortedCtx, { error: abortError() });
 
-    expect(pushStateSpy).not.toHaveBeenCalled();
-
-    document.dispatchEvent(new CustomEvent('htmx:sendError', { detail }));
-    document.dispatchEvent(new CustomEvent('htmx:timeout', { detail }));
+    const failedCtx = makeCtx({ method: 'POST' });
+    dispatch('htmx:before:request', failedCtx);
+    dispatch('htmx:error', failedCtx, { error: new Error('network') });
 
     expect(pushStateSpy).not.toHaveBeenCalled();
   });
 
-  it('updates history pushState on successful 404 or 403 boosted error swap', () => {
+  it.each([403, 404])('leaves the %i boosted error swap and history update to htmx', (status) => {
     const pushStateSpy = vi.spyOn(window.history, 'pushState');
-    const detail = {
-      boosted: true,
-      target: document.getElementById('main-content'),
-      xhr: { status: 404 },
-      pathInfo: { requestPath: '/not-found-page' },
-      shouldSwap: false,
-      isError: true
-    };
+    const ctx = makeCtx({ status, url: '/not-found-page', text: '<main id="main-content">Missing</main>' });
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail }));
+    const event = dispatch('htmx:before:swap', ctx);
 
-    expect(detail.shouldSwap).toBe(true);
-    expect(pushStateSpy).toHaveBeenCalledWith({}, '', '/not-found-page');
-  });
-
-  it('configures htmx with refreshOnHistoryMiss and historyCacheSize', () => {
-    expect(window.htmx?.config?.refreshOnHistoryMiss).toBe(true);
-    expect(window.htmx?.config?.historyCacheSize).toBe(5);
+    expect(event.defaultPrevented).toBe(false);
+    expect(pushStateSpy).not.toHaveBeenCalled();
   });
 
   it('rejects swap and falls back to full navigation if main-content response lacks main element', () => {
-    const originalLocation = window.location.href;
-    const detail = {
-      target: document.getElementById('main-content'),
-      shouldSwap: true,
-      xhr: {
-        status: 200,
-        responseText: '<div class="only-a-fragment">No main content here</div>',
-        responseURL: '/categories/general',
-      },
-    };
+    const ctx = makeCtx({
+      status: 200,
+      url: '/categories/general',
+      text: '<div class="only-a-fragment">No main content here</div>',
+    });
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail }));
+    dispatch('htmx:before:request', ctx);
+    const event = dispatch('htmx:before:swap', ctx);
 
-    expect(detail.shouldSwap).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
   });
 
-  it('clears pending transition classes while saving history to avoid frozen snapshot', () => {
-    const main = document.getElementById('main-content');
-    main.classList.add('page-content-pending');
-    document.body.classList.add('is-page-transitioning');
+  it('treats a history restore request as a page navigation that raises the before-change event', () => {
+    const beforeChange = vi.fn();
+    document.addEventListener('app:beforePageChange', beforeChange);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeHistorySave'));
+    dispatch('htmx:before:request', makeCtx({ boosted: false, restore: true, target: document.body, url: '/previous' }));
 
-    expect(main.classList.contains('page-content-pending')).toBe(false);
-    expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
+    expect(beforeChange).toHaveBeenCalledTimes(1);
+    document.removeEventListener('app:beforePageChange', beforeChange);
   });
 });

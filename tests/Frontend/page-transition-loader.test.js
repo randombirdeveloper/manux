@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { setupProgressBar } from '../../themes/default/assets/js/core/progress-bar.js';
+import { makeCtx } from './helpers/htmx-ctx.js';
 
 describe('Page Transition & Center Loader Lifecycle Test', () => {
     let dom;
@@ -56,12 +57,10 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
         expect(bar.classList.contains('is-active')).toBe(false);
 
-        const beforeRequestEvent = new window.CustomEvent('htmx:beforeRequest', {
+        const ctx = makeCtx();
+        const beforeRequestEvent = new window.CustomEvent('htmx:before:request', {
             bubbles: true,
-            detail: {
-                boosted: true,
-                target: document.getElementById('main-content'),
-            }
+            detail: { ctx },
         });
         document.dispatchEvent(beforeRequestEvent);
 
@@ -70,12 +69,10 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
     });
 
     it('shows centered theme loader immediately for page transitions', () => {
-        const beforeRequestEvent = new window.CustomEvent('htmx:beforeRequest', {
+        const ctx = makeCtx();
+        const beforeRequestEvent = new window.CustomEvent('htmx:before:request', {
             bubbles: true,
-            detail: {
-                boosted: true,
-                target: document.getElementById('main-content'),
-            }
+            detail: { ctx },
         });
         document.dispatchEvent(beforeRequestEvent);
 
@@ -87,12 +84,10 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
     });
 
     it('retains loader on afterSwap and clears is-page-transitioning and hides center loader on app:pageReady', () => {
-        const beforeRequestEvent = new window.CustomEvent('htmx:beforeRequest', {
+        const ctx = makeCtx();
+        const beforeRequestEvent = new window.CustomEvent('htmx:before:request', {
             bubbles: true,
-            detail: {
-                boosted: true,
-                target: document.getElementById('main-content'),
-            }
+            detail: { ctx },
         });
         document.dispatchEvent(beforeRequestEvent);
 
@@ -101,13 +96,9 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         expect(centerLoader.classList.contains('is-visible')).toBe(true);
         expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
 
-        const afterSwapEvent = new window.CustomEvent('htmx:afterSwap', {
+        const afterSwapEvent = new window.CustomEvent('htmx:after:swap', {
             bubbles: true,
-            detail: {
-                boosted: true,
-                target: document.getElementById('main-content'),
-                __progressNavId: beforeRequestEvent.detail.__progressNavId,
-            }
+            detail: { ctx },
         });
         document.dispatchEvent(afterSwapEvent);
 
@@ -121,7 +112,7 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
             detail: {
                 url: 'https://forum.example.test/forum',
                 root: document.getElementById('main-content'),
-                navigationId: beforeRequestEvent.detail.__navigationId,
+                navigationId: ctx.navigationId,
             }
         });
         document.dispatchEvent(pageReadyEvent);

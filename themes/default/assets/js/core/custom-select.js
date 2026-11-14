@@ -846,9 +846,9 @@ export function initCustomSelects(root = document) {
             });
         });
 
-        ['htmx:afterSwap', 'htmx:load', 'turbo:load'].forEach(evtType => {
+        ['htmx:after:swap', 'htmx:after:init'].forEach(evtType => {
             document.addEventListener(evtType, (e) => {
-                const target = e.detail?.target || e.target || document;
+                const target = (e.detail?.ctx?.target ?? e.target) || e.target || document;
                 convertNativeSelectsToCustomSelects(target);
                 (target.querySelectorAll ? target : document).querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
             });

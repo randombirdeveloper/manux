@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Cache\CacheKeyRegistry;
+use App\Domain\Enums\HtmxHeader;
+use App\Domain\Enums\HttpHeader;
+use App\Http\Headers\VaryHeader;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Services\ThemeResolutionService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -21,41 +26,50 @@ final class HtmxMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-        $isHistoryRestore = strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
-        $isBoosted = strtolower($request->getHeaderLine('HX-Boosted')) === 'true' || $isHistoryRestore;
-        $response = $handler->handle(
-            $request->withAttribute('is_htmx', $isHtmx)
-                    ->withAttribute('is_boosted', $isBoosted)
-                    ->withAttribute('is_history_restore', $isHistoryRestore)
-        );
-        $pushUrl = $request->getAttribute('htmx_push_url');
+        $context = HtmxRequestContext::fromHeaders($request);
+        $response = $handler->handle($request->withAttribute(HtmxRequestContext::ATTRIBUTE, $context));
+        $response = VaryHeader::merge($response, ...HtmxHeader::varying());
 
-        if ($isHtmx && is_string($pushUrl) && $pushUrl !== '') {
-            $response = $response->withHeader('HX-Push-Url', $pushUrl);
+        if ($context->isHtmx) {
+            $response = $this->withLayoutVersion($request, $response);
         }
 
-        if ($isHtmx) {
-            $resolver = $this->themeResolver ?? (
-                function_exists('app') && app()->has(ThemeResolutionService::class)
-                    ? app(ThemeResolutionService::class)
-                    : null
-            );
-            if ($resolver !== null) {
-                $tenantId = (string)($request->getAttribute('tenant_id') ?? ($_SESSION['tenant_id'] ?? 'default'));
-                $context = $resolver->resolveLayoutContext($tenantId);
-                $response = $response->withHeader('X-Layout-Version', (string)$context->version);
-            }
+        return $this->withViewKind($response, $context);
+    }
+
+    private function withLayoutVersion(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $resolver = $this->resolveThemeResolver();
+        if ($resolver === null) {
+            return $response;
         }
 
-        if (!$response->hasHeader('X-View-Kind')) {
-            if ($isBoosted) {
-                $response = $response->withHeader('X-View-Kind', 'page');
-            } elseif ($isHtmx) {
-                $response = $response->withHeader('X-View-Kind', 'fragment');
-            }
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? CacheKeyRegistry::DEFAULT_TENANT);
+        $context = $resolver->resolveLayoutContext($tenantId);
+
+        return $response->withHeader(HttpHeader::LayoutVersion->value, (string)$context->version);
+    }
+
+    private function withViewKind(ResponseInterface $response, HtmxRequestContext $context): ResponseInterface
+    {
+        $viewKind = $context->viewKind();
+        if ($viewKind === null || $response->hasHeader(HttpHeader::ViewKind->value)) {
+            return $response;
         }
 
-        return $response;
+        return $response->withHeader(HttpHeader::ViewKind->value, $viewKind->value);
+    }
+
+    private function resolveThemeResolver(): ?ThemeResolutionService
+    {
+        if ($this->themeResolver !== null) {
+            return $this->themeResolver;
+        }
+
+        if (function_exists('app') && app()->has(ThemeResolutionService::class)) {
+            return app(ThemeResolutionService::class);
+        }
+
+        return null;
     }
 }

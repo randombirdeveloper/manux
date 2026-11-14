@@ -192,8 +192,8 @@ if (typeof document !== 'undefined') {
     initBlogEditor(e.detail?.rootElement || document);
     initBlogComments(e.detail?.rootElement || document);
   });
-  document.addEventListener('htmx:afterSwap', (e) => {
-    initBlogEditor(e.detail?.target || document);
-    initBlogComments(e.detail?.target || document);
+  document.addEventListener('htmx:after:swap', (e) => {
+    initBlogEditor((e.detail?.ctx?.target ?? e.target) || document);
+    initBlogComments((e.detail?.ctx?.target ?? e.target) || document);
   });
 }

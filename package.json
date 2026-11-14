@@ -26,7 +26,6 @@
         "@fortawesome/fontawesome-free": "6.5.1",
         "@playwright/test": "^1.49.1",
         "cross-env": "^10.1.0",
-        "htmx-ext-head-support": "2.0.5",
         "jsdom": "^25.0.1",
         "rollup-plugin-visualizer": "^7.1.1",
         "sweetalert2": "11.22.2",
@@ -52,8 +51,7 @@
         "@tiptap/markdown": "^3.31.3",
         "@tiptap/pm": "^3.31.3",
         "@tiptap/starter-kit": "^3.31.3",
-        "htmx.org": "^2.0.10",
-        "idiomorph": "^0.8.0",
+        "htmx.org": "4.0.0",
         "lowlight": "^3.3.0",
         "sortablejs": "^1.15.7",
         "swiper": "^14.2.0"

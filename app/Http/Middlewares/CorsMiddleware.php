@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Core\Config;
+use App\Domain\Enums\HttpHeader;
+use App\Http\Headers\VaryHeader;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -36,7 +38,7 @@ class CorsMiddleware implements MiddlewareInterface
         }
 
         if ($origin !== '') {
-            return $response->withHeader('Vary', 'Origin');
+            return VaryHeader::merge($response, HttpHeader::Origin);
         }
 
         return $response;
@@ -74,8 +76,9 @@ class CorsMiddleware implements MiddlewareInterface
             ->withHeader('Access-Control-Allow-Methods', $allowedMethods)
             ->withHeader('Access-Control-Allow-Headers', $allowedHeaders)
             ->withHeader('Access-Control-Expose-Headers', $exposedHeaders)
-            ->withHeader('Access-Control-Max-Age', $maxAge)
-            ->withHeader('Vary', 'Origin');
+            ->withHeader('Access-Control-Max-Age', $maxAge);
+
+        $response = VaryHeader::merge($response, HttpHeader::Origin);
 
         if ($originToAllow !== null) {
             $response = $response->withHeader('Access-Control-Allow-Origin', $originToAllow);

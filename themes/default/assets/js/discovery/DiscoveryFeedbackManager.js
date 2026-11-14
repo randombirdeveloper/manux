@@ -53,7 +53,9 @@ export class DiscoveryFeedbackManager {
 
   async sendFeedback(action, targetType, targetId, cardEl) {
     try {
-      const feedbackEndpoint = window.__appConfig?.api?.feedFeedback || '';
+      const feedbackEndpoint = this.controller.container?.getAttribute('data-feedback-endpoint')
+        || window.__appConfig?.api?.feedFeedback
+        || '/api/v1/feed/feedback';
       if (!feedbackEndpoint) return;
       await this.controller.request(feedbackEndpoint, {
         method: 'POST',

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Middlewares;
 
+use App\Domain\Enums\HtmxHeader;
+use App\Domain\Enums\HtmxRequestKind;
+use App\Domain\Enums\HttpHeader;
+use App\Domain\Enums\ViewKind;
+use App\Http\Htmx\HtmxRequestContext;
 use App\Http\Middlewares\HtmxMiddleware;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -21,108 +26,109 @@ final class HtmxMiddlewareTest extends TestCase
         $this->middleware = new HtmxMiddleware();
     }
 
-    public function testNonHtmxRequestPassesThroughWithoutPushUrlHeader(): void
+    public function testNonHtmxRequestGetsFullContextAndNoViewKind(): void
     {
-        $request = new Psr7Request('GET', route_path('threads.index'));
+        $handler = $this->capturingHandler(new Psr7Response(200, ['X-Custom' => 'preserved'], 'content'));
 
-        $handler = new class () implements RequestHandlerInterface {
-            public ?bool $capturedIsHtmx = null;
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
-                return new Psr7Response(200, ['X-Custom' => 'preserved'], 'content');
-            }
-        };
+        $response = $this->middleware->process(new Psr7Request('GET', route_path('threads.index')), $handler);
 
-        $response = $this->middleware->process($request, $handler);
-
-        self::assertFalse($handler->capturedIsHtmx);
-        self::assertFalse($response->hasHeader('HX-Push-Url'));
+        self::assertSame(HtmxRequestKind::Full, $handler->context?->kind);
+        self::assertFalse($handler->context?->isHtmx);
+        self::assertFalse($response->hasHeader(HttpHeader::ViewKind->value));
         self::assertSame('preserved', $response->getHeaderLine('X-Custom'));
         self::assertSame(200, $response->getStatusCode());
     }
 
-    public function testHtmxRequestCaseInsensitiveSetsAttributeAndPushUrlHeader(): void
+    public function testHeaderNamesAreCaseInsensitiveAndPlainHtmxRequestIsFragment(): void
     {
-        $headers = ['hx-request' => 'true'];
-        $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
-            ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=2');
+        $handler = $this->capturingHandler(new Psr7Response(200, [], 'partial_html'));
 
-        $handler = new class () implements RequestHandlerInterface {
-            public ?bool $capturedIsHtmx = null;
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
-                return new Psr7Response(200, [], 'partial_html');
-            }
-        };
+        $response = $this->middleware->process(
+            new Psr7Request('GET', route_path('threads.index'), ['hx-request' => 'true']),
+            $handler
+        );
 
-        $response = $this->middleware->process($request, $handler);
-
-        self::assertTrue($handler->capturedIsHtmx);
-        self::assertTrue($response->hasHeader('HX-Push-Url'));
-        self::assertSame(route_path('threads.index') . '?page=2', $response->getHeaderLine('HX-Push-Url'));
+        self::assertSame(HtmxRequestKind::Fragment, $handler->context?->kind);
+        self::assertTrue($handler->context?->isHtmx);
+        self::assertSame(ViewKind::Fragment->value, $response->getHeaderLine(HttpHeader::ViewKind->value));
     }
 
-    public function testEmptyPushUrlDoesNotAddHeader(): void
+    public function testBoostedRequestIsBoostedNavigationWithPageViewKind(): void
     {
-        $headers = ['HX-Request' => 'true'];
-        $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
-            ->withAttribute('htmx_push_url', '');
+        $handler = $this->capturingHandler(new Psr7Response(200, [], 'full_html'));
 
-        $handler = new class () implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                return new Psr7Response(200, [], 'partial_html');
-            }
-        };
+        $response = $this->middleware->process(
+            new Psr7Request('GET', route_path('leaderboard.index'), [
+                HtmxHeader::Request->value => 'true',
+                HtmxHeader::Boosted->value => 'true',
+            ]),
+            $handler
+        );
 
-        $response = $this->middleware->process($request, $handler);
-
-        self::assertFalse($response->hasHeader('HX-Push-Url'));
+        self::assertSame(HtmxRequestKind::Boosted, $handler->context?->kind);
+        self::assertTrue($handler->context?->isBoostedNavigation());
+        self::assertSame(ViewKind::Page->value, $response->getHeaderLine(HttpHeader::ViewKind->value));
     }
 
-    public function testPushUrlIgnoredWhenNotHtmxRequest(): void
+    public function testHistoryRestoreIsBoostedNavigationWithPageViewKind(): void
     {
-        $request = (new Psr7Request('GET', route_path('threads.index')))
-            ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=3');
+        $handler = $this->capturingHandler(new Psr7Response(200, [], 'full_html'));
 
-        $handler = new class () implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                return new Psr7Response(200, [], 'full_html');
-            }
-        };
+        $response = $this->middleware->process(
+            new Psr7Request('GET', '/categories', [
+                HtmxHeader::Request->value => 'true',
+                HtmxHeader::HistoryRestoreRequest->value => 'true',
+            ]),
+            $handler
+        );
 
-        $response = $this->middleware->process($request, $handler);
-
-        self::assertFalse($response->hasHeader('HX-Push-Url'));
+        self::assertSame(HtmxRequestKind::HistoryRestore, $handler->context?->kind);
+        self::assertTrue($handler->context?->isHistoryRestore());
+        self::assertTrue($handler->context?->isBoostedNavigation());
+        self::assertSame(ViewKind::Page->value, $response->getHeaderLine(HttpHeader::ViewKind->value));
     }
 
-    public function testHtmxBoostedRequestSetsIsBoostedAttribute(): void
+    public function testFullRequestTypeWithoutBoostIsFullPageNotFragment(): void
     {
-        $headers = [
-            'HX-Request' => 'true',
-            'HX-Boosted' => 'true',
-        ];
-        $request = new Psr7Request('GET', route_path('leaderboard.index'), $headers);
+        $handler = $this->capturingHandler(new Psr7Response(200, [], 'full_html'));
 
-        $handler = new class () implements RequestHandlerInterface {
-            public ?bool $capturedIsHtmx = null;
-            public ?bool $capturedIsBoosted = null;
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
-                $this->capturedIsBoosted = $request->getAttribute('is_boosted');
-                return new Psr7Response(200, [], 'full_html');
-            }
-        };
+        $response = $this->middleware->process(
+            new Psr7Request('GET', '/categories', [
+                HtmxHeader::Request->value => 'true',
+                HtmxHeader::RequestType->value => 'full',
+            ]),
+            $handler
+        );
 
-        $response = $this->middleware->process($request, $handler);
+        self::assertSame(HtmxRequestKind::Full, $handler->context?->kind);
+        self::assertTrue($handler->context?->wantsFullPage());
+        self::assertSame(ViewKind::Page->value, $response->getHeaderLine(HttpHeader::ViewKind->value));
+    }
 
-        self::assertTrue($handler->capturedIsHtmx);
-        self::assertTrue($handler->capturedIsBoosted);
-        self::assertSame(200, $response->getStatusCode());
+    public function testExistingViewKindHeaderIsPreserved(): void
+    {
+        $handler = $this->capturingHandler(new Psr7Response(200, [HttpHeader::ViewKind->value => ViewKind::Data->value], '{}'));
+
+        $response = $this->middleware->process(
+            new Psr7Request('GET', '/leaderboard', [HtmxHeader::Request->value => 'true']),
+            $handler
+        );
+
+        self::assertSame(ViewKind::Data->value, $response->getHeaderLine(HttpHeader::ViewKind->value));
+    }
+
+    public function testVaryListsEveryBodyAffectingHtmxHeaderAndKeepsExistingTokens(): void
+    {
+        $handler = $this->capturingHandler(new Psr7Response(200, [HttpHeader::Vary->value => 'Accept-Language'], 'content'));
+
+        $response = $this->middleware->process(new Psr7Request('GET', '/'), $handler);
+
+        $vary = array_map('trim', explode(',', $response->getHeaderLine(HttpHeader::Vary->value)));
+        self::assertSame('Accept-Language', $vary[0]);
+        foreach (HtmxHeader::varying() as $header) {
+            self::assertContains($header->value, $vary);
+        }
+        self::assertCount(count(array_unique($vary)), $vary);
     }
 
     public function testHtmxRequestAddsLayoutVersionHeader(): void
@@ -132,48 +138,46 @@ final class HtmxMiddlewareTest extends TestCase
         $mockResolver->method('resolveLayoutContext')->willReturn($context);
 
         $middleware = new HtmxMiddleware($mockResolver);
-        $headers = ['HX-Request' => 'true'];
-        $request = (new Psr7Request('GET', '/topics', $headers))
+        $request = (new Psr7Request('GET', '/topics', [HtmxHeader::Request->value => 'true']))
             ->withAttribute('tenant_id', 'tenant_1');
 
-        $handler = new class () implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                return new Psr7Response(200, [], 'partial_html');
-            }
-        };
+        $response = $middleware->process($request, $this->capturingHandler(new Psr7Response(200, [], 'partial_html')));
 
-        $response = $middleware->process($request, $handler);
-        self::assertTrue($response->hasHeader('X-Layout-Version'));
-        self::assertSame('3', $response->getHeaderLine('X-Layout-Version'));
+        self::assertSame('3', $response->getHeaderLine(HttpHeader::LayoutVersion->value));
     }
 
-    public function testHtmxHistoryRestoreRequestSetsIsBoostedAndPageKind(): void
+    public function testLayoutVersionHeaderIsAbsentForNonHtmxRequests(): void
     {
-        $headers = [
-            'HX-Request' => 'true',
-            'HX-History-Restore-Request' => 'true',
-        ];
-        $request = new Psr7Request('GET', '/categories', $headers);
+        $mockResolver = $this->createMock(\App\Services\ThemeResolutionService::class);
+        $mockResolver->expects(self::never())->method('resolveLayoutContext');
 
-        $handler = new class () implements RequestHandlerInterface {
-            public ?bool $capturedIsHtmx = null;
-            public ?bool $capturedIsBoosted = null;
-            public ?bool $capturedIsHistoryRestore = null;
+        $response = (new HtmxMiddleware($mockResolver))->process(
+            new Psr7Request('GET', '/topics'),
+            $this->capturingHandler(new Psr7Response(200, [], 'full_html'))
+        );
+
+        self::assertFalse($response->hasHeader(HttpHeader::LayoutVersion->value));
+    }
+
+    private function capturingHandler(ResponseInterface $response): object
+    {
+        return new class ($response) implements RequestHandlerInterface {
+            public ?HtmxRequestContext $context = null;
+
+            public function __construct(private readonly ResponseInterface $response)
+            {
+            }
+
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
-                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
-                $this->capturedIsBoosted = $request->getAttribute('is_boosted');
-                $this->capturedIsHistoryRestore = $request->getAttribute('is_history_restore');
-                return new Psr7Response(200, [], 'full_html');
+                $this->context = HtmxRequestContext::fromRequest($request);
+                $attribute = $request->getAttribute(HtmxRequestContext::ATTRIBUTE);
+                if (!$attribute instanceof HtmxRequestContext) {
+                    throw new \LogicException('context attribute missing');
+                }
+
+                return $this->response;
             }
         };
-
-        $response = $this->middleware->process($request, $handler);
-
-        self::assertTrue($handler->capturedIsHtmx);
-        self::assertTrue($handler->capturedIsBoosted);
-        self::assertTrue($handler->capturedIsHistoryRestore);
-        self::assertSame('page', $response->getHeaderLine('X-View-Kind'));
     }
 }

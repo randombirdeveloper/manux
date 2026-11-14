@@ -26,7 +26,7 @@ final class AdminSpaNavigationContractTest extends TestCase
 
         $headScripts = $this->loader->renderScripts(false);
         $htmxPos = strpos($headScripts, 'id="script-htmx"');
-        $headSupportPos = strpos($headScripts, 'id="script-htmx_ext_head_support"');
+        $headSupportPos = strpos($headScripts, 'id="script-htmx_ext_head"');
         $spaNavPos = strpos($headScripts, 'id="script-admin_spa_navigation_js"');
         $themeBootstrapPos = strpos($headScripts, 'id="script-admin_theme_bootstrap_js"');
 
@@ -47,7 +47,7 @@ final class AdminSpaNavigationContractTest extends TestCase
 
         $content = (string)file_get_contents($layoutFile);
         self::assertStringContainsString('hx-head="merge"', $content);
-        self::assertStringContainsString('hx-ext="head-support"', $content);
+        self::assertStringNotContainsString('hx-ext', $content);
         self::assertStringContainsString('data-admin-spa="on"', $content);
         self::assertStringContainsString('id="admin-spa-progress-bar"', $content);
         self::assertStringContainsString('id="main-content"', $content);

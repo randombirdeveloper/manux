@@ -953,11 +953,11 @@
         manager.syncControls(document);
     }
 
-    document.addEventListener('htmx:afterSwap', (e) => {
+    document.addEventListener('htmx:after:swap', (e) => {
         const target = e.target instanceof Element ? e.target : document;
         manager.syncControls(target);
     });
-    document.addEventListener('htmx:historyRestore', () => {
+    document.addEventListener('app:historyRestored', () => {
         manager.syncControls(document);
     });
     window.addEventListener('popstate', () => {

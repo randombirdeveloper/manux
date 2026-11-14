@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
 import NavigationAssetManager from '../../themes/default/assets/js/core/asset-manager.js';
 
 describe('NavigationAssetManager Contract and Lifecycle', () => {
@@ -195,15 +196,7 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
       })
     );
 
-    const beforeReqEvent = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: true,
-        target: mainContent,
-        pathInfo: { requestPath: '/threads/1' },
-      },
-    });
-    document.dispatchEvent(beforeReqEvent);
+    document.dispatchEvent(htmxEvent('htmx:before:request', makeCtx({ target: mainContent, url: '/threads/1' })));
 
     expect(beforeChangeSpy).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -300,21 +293,20 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     expect(calledForPage1).toBe(false);
   });
 
-  it('handles htmx:historyRestore cleanly with history transitionType', async () => {
+  it('treats a history restore request as a history transition and raises pageReady', async () => {
     const pageReadySpy = vi.fn();
     document.addEventListener('app:pageReady', pageReadySpy);
 
-    const scriptTag = document.createElement('script');
-    scriptTag.id = 'navigation-assets';
-    scriptTag.type = 'application/json';
-    scriptTag.textContent = JSON.stringify({
+    const manifest = {
       scope: 'forum',
       styles: [{ handle: 'theme_core', id: 'style-theme_core', url: '/css/style.css' }],
       scripts: [],
-    });
-    document.head.appendChild(scriptTag);
+    };
+    const html = `<main id="main-content"></main><script id="navigation-assets" type="application/json">${JSON.stringify(manifest)}</script>`;
+    const ctx = makeCtx({ boosted: false, restore: true, target: document.body, url: '/previous', text: html });
 
-    document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx));
+    document.dispatchEvent(htmxEvent('htmx:after:swap', ctx));
 
     const link = document.querySelector('link[id^="style-theme_core"]');
     if (link && typeof link.onload === 'function') {
@@ -331,7 +323,6 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
       })
     );
   });
-
   it('preserves type="module" on dynamically loaded scripts', async () => {
     const manifestScripts = [
       { handle: 'test_module_js', id: 'script-test_module_js', url: '/js/test-module.js', type: 'module', attributes: {} },
@@ -379,40 +370,17 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     mainContent.id = 'main-content';
     document.body.appendChild(mainContent);
 
-    const abortSpy1 = vi.fn();
-    const xhr1 = { abort: abortSpy1, readyState: 1 };
+    const ctx1 = makeCtx({ target: mainContent, url: '/threads/1' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx1));
 
-    const event1 = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: true,
-        target: mainContent,
-        verb: 'get',
-        xhr: xhr1,
-        pathInfo: { requestPath: '/threads/1' },
-      },
-    });
-    document.dispatchEvent(event1);
+    expect(ctx1.request.abort).not.toHaveBeenCalled();
 
-    expect(abortSpy1).not.toHaveBeenCalled();
+    const ctx2 = makeCtx({ target: mainContent, url: '/threads/2' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx2));
 
-    const abortSpy2 = vi.fn();
-    const xhr2 = { abort: abortSpy2, readyState: 1 };
-
-    const event2 = new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: true,
-        target: mainContent,
-        verb: 'get',
-        xhr: xhr2,
-        pathInfo: { requestPath: '/threads/2' },
-      },
-    });
-    document.dispatchEvent(event2);
-
-    expect(abortSpy1).toHaveBeenCalledTimes(1);
-    expect(abortSpy2).not.toHaveBeenCalled();
+    expect(ctx1.request.abort).toHaveBeenCalledTimes(1);
+    expect(ctx1.superseded).toBe(true);
+    expect(ctx2.request.abort).not.toHaveBeenCalled();
   });
 
   it('does NOT abort POST/PUT/DELETE or non-page component requests', () => {
@@ -422,92 +390,45 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     mainContent.id = 'main-content';
     document.body.appendChild(mainContent);
 
-    const abortSpyGet = vi.fn();
-    const xhrGet = { abort: abortSpyGet };
+    const getCtx = makeCtx({ target: mainContent, url: '/threads/1' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', getCtx));
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: true,
-        target: mainContent,
-        verb: 'get',
-        xhr: xhrGet,
-        pathInfo: { requestPath: '/threads/1' },
-      },
-    }));
+    const postCtx = makeCtx({ boosted: false, method: 'POST', target: mainContent, url: '/api/like' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', postCtx));
 
-    const abortSpyPost = vi.fn();
-    const xhrPost = { abort: abortSpyPost };
-
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: false,
-        target: mainContent,
-        verb: 'post',
-        xhr: xhrPost,
-        pathInfo: { requestPath: '/api/like' },
-      },
-    }));
-
-    expect(abortSpyGet).not.toHaveBeenCalled();
-    expect(abortSpyPost).not.toHaveBeenCalled();
+    expect(getCtx.request.abort).not.toHaveBeenCalled();
+    expect(postCtx.request.abort).not.toHaveBeenCalled();
 
     const componentDiv = document.createElement('div');
     componentDiv.id = 'dropdown-menu';
     document.body.appendChild(componentDiv);
 
-    const abortSpyComponent = vi.fn();
-    const xhrComponent = { abort: abortSpyComponent };
+    const componentCtx = makeCtx({ boosted: false, target: componentDiv, url: '/api/notifications', source: document.createElement('button') });
+    document.dispatchEvent(htmxEvent('htmx:before:request', componentCtx));
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      bubbles: true,
-      detail: {
-        boosted: false,
-        target: componentDiv,
-        verb: 'get',
-        xhr: xhrComponent,
-        pathInfo: { requestPath: '/api/notifications' },
-        elt: document.createElement('button'),
-      },
-    }));
-
-    expect(abortSpyGet).not.toHaveBeenCalled();
+    expect(getCtx.request.abort).not.toHaveBeenCalled();
+    expect(componentCtx.request.abort).not.toHaveBeenCalled();
   });
 
-  it('prevents DOM swap in htmx:beforeSwap for superseded stale requests and allows latest', () => {
+  it('prevents DOM swap in htmx:before:swap for superseded stale requests and allows latest', () => {
     NavigationAssetManager.init();
 
     const mainContent = document.createElement('main');
     mainContent.id = 'main-content';
     document.body.appendChild(mainContent);
 
-    const xhr1 = { abort: vi.fn() };
-    const detail1 = {
-      boosted: true,
-      target: mainContent,
-      verb: 'get',
-      xhr: xhr1,
-      pathInfo: { requestPath: '/page-1' },
-      shouldSwap: true,
-    };
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: detail1 }));
+    const ctx1 = makeCtx({ target: mainContent, url: '/page-1', text: '<main id="main-content">1</main>' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx1));
 
-    const xhr2 = { abort: vi.fn() };
-    const detail2 = {
-      boosted: true,
-      target: mainContent,
-      verb: 'get',
-      xhr: xhr2,
-      pathInfo: { requestPath: '/page-2' },
-      shouldSwap: true,
-    };
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: detail2 }));
+    const ctx2 = makeCtx({ target: mainContent, url: '/page-2', text: '<main id="main-content">2</main>' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', ctx2));
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: detail1 }));
-    expect(detail1.shouldSwap).toBe(false);
+    const staleSwap = htmxEvent('htmx:before:swap', ctx1);
+    document.dispatchEvent(staleSwap);
+    expect(staleSwap.defaultPrevented).toBe(true);
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: detail2 }));
-    expect(detail2.shouldSwap).toBe(true);
+    const latestSwap = htmxEvent('htmx:before:swap', ctx2);
+    document.dispatchEvent(latestSwap);
+    expect(latestSwap.defaultPrevented).toBe(false);
   });
 });

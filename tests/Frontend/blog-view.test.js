@@ -199,10 +199,10 @@ describe('Blog View Mode Component', () => {
   it('handles htmx lifecycle events idempotently', () => {
     initBlogViewMode(document);
 
-    const swapEvent = new CustomEvent('htmx:afterSwap', { detail: { target: document.body } });
+    const swapEvent = new CustomEvent('htmx:after:swap', { detail: { target: document.body } });
     document.dispatchEvent(swapEvent);
 
-    const restoreEvent = new CustomEvent('htmx:historyRestore');
+    const restoreEvent = new CustomEvent('app:historyRestored');
     document.dispatchEvent(restoreEvent);
 
     const sidebarBtn = document.querySelector('[data-blog-view-mode="sidebar"]');

@@ -291,9 +291,7 @@ describe('dm dynamic messaging, new chat, and lifecycle', () => {
     const sse = mockEventSourceInstances[0];
     const appEl = document.getElementById('dm-messenger-app');
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeCleanupElement', {
-      detail: { target: appEl },
-    }));
+    appEl.dispatchEvent(new CustomEvent('htmx:before:cleanup', { bubbles: true }));
 
     expect(sse.close).toHaveBeenCalled();
     expect(appEl.__messagesInitialized).toBe(false);

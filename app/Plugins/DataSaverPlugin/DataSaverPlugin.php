@@ -88,12 +88,10 @@ class DataSaverPlugin
             ];
             $encodedI18n = json_encode($i18n, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
             $moduleAttr = ($isModule || str_starts_with($scriptUrl, '/build/')) ? ' type="module"' : '';
-            $nonce = (function_exists('app') && app()->has(\App\Http\Security\CspNonceProvider::class))
-                ? app(\App\Http\Security\CspNonceProvider::class)->getNonce()
-                : '';
+            $nonce = function_exists('csp_nonce') ? csp_nonce() : '';
             $nonceAttr = $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
-            return '<script' . $nonceAttr . '>window.DataSaverI18n=' . ($encodedI18n !== false ? $encodedI18n : '{}') . ';</script>' .
-                '<script' . $nonceAttr . $moduleAttr . ' src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
+            return '<script id="data-saver-i18n" type="application/json" hx-preserve="true">' . ($encodedI18n !== false ? $encodedI18n : '{}') . '</script>' .
+                '<script' . $nonceAttr . $moduleAttr . ' src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer hx-preserve="true"></script>';
         });
 
         ThemeHookEngine::getInstance()->addHook('thread_actions_offline', function (mixed $thread = null): string {

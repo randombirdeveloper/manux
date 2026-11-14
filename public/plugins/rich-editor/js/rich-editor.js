@@ -925,12 +925,12 @@
         initAllEditors(document);
     }
 
-    document.addEventListener('htmx:afterSwap', (e) => {
-        initAllEditors(e.detail?.target || document);
+    document.addEventListener('htmx:after:swap', (e) => {
+        initAllEditors((e.detail?.ctx?.target ?? e.target) || document);
     });
 
-    document.addEventListener('htmx:afterSettle', (e) => {
-        initAllEditors(e.detail?.target || document);
+    document.addEventListener('htmx:after:settle', (e) => {
+        initAllEditors((e.detail?.ctx?.target ?? e.target) || document);
     });
 
     window.RichEditorInstance = RichEditorInstance;

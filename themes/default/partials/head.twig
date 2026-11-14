@@ -29,7 +29,8 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="app-config" content="{{ headModel.getAppConfigJson() }}">
-    <meta name="htmx-config" content='{"refreshOnHistoryMiss":true,"historyCacheSize":20}'>
+    <meta name="htmx-config" hx-preserve="true" content='{"defaultSwap":"innerHTML","includeIndicatorCSS":false,"history":true,"transitions":true,"noSwap":[204,304,"419","5xx"],"extensions":"hx-head,preload","inlineScriptNonce":"{{ csp_nonce() }}"}'>
+    {% include 'partials/navigation_config.twig' %}
     <meta data-swal-config
           data-swal-ok="{{ sanitize(__('admin.common.ok')) }}"
           data-swal-cancel="{{ sanitize(__('admin.common.cancel')) }}"
@@ -72,7 +73,8 @@
     {{ hook('content_shield_head') }}
     {{ hook('cookie_consent_head') }}
 </head>
-<body class="site-shell" hx-boost="true" hx-ext="head-support">
+<body class="site-shell" hx-boost:inherited="true">
+    <div id="page-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="{{ sanitize(__('theme.navigation.page_changed')) }}" hx-preserve="true"></div>
     <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true" hx-preserve="true"></div>
     <div id="spa-center-loader" class="spa-center-loader" data-loading-text="{{ sanitize(__('theme.navigation.loading_page')) }}" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true" hx-preserve="true">
         <span class="spa-center-loader__spinner" aria-hidden="true"></span>

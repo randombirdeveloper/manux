@@ -97,7 +97,17 @@ export function deleteSavedThread(threadId) {
 }
 
 export async function saveThreadForOffline(threadId) {
-    const i18n = window.DataSaverI18n || {};
+    let i18n = window.DataSaverI18n || null;
+    if (!i18n && typeof document !== 'undefined') {
+        const el = document.getElementById('data-saver-i18n');
+        if (el) {
+            try {
+                i18n = JSON.parse(el.textContent || '{}');
+                window.DataSaverI18n = i18n;
+            } catch {}
+        }
+    }
+    i18n = i18n || {};
     try {
         const db = await openDatabase();
         if (!db) return;

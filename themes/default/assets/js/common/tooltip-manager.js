@@ -151,7 +151,6 @@ function showTooltip(target) {
     tip.insertBefore(document.createTextNode(text), arrowEl);
 
     tip.classList.remove('app-floating-tooltip--visible', 'app-floating-tooltip--top', 'app-floating-tooltip--bottom');
-    tip.style.display = 'block';
 
     const rect = target.getBoundingClientRect();
     const tipRect = tip.getBoundingClientRect();
@@ -172,13 +171,14 @@ function showTooltip(target) {
     if (left < minLeft) left = minLeft;
     if (left > maxLeft) left = maxLeft;
 
-    tip.style.top = `${Math.round(top)}px`;
-    tip.style.left = `${Math.round(left)}px`;
-
-    const targetCenter = rect.left + (rect.width / 2);
-    const arrowLeft = Math.max(8, Math.min(tipRect.width - 8, targetCenter - left));
-    if (arrowEl) {
-      arrowEl.style.left = `${Math.round(arrowLeft)}px`;
+    if (typeof window !== 'undefined' && window.CspStyleRegistry) {
+      window.CspStyleRegistry.apply(tip, {
+        top: `${Math.round(top)}px`,
+        left: `${Math.round(left)}px`
+      });
+    } else {
+      tip.style.top = `${Math.round(top)}px`;
+      tip.style.left = `${Math.round(left)}px`;
     }
 
     tip.classList.add(isBottom ? 'app-floating-tooltip--bottom' : 'app-floating-tooltip--top');
@@ -192,6 +192,9 @@ function hideTooltip() {
   restoreNativeTitles();
   activeTarget = null;
   if (tooltipEl) {
+    if (typeof window !== 'undefined' && window.CspStyleRegistry) {
+      window.CspStyleRegistry.clear(tooltipEl);
+    }
     tooltipEl.classList.remove('app-floating-tooltip--visible');
     tooltipEl.setAttribute('aria-hidden', 'true');
   }

@@ -20,7 +20,7 @@ if (typeof document !== 'undefined') {
   } else {
     initTierEditor();
   }
-  document.addEventListener('htmx:afterSwap', initTierEditor);
+  document.addEventListener('htmx:after:swap', initTierEditor);
 }
 
 export { initTierEditor };

@@ -151,6 +151,24 @@ export function initBlogFilterToggle(scope = document) {
 
 export function initDynamicStyles(scope = document) {
     const root = scope || document;
+    if (typeof window !== 'undefined' && window.CspStyleRegistry) {
+        root.querySelectorAll('[data-cat-color]').forEach((el) => {
+            const c = el.dataset.catColor;
+            if (c) {
+                if (el.classList.contains('blog-badge') || el.classList.contains('blog-card__category')) {
+                    window.CspStyleRegistry.apply(el, { 'background-color': c + '20', 'color': c });
+                } else {
+                    window.CspStyleRegistry.apply(el, { 'background-color': c });
+                }
+            }
+        });
+        root.querySelectorAll('[data-bg-color]').forEach((el) => {
+            if (el.dataset.bgColor) {
+                window.CspStyleRegistry.apply(el, { 'background-color': el.dataset.bgColor });
+            }
+        });
+        return;
+    }
     root.querySelectorAll('[data-tag-color]').forEach((el) => {
         el.style.setProperty('--tag-color', el.dataset.tagColor);
     });
@@ -252,11 +270,11 @@ if (typeof window !== 'undefined') {
         initBlogViewMode();
     });
 
-    document.addEventListener('htmx:afterSwap', () => {
+    document.addEventListener('htmx:after:swap', () => {
         initBlogViewMode();
     });
 
-    document.addEventListener('htmx:historyRestore', () => {
+    document.addEventListener('app:historyRestored', () => {
         initBlogViewMode();
     });
 }

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { ApiClient } from '../../themes/default/assets/js/core/api-client.js';
+import { htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
 
 describe('CSRF auto-retry functionality', () => {
     beforeEach(() => {
@@ -54,32 +55,21 @@ describe('CSRF auto-retry functionality', () => {
         expect(meta?.content).toBe('new-csrf-token-xyz');
     });
 
-    it('htmx beforeSwap catches 419, suppresses swap and calls refresh and ajax', () => {
-        let ajaxCalled = false;
-        window.htmx = {
-            ajax: (verb, path, config) => {
-                ajaxCalled = true;
-            },
-        };
-
-        const event = new CustomEvent('htmx:beforeSwap', {
-            detail: {
-                xhr: { status: 419 },
-                shouldSwap: true,
-                isError: true,
-                target: document.body,
-                requestConfig: {
-                    verb: 'POST',
-                    path: '/threads',
-                    headers: {},
-                    parameters: {},
-                },
-            },
-        });
-
-        document.dispatchEvent(event);
-
-        expect(event.detail.shouldSwap).toBe(false);
-        expect(event.detail.isError).toBe(false);
+    it('htmx after:request catches 419, suppresses the swap and issues a retry through htmx.ajax', async () => {
+    const ajax = vi.fn();
+    window.htmx = { ajax };
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ token: 'retry-token' }),
     });
+
+    const ctx = makeCtx({ method: 'POST', status: 419, url: '/threads' });
+    const event = htmxEvent('htmx:after:request', ctx);
+
+    document.dispatchEvent(event);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(ajax).toHaveBeenCalledTimes(1);
+  });
 });

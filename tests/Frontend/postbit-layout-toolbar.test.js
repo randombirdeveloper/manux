@@ -122,7 +122,7 @@ describe('Postbit Layout Toolbar Integration', () => {
         const switchEl = document.querySelector('.postbit-layout-switch');
         const hBtn = document.querySelector('[data-postbit-mode="horizontal"]');
 
-        document.dispatchEvent(new Event('htmx:afterSwap'));
+        document.dispatchEvent(new Event('htmx:after:swap'));
         expect(switchEl.hidden).toBe(true);
 
         hBtn.click();

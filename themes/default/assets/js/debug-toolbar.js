@@ -134,18 +134,19 @@ export function updateToolbarMetricsFromData(data) {
 }
 
 export function handleHtmxResponse(evt) {
-    const xhr = evt && evt.detail && evt.detail.xhr;
-    if (!xhr || typeof xhr.getResponseHeader !== 'function') {
+    const headers = evt && evt.detail && evt.detail.ctx && evt.detail.ctx.response && evt.detail.ctx.response.headers;
+    if (!headers || typeof headers.get !== 'function') {
         return;
     }
-    const header = xhr.getResponseHeader('X-Debug-Toolbar');
+    const header = headers.get('X-Debug-Toolbar');
     if (!header) {
         return;
     }
     try {
         const data = JSON.parse(header);
         updateToolbarMetricsFromData(data);
-    } catch {
+    } catch (error) {
+        console.error(error);
     }
 }
 
@@ -219,9 +220,8 @@ if (typeof document !== 'undefined') {
         }
     });
 
-    document.addEventListener('htmx:afterOnLoad', handleHtmxResponse);
-    document.addEventListener('htmx:afterRequest', handleHtmxResponse);
-    document.addEventListener('htmx:afterSwap', function () {
+    document.addEventListener('htmx:after:request', handleHtmxResponse);
+    document.addEventListener('htmx:after:swap', function () {
         updateMobileBarOffset(document.getElementById('manux-debug-toolbar'));
     });
 }

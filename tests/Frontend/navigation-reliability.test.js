@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import NavigationAssetManager from '../../themes/default/assets/js/core/asset-manager.js';
 import { setupProgressBar } from '../../themes/default/assets/js/core/app.js';
+import { abortError, htmxEvent, makeCtx } from './helpers/htmx-ctx.js';
 
 const buildMain = () => {
   document.body.innerHTML = `
@@ -60,12 +61,9 @@ describe('Navigation reliability', () => {
     window.preparePageForCommit = vi.fn(() => new Promise(() => undefined));
     mainEl.classList.add('page-content-pending');
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      detail: { boosted: true, target: mainEl, verb: 'get', pathInfo: { requestPath: '/stuck' } },
-    }));
-    document.dispatchEvent(new CustomEvent('htmx:afterSwap', {
-      detail: { boosted: true, target: mainEl, verb: 'get', pathInfo: { requestPath: '/stuck' }, xhr: { responseText: '' } },
-    }));
+    const stuckCtx = makeCtx({ target: mainEl, url: '/stuck' });
+    document.dispatchEvent(htmxEvent('htmx:before:request', stuckCtx));
+    document.dispatchEvent(htmxEvent('htmx:after:swap', stuckCtx));
     expect(mainEl.classList.contains('page-content-pending')).toBe(true);
 
     await vi.advanceTimersByTimeAsync(13000);
@@ -75,9 +73,7 @@ describe('Navigation reliability', () => {
 
   it('keeps the current page visible while a boosted request is in flight', () => {
     setupProgressBar();
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
-      detail: { boosted: true, target: mainEl },
-    }));
+    document.dispatchEvent(htmxEvent('htmx:before:request', makeCtx({ target: mainEl })));
 
     expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
     expect(mainEl.classList.contains('page-content-pending')).toBe(false);
@@ -88,13 +84,14 @@ describe('Navigation reliability', () => {
     vi.useFakeTimers();
     setupProgressBar();
     const bar = document.getElementById('spa-progress-bar');
-    const abortedXhr = { status: 0 };
-    const newerXhr = { status: 0 };
+    const abortedCtx = makeCtx({ target: mainEl });
+    const newerCtx = makeCtx({ target: mainEl });
 
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: { boosted: true, target: mainEl, xhr: abortedXhr } }));
-    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: { boosted: true, target: mainEl, xhr: newerXhr } }));
+    document.dispatchEvent(htmxEvent('htmx:before:request', abortedCtx));
+    document.dispatchEvent(htmxEvent('htmx:before:request', newerCtx));
 
-    document.dispatchEvent(new CustomEvent('htmx:afterRequest', { detail: { boosted: true, target: mainEl, xhr: abortedXhr, successful: false } }));
+    abortedCtx.superseded = true;
+    document.dispatchEvent(htmxEvent('htmx:error', abortedCtx, { error: abortError() }));
 
     expect(bar.classList.contains('is-error')).toBe(false);
     expect(bar.classList.contains('is-active')).toBe(true);
@@ -102,22 +99,16 @@ describe('Navigation reliability', () => {
   });
 
   it('applies a bounded timeout only to boosted GET page navigations', () => {
-    const boosted = new CustomEvent('htmx:configRequest', {
-      detail: { headers: { 'HX-Boosted': 'true' }, verb: 'get' },
-    });
+    const boosted = htmxEvent('htmx:config:request', makeCtx({ target: mainEl }));
     document.dispatchEvent(boosted);
-    expect(boosted.detail.timeout).toBe(15000);
+    expect(boosted.detail.ctx.request.timeout).toBe(15000);
 
-    const post = new CustomEvent('htmx:configRequest', {
-      detail: { headers: { 'HX-Boosted': 'true' }, verb: 'post' },
-    });
+    const post = htmxEvent('htmx:config:request', makeCtx({ method: 'POST', target: mainEl }));
     document.dispatchEvent(post);
-    expect(post.detail.timeout).toBeUndefined();
+    expect(post.detail.ctx.request.timeout).toBeUndefined();
 
-    const component = new CustomEvent('htmx:configRequest', {
-      detail: { headers: {}, verb: 'get' },
-    });
+    const component = htmxEvent('htmx:config:request', makeCtx({ boosted: false, target: document.createElement('div') }));
     document.dispatchEvent(component);
-    expect(component.detail.timeout).toBeUndefined();
+    expect(component.detail.ctx.request.timeout).toBeUndefined();
   });
 });
