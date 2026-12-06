@@ -1,259 +1,200 @@
-# Manux
+<div align="center">
+  <h1>Manux</h1>
+  <p>
+    <strong>Modular manga, manhwa, and anime community platform built on DDD, Hexagonal Architecture, CQRS, and Twig V5 + HTMX.</strong><br />
+    <sub>9 bounded contexts, 66+ declarative extensions, Transactional Outbox, Mercure SSE, and zero-raw-SQL domain core.</sub>
+  </p>
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.3%2B%20%7C%208.4-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Architecture](https://img.shields.io/badge/Architecture-Hexagonal%20%2F%20DDD%20%2F%20CQRS-blue)](docs/memory/01_architecture.md)
-[![Quality Gate](https://img.shields.io/badge/PHPStan-Level%208%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-3%2C300%2B%20Passed-success)](tests/)
-[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR%20%7C%20DE-orange)](lang/)
+  <br />
 
-High-performance, modular platform built on **Domain-Driven Design (DDD)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Transactional Outbox Pattern**, **Multi-tenancy**, and **Twig V5 / HTMX** reactive presentation.
+  <p align="center">
+    <a href="#technology-stack"><img src="https://img.shields.io/badge/PHP_8.3%2B_%7C_8.4-0F172A?style=for-the-badge&logo=php&logoColor=818CF8" alt="PHP 8.3+ and 8.4" height="24" /></a>&nbsp;<a href="#modern-frontend-and-ux-stack"><img src="https://img.shields.io/badge/HTMX_%2B_Twig_V5-0F172A?style=for-the-badge&logo=htmx&logoColor=38BDF8" alt="HTMX and Twig V5" height="24" /></a>&nbsp;<a href="#quick-start"><img src="https://img.shields.io/badge/Docker_Ready-0F172A?style=for-the-badge&logo=docker&logoColor=60A5FA" alt="Docker Ready" height="24" /></a>&nbsp;<a href="#testing-and-quality-assurance"><img src="https://img.shields.io/badge/PHPStan_Level_8-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjJzOC00IDgtMTBWNWwtOC0zLTggM3Y3YzAgNiA4IDEwIDggMTB6Ii8%2BPHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg%3D%3D" alt="PHPStan Level 8" height="24" /></a>&nbsp;<a href="#testing-and-quality-assurance"><img src="https://img.shields.io/badge/3%2C300%2B_Tests-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkRENEJGIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSIyMCA2IDkgMTcgNCAxMiIvPjwvc3ZnPg%3D%3D" alt="3,300+ Tests Passing" height="24" /></a>&nbsp;<a href="#license"><img src="https://img.shields.io/badge/MIT_License-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEgOGEyIDIgMCAwIDAtMS0xLjczbC03LTRhMiAyIDAgMCAwLTIgMGwtNyA0QTIgMiAwIDAgMCAzIDh2OGEyIDIgMCAwIDAgMSAxLjczbDcgNGEyIDIgMCAwIDAgMiAwbDctNEEyIDIgMCAwIDAgMjEgMTZaIi8%2BPHBhdGggZD0ibTMuMyA3IDguNyA1IDguNy01TTEyIDIyVjEyIi8%2BPC9zdmc%2B" alt="MIT License" height="24" /></a>
+  </p>
+
+  <br />
+
+  <p>
+    <sub>
+      <a href="#overview">Overview</a> &nbsp;·&nbsp;
+      <a href="#visual-showcase">Showcase</a> &nbsp;·&nbsp;
+      <a href="#system-architecture">Architecture</a> &nbsp;·&nbsp;
+      <a href="#featured-plugins">Plugins</a> &nbsp;·&nbsp;
+      <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+      <a href="#testing-and-quality-assurance">Testing</a> &nbsp;·&nbsp;
+      <a href="#license">License</a>
+    </sub>
+  </p>
+</div>
+
+<br />
+
+<p align="center">
+  <img src="docs/screenshots/homepage.png" alt="Manux Community Discussion Hub and Category Stream" width="96%" />
+</p>
 
 ---
 
-## 🌟 Executive Overview
+## Overview
 
-**Manux** is designed for modern, high-traffic discussion platforms, manga & anime community portals, content networks, and community hubs.
+**Manux** is engineered for high-traffic manga, manhwa, and anime community hubs, discussion networks, and multi-tenant portals.
 
-Unlike legacy engines, Manux enforces strict architectural boundaries:
-- **Zero Raw SQL & Direct PDO in Domain/Application**: 100% type-safe `EntityManager`, `QueryBuilder`, and port abstractions.
-- **Strict Invariants**: Zero comments, zero hardcoded user-facing strings (multilingual dictionary keys across English, Turkish, and German), and zero magic strings via standard `BackedEnum` usage.
-- **High Concurrency & Resilience**: Redis caching, Redlock distributed locking, circuit breakers, asynchronous event queues via Transactional Outbox, and cursor-based (`KeysetCursor`) pagination.
-
----
-
-## 📸 Visual Showcase
-
-### Community Discussion Hub & Category Stream
-![Forum Homepage](docs/screenshots/homepage.png)
-
-### Administration Control Center
-| Administration Dashboard & Metric Overview | Admin Security Wall & Theme Customizer |
-| :---: | :---: |
-| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin Login Wall](docs/screenshots/admin.png) |
+- **Zero Raw SQL in Domain/Application:** 100% type-safe `EntityManager`, `QueryBuilder`, and port abstractions.
+- **Strict Architectural Invariants:** Zero code comments, zero hardcoded user-facing strings (full English, Turkish, and German dictionaries), and zero magic strings via `BackedEnum`.
+- **High Concurrency &amp; Resilience:** Redis caching, Redlock distributed locking, circuit breakers, asynchronous event delivery via Transactional Outbox, and keyset cursor pagination (`KeysetCursor`).
 
 ---
 
-## 🏛️ System Architecture
+## Visual Showcase
 
-### 1. Hexagonal Core & 9 Bounded Context Modules
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/admin-dashboard.png"><img src="docs/screenshots/admin-dashboard.png" alt="Administration Dashboard and Metric Overview" width="100%" /></a><br />
+      <strong>Administration Dashboard &amp; Metrics</strong><br />
+      <sub>Live telemetry, extension management &amp; moderation controls</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/admin.png"><img src="docs/screenshots/admin.png" alt="Admin Security Wall and Theme Customizer" width="100%" /></a><br />
+      <strong>Admin Security Wall &amp; Theme Customizer</strong><br />
+      <sub>Hardened admin authentication &amp; Twig V5 personalization</sub>
+    </td>
+  </tr>
+</table>
 
-The application core is divided into 9 self-contained DDD Bounded Contexts under `app/Modules/`, decoupled through typed ports and contracts:
+---
 
-| Bounded Context | Responsibilities & Capabilities |
+## System Architecture
+
+### 9 DDD Bounded Contexts (`app/Modules/`)
+
+| Bounded Context | Responsibilities &amp; Capabilities |
 | :--- | :--- |
-| **Discovery** | Full-text search (Meilisearch & SQL fallback), algorithmic discovery feed, personalized feeds, saved searches, topic feature indexing. |
-| **Engagement** | Post reactions, up/down voting, bookmarks, subscriptions, quests, daily streaks, community clubs, and reputation rewards. |
-| **Gamification** | Experience points (XP), tiered level progression, automated milestone badges, leaderboards, and reputation shop. |
-| **Moderation** | AI-driven spam/toxicity screening, quarantine queues, report resolution, appeal workflows, and audit logging. |
-| **IdentityAccess** | Multi-tenancy (`TenantContext`), RBAC permissions, WebAuthn / Passkeys, OAuth 2.0 (Discord, Google), 2FA, session security. |
-| **Personalization** | Twig V5 theme customization, visual page builder, user preferences, custom profile fields, and layout documents. |
-| **Monetization** | Tiered memberships, VIP perks, subscription plans, donation tracking, and Extension Marketplace integration. |
-| **Communication** | Real-time SSE (Mercure Hub), direct private messaging (DM), system announcements, and responsive email templating. |
-| **Operations & Analytics** | Transactional Outbox dispatching, Prometheus `/metrics`, health probes (`/healthz`, `/readyz`), and automated backup routines. |
+| **Discovery** | Full-text search (Meilisearch + SQL fallback), algorithmic &amp; personalized feeds, saved searches, topic indexing |
+| **Engagement** | Reactions, voting, bookmarks, subscriptions, quests, daily streaks, community clubs, reputation rewards |
+| **Gamification** | Experience points (XP), tiered levels, automated milestone badges, leaderboards, and reputation shop |
+| **Moderation** | AI spam/toxicity screening, quarantine queues, report resolution, appeals, and audit logs |
+| **IdentityAccess** | Multi-tenancy (`TenantContext`), RBAC permissions, WebAuthn / Passkeys, OAuth 2.0 (Discord, Google), 2FA |
+| **Personalization** | Twig V5 theme customization, visual page builder, custom profile fields, and layout documents |
+| **Monetization** | Tiered memberships, VIP perks, subscriptions, donations, and Extension Marketplace integration |
+| **Communication** | Real-time SSE (Mercure Hub), direct messaging, system announcements, and email templating |
+| **Operations &amp; Analytics** | Transactional Outbox dispatching, Prometheus `/metrics`, health probes (`/healthz`, `/readyz`), automated backups |
 
-### 2. CQRS & Transactional Outbox
-
-- **Write Pipeline (`CommandBus`)**: Validated Command DTOs dispatched to strict single-responsibility Command Handlers.
-- **Read Pipeline (`QueryBus`)**: Optimized read-model queries with eager loading and keyset cursor pagination to prevent N+1 queries.
-- **Transactional Outbox**: Events generated during command execution are atomically persisted to `outbox_events` and processed asynchronously by queue workers without distributed transaction failure risks.
-
-### 3. Dynamic Extension Platform
-
-- **Manifest V3 / V4 Ecosystem**: 66+ built-in and platform extensions loaded via declarative `extension.json` manifests.
-- **Topological Boot Ordering**: `BootCoordinator` resolves dependencies, capabilities (`database`, `routes`, `views`, `translations`, `admin_routes`, `ai`, `network`), and registers modular service providers.
-- **Isolated Extension Marketplace (`services/marketplace`)**: Dedicated service with MariaDB catalog, S3/MinIO artifact storage, Ed25519 signature verification, and CycloneDX SBOM provenance.
+### CQRS, Transactional Outbox &amp; Extension Platform
+- **Write &amp; Read Pipelines:** Validated Command DTOs through `CommandBus` and eager-loaded, keyset-paginated read models through `QueryBus`.
+- **Transactional Outbox:** Domain events persist atomically to `outbox_events` and dispatch asynchronously via queue workers without distributed transaction risk.
+- **Manifest V3/V4 Extension Ecosystem:** 66+ modular extensions resolved topologically by `BootCoordinator` alongside an isolated Extension Marketplace microservice (`services/marketplace`) with Ed25519 signature verification and CycloneDX SBOM provenance.
 
 ---
 
-## 🎨 Modern Frontend & UX Stack
+## Modern Frontend and UX Stack
 
-- **Twig V5 Template Engine**: Strict layout isolation, zero PHP script execution in views, zero inline CSS/JS, and strict CSP compliance.
-- **HTMX 2.0 + Idiomorph**: Seamless SPA transitions, instant thread hydration, inline editing, and live polling without page reloads.
-- **TipTap 3.31 Editor**: Modern rich text editor supporting Markdown, user mentions, image uploads, task lists, code blocks, and table manipulation.
-- **SweetAlert2 Contract**: Dynamic modals, toasts, and confirmation dialogues driven declaratively by HTML5 dataset attributes (`data-swal-*`, `data-confirm`).
-- **Responsive BEM Design**: Mobile-first CSS architecture with CSS variables/tokens, WCAG 2.2 AA accessibility standards, and zero horizontal viewport overflow across all breakpoints (320px to 4K).
-
----
-
-## 🧩 Featured Plugins & Capabilities
-
-- **AI Assistant (`AiAssistantPlugin`)**: Automated thread summarization and smart tag generation supporting OpenAI, Claude, DeepSeek, and Ollama.
-- **AI Shield & Moderator (`AiModeratorPlugin`)**: Automated toxic content detection and quarantine routing.
-- **Anime & Manga Sync (`AniListPlugin` & `KitsuPlugin`)**: GraphQL API integration for manga/anime search and user list synchronization.
-- **Anime Emotes & GIFs (`AnimeEmotesPlugin`)**: Interactive emoji, sticker, and reaction GIF picker popover.
-- **Versus Arena (`VersusPlugin`)**: Interactive character and series matchup voting battles.
-- **Passkey / WebAuthn (`PasskeyPlugin`)**: Passwordless biometric authentication.
-- **Adult Content Protection (`AdultContentPlugin`)**: Age verification (+18) and blur gating.
-- **Attachment & Media Manager (`AttachmentPlugin`)**: AVIF/WebP image processing, presets, and CDN storage.
+- **Twig V5:** Strict layout isolation, zero PHP in views, zero inline CSS/JS, and strict Content Security Policy.
+- **HTMX 2.0 + Idiomorph:** SPA-grade partial transitions, instant thread hydration, inline editing, and live polling without full page reloads.
+- **TipTap 3.31:** Rich editor with Markdown, mentions, image uploads, task lists, code blocks, and tables.
+- **SweetAlert2 Contract &amp; BEM CSS:** Declarative `data-swal-*` modals/toasts and mobile-first WCAG 2.2 AA styling across 320px–4K viewports.
 
 ---
 
-## 📋 Technology Stack & Prerequisites
+## Featured Plugins
 
-- **Language Runtime**: PHP 8.3+ or PHP 8.4+ (CLI & PHP-FPM)
-- **Primary Database**: MariaDB 11.4+ (Production / Development)
-- **Test Database**: SQLite 3 (In-Memory & File-based)
-- **Cache & Queue**: Redis 7.4+ (Caching, Redlock, Outbox Queue)
-- **Web Server**: Nginx 1.27+ (or Apache with `mod_rewrite`)
-- **Real-time Engine**: Mercure Hub (SSE)
-- **Search Engine**: Meilisearch (with fallback to SQL full-text)
-- **Node.js**: 20+ & npm (Asset compilation with Vite 8)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <ul>
+        <li><strong>AI Assistant (`AiAssistantPlugin`):</strong> Thread summarization and smart tagging (OpenAI, Claude, DeepSeek, Ollama)</li>
+        <li><strong>AI Moderator (`AiModeratorPlugin`):</strong> Automated toxicity screening and quarantine routing</li>
+        <li><strong>AniList &amp; Kitsu Sync (`AniListPlugin`, `KitsuPlugin`):</strong> GraphQL anime/manga search and user list sync</li>
+        <li><strong>Anime Emotes &amp; GIFs (`AnimeEmotesPlugin`):</strong> Interactive emoji, sticker, and reaction GIF picker</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <ul>
+        <li><strong>Versus Arena (`VersusPlugin`):</strong> Interactive character and series matchup voting battles</li>
+        <li><strong>Passkeys (`PasskeyPlugin`):</strong> Passwordless WebAuthn biometric sign-in</li>
+        <li><strong>Adult Content Guard (`AdultContentPlugin`):</strong> +18 age verification and blur gating</li>
+        <li><strong>Media Manager (`AttachmentPlugin`):</strong> AVIF/WebP image processing, presets, and CDN storage</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 🚀 Quick Start
+## Technology Stack
+
+- **Backend:** PHP 8.3+ / 8.4 (CLI &amp; PHP-FPM) · MariaDB 11.4+ · SQLite 3 (tests) · Redis 7.4+ (cache, Redlock, queues)
+- **Web &amp; Realtime:** Nginx 1.27+ · Mercure Hub (SSE) · Meilisearch (with SQL fallback)
+- **Frontend Build:** Node.js 20+ · Vite 8 · Vitest · Playwright
+
+---
+
+## Quick Start
 
 ### Option 1: Docker Compose (Recommended)
-
-1. Clone repository and initialize environment:
 
 ```bash
 git clone https://github.com/randombirdeveloper/manux.git
 cd manux
 cp .env.example .env
-```
-
-2. Start Docker containers (PHP 8.4, Nginx, MariaDB 11.4, Redis 7.4):
-
-```bash
 docker compose up -d --build
-```
-
-3. Run migrations and database seeder:
-
-```bash
 docker compose exec app php bin/console db:migrate
 docker compose exec app php bin/console db:seed
 ```
 
-4. Access the application:
-- Forum Front: [http://localhost:8080](http://localhost:8080)
-- Admin Panel: [http://localhost:8080/admin](http://localhost:8080/admin)
-- Health Check: [http://localhost:8080/healthz](http://localhost:8080/healthz)
+- Forum: `http://localhost:8080` · Admin Panel: `http://localhost:8080/admin` · Health Probe: `http://localhost:8080/healthz`
 
-### Option 2: Local Development Setup
-
-1. Install PHP & Node dependencies:
+### Option 2: Local Development
 
 ```bash
-composer install
-npm install
-npm run build
-```
-
-2. Run database setup:
-
-```bash
-php bin/console db:migrate
-php bin/console db:seed
-```
-
-3. Launch local development server:
-
-```bash
+composer install && npm install && npm run build
+php bin/console db:migrate && php bin/console db:seed
 make dev
-# or: php -S 0.0.0.0:8000 -t public/
 ```
 
 ---
 
-## 🛠️ Developer Tooling & Makefile
-
-The project includes built-in automation commands:
+## Testing and Quality Assurance
 
 ```bash
-make test           # Run full PHPUnit test suite (3,300+ tests)
-make migrate        # Run pending database migrations
-make seed           # Seed initial development data
-make check          # Run full quality gates (PHPStan, PHPUnit, Linters, Audits)
-make phpstan        # Run PHPStan static analysis (Level 8)
-make test-js        # Run Vitest frontend unit tests
-make cs             # Fix coding standard violations (php-cs-fixer)
-make cs-check       # Verify coding standard compliance
-make theme-compile  # Compile production theme CSS
-make quality-report # Generate comprehensive architecture quality report
-make package        # Build standalone distribution archive
+make check          # Full quality gate: PHPStan Level 8, PHPUnit, linters & audits
+make test           # PHPUnit suite (3,300+ tests: Architecture, Unit, Feature, Integration, Extensions)
+make test-js        # Vitest frontend unit tests
+npm run test:e2e    # Playwright end-to-end browser tests
 ```
 
----
+<details>
+  <summary><strong>Architectural Invariants &amp; Directory Structure</strong></summary>
 
-## 🧪 Testing & Quality Assurance
-
-Manux maintains strict automated quality gates:
-
-```bash
-# Run PHPUnit test suites
-vendor/bin/phpunit
-
-# Run specific test suites
-vendor/bin/phpunit --testsuite Architecture
-vendor/bin/phpunit --testsuite Unit
-vendor/bin/phpunit --testsuite Feature
-vendor/bin/phpunit --testsuite Integration
-vendor/bin/phpunit --testsuite Extensions
-
-# Run Frontend Vitest suite
-npm run test:unit
-
-# Run Playwright E2E tests
-npm run test:e2e
-```
-
-### Architectural Verification Standards
-- **Zero Comment Rule**: Verified by `php bin/strip-comments.php --check`.
-- **Zero Hardcoded Text**: Verified by `php bin/audit-unlocalized-text.php --strict`.
-- **Zero Raw SQL**: Verified by `php bin/sql-audit.php --check`.
-- **Max 300 Lines per File**: Verified by `FileSizeLimitTest`.
-- **Strict Types**: Every file contains `declare(strict_types=1);`.
-
----
-
-## 📁 Directory Structure
+- **Zero Comment Rule:** `php bin/strip-comments.php --check`
+- **Zero Hardcoded Text:** `php bin/audit-unlocalized-text.php --strict` (EN / TR / DE)
+- **Zero Raw SQL:** `php bin/sql-audit.php --check`
+- **Max 300 Lines per File:** `FileSizeLimitTest` · `declare(strict_types=1);` everywhere
 
 ```text
-├── app/
-│   ├── Adapters/          # Infrastructure adapters (Routing, Twig, Extensions)
-│   ├── Application/       # Application services, contracts, and DTOs
-│   ├── Auth/              # RBAC engine, policies, OAuth, tokens
-│   ├── Core/              # Bootstrap coordinator, container, path utilities
-│   ├── Cqrs/              # Command & Query buses, handlers, and commands
-│   ├── Database/          # UnitOfWork, QueryBuilder, EntityReader
-│   ├── Domain/            # BackedEnums, domain entities, value objects
-│   ├── Http/              # PSR-7 / PSR-15 controllers, middlewares, responders
-│   ├── Modules/           # 9 DDD Bounded Context modules
-│   ├── Plugins/           # 45+ internal plugins and extension handlers
-│   └── View/              # View composers, theme compiler, layout components
-├── bin/                   # Console binary (bin/console, manux) and audit scripts
+├── app/                   # Adapters, Application, Auth, Core, Cqrs, Database, Domain, Http, 9 Modules, 45+ Plugins, View
+├── bin/                   # Console CLI (bin/console, manux) and compliance audit scripts
 ├── config/                # Modular configuration files
-├── database/
-│   ├── migrations/        # 180+ versioned database migrations
-│   └── seeders/           # Realistic demo and community seeders
-├── docs/
-│   ├── memory/            # 13 modular architectural memory indexes
-│   ├── openapi.yaml       # REST API OpenAPI v3 specification
-│   └── graphql/           # GraphQL schema definitions
-├── extensions/            # Platform and official modular extensions
-├── framework/             # Zero-dependency micro-kernel engine
+├── database/              # 180+ versioned migrations and realistic seeders
+├── docs/                  # 13 architectural memory indexes, OpenAPI v3 & GraphQL schemas
+├── extensions/            # 66+ platform and official extensions
+├── framework/             # Zero-dependency micro-kernel
 ├── lang/                  # i18n dictionaries (en, tr, de)
-├── public/                # Document root (index.php, static assets, uploads)
-├── resources/             # Source assets (SCSS/CSS, JavaScript, admin modules)
-├── services/
-│   └── marketplace/       # Independent Extension Marketplace microservice
-├── tests/                 # Architecture, Unit, Feature, Integration, Performance tests
-└── themes/
-    └── default/           # Modern Twig V5 default theme
+├── public/ & resources/   # Document root and Vite 8 SCSS/JS assets
+├── services/marketplace/  # Isolated Extension Marketplace microservice
+├── tests/                 # 3,300+ PHPUnit, Vitest, and Playwright suites
+└── themes/default/        # Twig V5 default theme
 ```
 
----
-
-## 🔒 Security & Disclosure
-
-If you discover a security vulnerability within Manux, please submit a report through GitHub Security Advisories or contact the core maintainers. Vulnerabilities are addressed with the highest priority following coordinated disclosure practices.
+</details>
 
 ---
 
-## 📄 License
+## Security &amp; Disclosure
 
-Manux is open-source software licensed under the [MIT License](LICENSE).
+Please report security vulnerabilities via GitHub Security Advisories or by contacting the maintainer directly.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
